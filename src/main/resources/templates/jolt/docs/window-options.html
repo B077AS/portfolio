@@ -40,6 +40,7 @@ window.hide(); window.show(); window.minimize(); window.isMinimized();</code></p
     <li>On Wayland the compositor decides placement, so <code>withCentered</code> is ignored and the icon comes from the app's <code>.desktop</code> file. Jolt names the process after your app id, which is what lets the compositor find it.</li>
     <li>On Wayland there is no signal when a window is minimized, so Jolt records the minimize itself: <code>isMinimized()</code> is <code>true</code> after <code>minimize()</code> and goes back to <code>false</code> when the window gets the keyboard focus again (fixed in 0.4.1).</li>
     <li><code>AppOptions.of(id).withQuietNativeLogs(true)</code> hides GTK's known harmless warnings on Linux.</li>
+    <li>On Windows a window opens in front even if you clicked into another program while your app was starting (fixed in 0.5.1).</li>
 </ul>
 
 <h3 id="fixed-size">A window that cannot be resized</h3>
@@ -58,17 +59,22 @@ window.hide(); window.show(); window.minimize(); window.isMinimized();</code></p
 <p>Available since <strong>0.3.0</strong>. <code>WindowOptions.defaults().withFrameless(true)</code> removes the operating system's title bar and border, so the page draws its own. That gives you full control of the look, at the price of providing the title bar's behaviour yourself:</p>
 <div class="code" data-lang="html"><pre><code>&lt;header data-jolt-drag&gt;                       &lt;!-- drag here to move the window; double-click maximizes or restores --&gt;
   &lt;span&gt;Parsel&lt;/span&gt;
-  &lt;button onclick="jolt.frame.minimize()"&gt;–&lt;/button&gt;
-  &lt;button onclick="jolt.frame.toggleMaximize()"&gt;☐&lt;/button&gt;
-  &lt;button onclick="jolt.frame.close()"&gt;✕&lt;/button&gt;
-&lt;/header&gt;</code></pre></div>
+  &lt;button id="minimize"&gt;–&lt;/button&gt;
+  &lt;button id="maximize"&gt;☐&lt;/button&gt;
+  &lt;button id="quit"&gt;✕&lt;/button&gt;
+&lt;/header&gt;
+&lt;script type="module" src="titlebar.js"&gt;&lt;/script&gt;</code></pre></div>
+<div class="code" data-lang="js" data-file="titlebar.js"><pre><code>const on = (id, action) =&gt; document.getElementById(id).addEventListener('click', action);
+on('minimize', () =&gt; jolt.frame.minimize());
+on('maximize', () =&gt; jolt.frame.toggleMaximize());
+on('quit',     () =&gt; jolt.frame.close());</code></pre></div>
 <ul>
     <li><code>data-jolt-drag</code> marks the draggable area. Buttons, links and form fields inside it keep working; add <code>data-jolt-no-drag</code> to exclude anything else. (CSS <code>app-region: drag</code> is not used, because WebKitGTK does not support it.)</li>
     <li>The window can be resized from thin invisible handles along its edges and corners, which Jolt adds to the page.</li>
-    <li><code>jolt.frame.close()</code> closes the window as the close button would, so <code>setCloseBehavior(HIDE)</code> applies to it too.</li>
+    <li><code>jolt.frame.close()</code> closes the window as the close button would, so <code>setCloseBehavior(HIDE)</code> and <a th:href="@{/docs/lifecycle#close}"><code>onCloseRequest</code></a> apply to it too. Before 0.5.1 it destroyed a window set to <code>HIDE</code>.</li>
     <li>On Windows the window keeps its sizing frame, which lets Windows draw the shadow and snap it (Win+arrows). Linux snaps as your window manager does.</li>
     <li>Frame commands only work on windows created <code>frameless</code>, and only for pages the <a th:href="@{/docs/security}">SecurityPolicy</a> trusts.</li>
-    <li>This works with <code>loadHtml</code> and <code>loadResources</code> alike.</li>
+    <li>This works with <code>loadHtml</code> and <code>loadResources</code> alike. Attach click handlers from a script file as above: <code>onclick</code> attributes only run with <code>loadHtml</code> (<a th:href="@{/docs/security#csp}">Content-Security-Policy</a>).</li>
 </ul>
 
 <h2 id="titlebar">5. A ready-made title bar</h2>
@@ -144,7 +150,7 @@ jolt.frame.isFullscreen();</code></pre></div>
 
 <h2 id="snap">8. Windows 11 snap layouts and the window menu</h2>
 <p>Available since <strong>0.4.0</strong>. On Windows 11, resting the pointer on a maximize button shows the <em>snap layouts</em> flyout. A web page cannot do that on its own, because Windows only shows it over a native maximize button. Jolt makes it work for yours:</p>
-<div class="code" data-lang="html"><pre><code>&lt;button data-jolt-maximize onclick="jolt.frame.toggleMaximize()"&gt;☐&lt;/button&gt;
+<div class="code" data-lang="html"><pre><code>&lt;button id="maximize" data-jolt-maximize&gt;☐&lt;/button&gt;     &lt;!-- click handler as in section 4 --&gt;
 
 &lt;style&gt;
   [data-jolt-maximize]:hover,

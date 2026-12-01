@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class JoltDocs {
 
-    private static final LocalDate UPDATED = LocalDate.of(2026, 11, 21);
+    private static final LocalDate UPDATED = LocalDate.of(2026, 12, 1);
 
     private final List<DocPage> pages = List.of(
             page("getting-started", "Getting started", "Start",
@@ -37,6 +37,8 @@ public class JoltDocs {
                     "Run a Spring Boot 4 application in a Jolt window: your beans answer the page over RPC or through a guarded local server, with no extra setup."),
             page("dialogs", "File dialogs", "Desktop",
                     "Open the native open, save and folder dialogs from Java or from the page, without the page ever seeing a file path."),
+            page("downloads", "Downloads", "Desktop",
+                    "Decide what happens when a page saves a file: refuse it, save it to a folder or ask the user where, all from Java."),
             page("notifications", "System notifications", "Desktop",
                     "Show native toast notifications with click actions, buttons and reply fields on Windows and Linux."),
             page("clipboard", "Clipboard", "Desktop",
@@ -51,12 +53,14 @@ public class JoltDocs {
                     "Add a native menu bar with shortcuts, your own right-click menu, a global hotkey and print the page to a PDF, all from Java."),
             page("tray", "Tray icon, close to tray and autostart", "Desktop",
                     "Add a tray icon and menu, hide the window on close, start with the computer and allow only one copy per user."),
+            page("lifecycle", "Loading, closing and crashes", "Desktop",
+                    "Know when a page fails to load or crashes, ask before closing a window, and save work when the computer shuts down."),
             page("taskbar", "Taskbar progress, buttons and jump list", "Desktop",
                     "Show progress on the taskbar icon, add buttons under its Windows preview and offer actions on the icon's right-click menu."),
             page("url-schemes", "Custom links (myapp://)", "Desktop",
                     "Let links like myapp://invite/ABC open your app, read them at start-up and in a running copy, and treat them as untrusted input."),
             page("security", "Security", "Reference",
-                    "How the SecurityPolicy keeps untrusted pages away from your Java code: navigation lock, message check, granting the microphone and more."),
+                    "How the SecurityPolicy keeps untrusted pages away from your Java code: navigation lock, message check, Content-Security-Policy, permissions and more."),
             page("credentials", "Saving passwords and tokens", "Reference",
                     "Store secrets in the Windows Credential Manager or the Linux Secret Service with the optional jolt-credentials module."),
             page("packaging", "Packaging your app", "Reference",
