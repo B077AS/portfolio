@@ -38,6 +38,8 @@
     </tbody>
 </table>
 
+<p>A page shown with the first two may only load what ships with your app, and with <code>loadResources</code> its scripts must be in their own files. That is the default <a th:href="@{/docs/security#csp}">Content-Security-Policy</a>, which you can loosen.</p>
+
 <h2 id="talking">Four ways for Java and the page to talk</h2>
 <table>
     <thead><tr><th scope="col">Way</th><th scope="col">What it is</th><th scope="col">Good for</th></tr></thead>
@@ -56,6 +58,7 @@
     <li><strong>Every method of <code>Application</code> and <code>WebWindow</code> is safe to call from any thread.</strong> Jolt moves the call to the UI thread for you.</li>
     <li><strong>Never block the UI thread.</strong> Message listeners and the <code>run</code> callback run on it. If one of them waits (a slow query, a network call, <code>.get()</code> on a future), the whole window freezes. Do slow work on another thread and send the answer when it is ready.</li>
 </ol>
+<p>The listeners for a window's life run there too: a page that failed to load or crashed, a user closing the window, a download, a computer shutting down. See <a th:href="@{/docs/lifecycle}">Loading, closing and crashes</a>.</p>
 <p>When you need to run something on the UI thread yourself, use <code>app.dispatch(Runnable)</code>, or <code>app.submit(supplier)</code> to get the result back as a future. <code>app.isUiThread()</code> tells you where you are.</p>
 
 <h2 id="trust">Trust</h2>

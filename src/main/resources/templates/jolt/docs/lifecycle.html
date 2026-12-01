@@ -1,0 +1,118 @@
+<th:block xmlns:th="http://www.thymeleaf.org" th:fragment="body">
+
+<p>Available since <strong>0.5.1</strong>. A window has a life: its page loads or fails to, the process drawing it can crash, the user closes it, and one day the computer shuts down with unsaved work open. This page shows how Java hears about each of these. Asking the page before closing and replaceable start-up scripts arrived in <strong>0.5.2</strong>.</p>
+<p>All the listeners and handlers on this page run on the <strong>UI thread</strong>, so never block in them. Register them before you load the page.</p>
+
+<h2 id="load">1. Did the page load?</h2>
+<p><code>onLoad</code> tells you the page is there, <code>onLoadFailed</code> that it is not:</p>
+<div class="code" data-lang="java"><pre><code>window.onLoad(page -&gt; splash.close());                 // PageLoad: url, httpStatus
+window.onLoadFailed(failure -&gt; {                       // LoadFailure: url, reason, httpStatus, detail
+    log.warn("{} could not be loaded: {} {}", failure.url(), failure.reason(), failure.detail());
+    window.loadHtml(offlinePage);
+});
+window.loadUrl("http://localhost:5173");</code></pre></div>
+<ul>
+    <li>Only the <strong>top-level page</strong> is reported, not frames, <code>#anchors</code> or <code>history.pushState</code>.</li>
+    <li>An answer with a status of 400 or more is a failure (<code>HTTP_STATUS</code>), also for your own files, so a wrong <code>withStartPath</code> is reported.</li>
+    <li>The other reasons are <code>HOST_NOT_FOUND</code>, <code>CONNECTION</code>, <code>TIMEOUT</code>, <code>CERTIFICATE</code> and <code>OTHER</code>. They are as precise as the web view is: <strong>on Windows a port nothing listens on is reported as <code>OTHER</code></strong>. <code>detail</code> is for logs.</li>
+    <li>These are not failures: navigations the <a th:href="@{/docs/security}">SecurityPolicy</a> blocked (<code>onBlocked</code> hears of those), navigations that became <a th:href="@{/docs/downloads}">downloads</a>, and loads abandoned for another one. On Windows an aborted connection is reported about a second late.</li>
+</ul>
+<p><code>window.reload()</code> loads the current page again.</p>
+
+<h2 id="crash">2. When the page's process dies</h2>
+<p>The page runs in a process of its own. If that process crashes, the window goes blank while your Java code carries on. Jolt can load the page again for you, and tell you what happened:</p>
+<div class="code" data-lang="java"><pre><code>window.setReloadOnCrash(true);                         // load the page again by itself, at most 3 times a minute
+window.onCrash(crash -&gt; log.warn("web page: {}, reloading: {}", crash.reason(), crash.reloading()));</code></pre></div>
+<table>
+    <thead><tr><th scope="col"><code>reason</code></th><th scope="col">Meaning</th></tr></thead>
+    <tbody>
+    <tr><td><code>PROCESS_EXITED</code></td><td>The page's process ended. Reloading brings it back.</td></tr>
+    <tr><td><code>OUT_OF_MEMORY</code></td><td>Linux: it was ended for using too much memory. Same as above.</td></tr>
+    <tr><td><code>UNRESPONSIVE</code></td><td>Windows: the page is stuck, for example in an endless loop. It may recover. It is never reloaded automatically, and is reported again while it lasts.</td></tr>
+    <tr><td><code>WEB_VIEW_LOST</code></td><td>Windows: the whole web view runtime ended. Close the window and create a new one.</td></tr>
+    </tbody>
+</table>
+<ul>
+    <li>Automatic reloading is <strong>off by default</strong> (the <a th:href="@{/docs/spring-boot#trouble}">Spring Boot starter</a> turns it on).</li>
+    <li>Pending <code>eval</code> results fail when the process ends.</li>
+    <li>A reload shows the document again, but whatever the page held in memory is gone.</li>
+</ul>
+
+<h2 id="close">3. Asking before closing</h2>
+<p><code>onCloseRequest</code> lets Java keep a window open. It answers with a <code>CloseDecision</code>:</p>
+<div class="code" data-lang="java"><pre><code>window.onCloseRequest(() -&gt; editor.isSaved() ? CloseDecision.allow() : CloseDecision.cancel());</code></pre></div>
+<p>To decide later, hand it a future. The window stays open until the future completes with <code>true</code>:</p>
+<div class="code" data-lang="java"><pre><code>window.onCloseRequest(() -&gt; CloseDecision.when(
+        window.eval("!window.hasUnsavedChanges").thenApply("true"::equals)));</code></pre></div>
+<ul>
+    <li>It is asked when the <strong>user</strong> closes the window (close button, <kbd>Alt</kbd>+<kbd>F4</kbd>, <code>jolt.frame.close()</code>), when the page calls <code>window.close()</code>, and for <code>window.requestClose()</code> from Java.</li>
+    <li><code>window.close()</code> and <code>app.quit()</code> in Java do <strong>not</strong> ask: they are your own decision. A "Quit" menu entry has to check for unsaved work itself.</li>
+    <li>With <a th:href="@{/docs/tray#close-to-tray}"><code>CloseBehavior.HIDE</code></a> the window is only hidden, so nothing is asked.</li>
+    <li>A handler that throws, or a future that fails, keeps the window open. Requests made while one is waiting are ignored.</li>
+    <li>There is one handler per window. <code>onCloseRequest(null)</code> removes it.</li>
+    <li>A page that calls <code>window.close()</code> while it is still being parsed is sometimes ignored by WebView2.</li>
+</ul>
+
+<h2 id="ask-page">4. Letting the page decide</h2>
+<p>Available since <strong>0.5.2</strong>. Usually only the page knows what would be lost. The page registers a handler, and Java asks it:</p>
+<div class="code" data-lang="js"><pre><code>jolt.onCloseRequest(async (request) =&gt; {
+  if (!editor.isDirty()) return true;
+  request.bringToFront();                       // the window may be hidden (tray) or behind others
+  return await askTheUser('Discard changes?');  // only true closes
+});</code></pre></div>
+<div class="code" data-lang="java"><pre><code>window.onCloseRequest(() -&gt; CloseDecision.when(window.askPageToClose()));     // the close button
+window.askPageToClose().thenAccept(close -&gt; { if (close) app.quit(); });      // your own "Quit"</code></pre></div>
+<div class="callout">Registering the handler in the page is not enough on its own. The close button only reaches it through the <code>window.onCloseRequest</code> line in Java.</div>
+<table>
+    <thead><tr><th scope="col">The page</th><th scope="col"><code>askPageToClose</code> answers</th></tr></thead>
+    <tbody>
+    <tr><td>Has no handler, is not trusted, is gone or still loading</td><td><code>true</code></td></tr>
+    <tr><td>Does not respond within 5 seconds, for example an endless loop</td><td><code>true</code></td></tr>
+    <tr><td>Answers <code>true</code></td><td><code>true</code></td></tr>
+    <tr><td>Answers anything else, or the handler throws</td><td><code>false</code></td></tr>
+    <tr><td>Is reloaded, navigates away or crashes while deciding</td><td><code>false</code></td></tr>
+    </tbody>
+</table>
+<ul>
+    <li>Once the handler has the question it may take as long as the user needs. A page that hangs cannot keep the window open.</li>
+    <li>Asking again while one question is open gives the same answer.</li>
+    <li>A page has one handler. Registering another replaces it, and the function <code>onCloseRequest</code> returns removes it.</li>
+</ul>
+<p>With several windows, ask each of them before quitting:</p>
+<div class="code" data-lang="java"><pre><code>void quit() {
+    var answers = app.windows().stream().map(WebWindow::askPageToClose).toList();
+    CompletableFuture.allOf(answers.toArray(CompletableFuture[]::new)).thenRun(() -&gt; {
+        if (answers.stream().allMatch(CompletableFuture::join)) app.quit();     // all are done: join does not wait
+    });
+}</code></pre></div>
+
+<h2 id="replaced">5. When a page is replaced</h2>
+<p>A reload, a reloaded crash or a navigation gives the window a new page. If Java keeps things between calls for a page (open files, transactions, subscriptions), drop them with <a th:href="@{/docs/rpc#replaced}"><code>rpc.onPageReplaced</code></a>.</p>
+
+<h2 id="init-scripts">6. Settings a page reads at start-up</h2>
+<p>Available since <strong>0.5.2</strong>. <code>window.addInitScript(script)</code> runs a script before the page's own, but it cannot be undone. For a script that changes, such as settings the page reads before its first paint, give it a name. Setting the same name again replaces it, so a reloaded page starts from the current values:</p>
+<div class="code" data-lang="java"><pre><code>window.setInitScript("settings", "window.settings = " + gson.toJson(settings) + ";");   // again after every change
+window.setInitScript("settings", null);                                                 // remove it</code></pre></div>
+<ul>
+    <li>It applies to documents loaded afterwards. The page that is showing is not touched.</li>
+    <li>It runs after the scripts registered before it was last set, so do not rely on its place among other init scripts.</li>
+    <li>Build the value with a JSON library, never by pasting user text into the script.</li>
+    <li>On Linux it needs WebKitGTK 2.32 or newer.</li>
+</ul>
+
+<h2 id="session-end">7. Sign-out, shutdown and termination</h2>
+<p>Your app can be ended from outside. <code>onSessionEnd</code> is the moment to save recovery copies:</p>
+<div class="code" data-lang="java"><pre><code>app.onSessionEnd(reason -&gt; documents.saveRecoveryCopies());</code></pre></div>
+<p>The listener runs once, on the UI thread, and the process may end <strong>as soon as it returns</strong>. Do the saving right there, quickly, without waiting for the page, another thread or the user. It cannot stop the ending.</p>
+<table>
+    <thead><tr><th scope="col">How the app ends</th><th scope="col">Reported as</th></tr></thead>
+    <tbody>
+    <tr><td>Windows sign-out, shutdown or restart</td><td><code>SIGN_OUT_OR_SHUTDOWN</code></td></tr>
+    <tr><td><code>SIGTERM</code>, <code>SIGINT</code>, <code>SIGHUP</code> (Linux), a console closing, <code>System.exit</code> from another thread</td><td><code>TERMINATION</code>, then Jolt quits the app</td></tr>
+    <tr><td><code>app.quit()</code>, last window closed</td><td>Not reported. Run your own code after <code>run</code> returns.</td></tr>
+    <tr><td><code>System.exit</code> on the UI thread, <code>SIGKILL</code>, "End process" in Task Manager</td><td>Not reported</td></tr>
+    </tbody>
+</table>
+<p>On Linux a desktop sign-out is only seen if the desktop ends the process with a signal. In a <a th:href="@{/docs/spring-boot#trouble}">Spring Boot</a> app the starter closes the context at this point, so your beans are destroyed as usual.</p>
+
+</th:block>
