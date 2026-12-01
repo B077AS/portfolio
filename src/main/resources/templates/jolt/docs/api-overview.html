@@ -7,10 +7,11 @@
     <thead><tr><th scope="col">Call</th><th scope="col">What it does</th></tr></thead>
     <tbody>
     <tr><td><code>Application.create(AppOptions)</code></td><td>Builds the app on the matching backend.</td></tr>
-    <tr><td><code>AppOptions.of(id)</code></td><td>App id, data folder. <code>withDataDirectory</code>, <code>withQuitWhenLastWindowClosed</code>, <code>withQuietNativeLogs</code>.</td></tr>
+    <tr><td><code>AppOptions.of(id)</code></td><td>App id, data folder. <code>withDataDirectory</code>, <code>withQuitWhenLastWindowClosed</code>, <code>withQuietNativeLogs</code>, <code>withRefuseInjectedCode</code> (0.5.2, <a th:href="@{/docs/troubleshooting#injected}">slow start-up</a>).</td></tr>
     <tr><td><code>app.run(onStart)</code> / <code>app.quit()</code></td><td>Run the event loop (blocks) / stop it.</td></tr>
     <tr><td><code>app.createWindow(WindowOptions)</code> / <code>app.windows()</code></td><td>Open a window / list open windows.</td></tr>
     <tr><td><code>app.dispatch</code>, <code>app.submit</code>, <code>app.isUiThread</code></td><td>Run on the UI thread; check the thread.</td></tr>
+    <tr><td><code>app.onSessionEnd(listener)</code></td><td>Since 0.5.1. Sign-out, shutdown or termination: save now. <a th:href="@{/docs/lifecycle#session-end}">Closing and crashes</a></td></tr>
     <tr><td><code>app.openExternal(URI)</code></td><td>Open an http, https or mailto address in the user's program.</td></tr>
     <tr><td><code>app.notify(Notification)</code></td><td>System notification. <a th:href="@{/docs/notifications}">Notifications</a></td></tr>
     <tr><td><code>app.isTraySupported()</code>, <code>app.createTray(icon, tooltip)</code>, <code>app.autostart()</code></td><td><a th:href="@{/docs/tray}">Tray and autostart</a></td></tr>
@@ -36,6 +37,7 @@
     <tr><td><code>rpc.before(...)</code>, <code>rpc.around((call, next) -&gt; ...)</code></td><td></td><td>Since 0.5.0. <code>RpcInterceptor</code>.</td></tr>
     <tr><td><code>rpc.typeScript()</code>, <code>rpc.writeTypeScript(path)</code></td><td>typed <code>window.jolt</code></td><td>Since 0.5.0.</td></tr>
     <tr><td><code>rpc.register(controller)</code>, <code>@JoltRpc</code>, <code>@JoltRpcExceptionHandler</code></td><td></td><td>Since 0.5.0. Annotated classes instead of <code>on</code>, by reflection.</td></tr>
+    <tr><td><code>rpc.onPageReplaced(window -&gt; ...)</code></td><td></td><td>Since 0.5.2. Drop what you held for an earlier page. <a th:href="@{/docs/rpc#replaced}">RPC</a></td></tr>
     <tr><td><code>RpcOptions</code>, <code>JsonCodec</code></td><td></td><td><code>withCodec</code>, <code>withMaxConcurrentCalls</code> (64), <code>withMaxMessageChars</code> (8 million), <code>withStreamWindow</code> (64), <code>withExecutor</code>. <code>JsonCodec.basic()</code> or <code>JsonCodec.of(...)</code>.</td></tr>
     </tbody>
 </table>
@@ -49,6 +51,9 @@
     <tr><td><code>AppResources.classpath(base)</code> / <code>directory(path)</code></td><td>Files from the jar / from a folder.</td></tr>
     <tr><td><code>loadUrl(url)</code></td><td>Show an address (trusted origins only).</td></tr>
     <tr><td><code>ready()</code></td><td>Future that completes when the web view has started.</td></tr>
+    <tr><td><code>reload()</code></td><td>Since 0.5.1. Load the current page again.</td></tr>
+    <tr><td><code>onLoad</code>, <code>onLoadFailed</code></td><td>Since 0.5.1. Whether the page arrived. <a th:href="@{/docs/lifecycle#load}">Loading</a></td></tr>
+    <tr><td><code>onCrash</code>, <code>setReloadOnCrash</code></td><td>Since 0.5.1. The page's process died or hangs. <a th:href="@{/docs/lifecycle#crash}">Crashes</a></td></tr>
     </tbody>
 </table>
 
@@ -60,6 +65,8 @@
     <tr><td><code>window.postMessage(text)</code></td><td><code>jolt.onMessage(cb)</code></td><td>Java to page.</td></tr>
     <tr><td><code>window.eval(script)</code></td><td></td><td>Run a script; JSON result as a future.</td></tr>
     <tr><td><code>window.addInitScript(script)</code></td><td></td><td>Runs before the page's scripts.</td></tr>
+    <tr><td><code>window.setInitScript(name, script)</code></td><td></td><td>Since 0.5.2. A named one you can replace or remove. <a th:href="@{/docs/lifecycle#init-scripts}">Start-up scripts</a></td></tr>
+    <tr><td><code>window.askPageToClose()</code></td><td><code>jolt.onCloseRequest(handler)</code></td><td>Since 0.5.2. The page decides whether to close. <a th:href="@{/docs/lifecycle#ask-page}">Closing</a></td></tr>
     <tr><td><code>window.openChannel(name, [ChannelOptions])</code></td><td><code>jolt.channel(name)</code></td><td>Binary pipe. <a th:href="@{/docs/channels}">Channels</a></td></tr>
     <tr><td><code>window.dialogs()</code>, <code>enableSaveAs()</code></td><td><code>jolt.saveAs(...)</code></td><td><a th:href="@{/docs/dialogs}">Dialogs</a></td></tr>
     <tr><td><code>window.enableNotifications(app)</code></td><td><code>jolt.notify(...)</code></td><td><a th:href="@{/docs/notifications}">Notifications</a></td></tr>
@@ -86,6 +93,8 @@
     <tr><td><code>setContextMenu(ContextMenuProvider)</code>, <code>edit(EditCommand)</code></td><td>Your own right-click menu; cut, copy, paste and more. <a th:href="@{/docs/menus#context}">Menus</a></td></tr>
     <tr><td><code>printToPdf(PrintOptions)</code>, <code>print()</code></td><td>The page as PDF bytes; the print dialog. <a th:href="@{/docs/menus#print}">Print and PDF</a></td></tr>
     <tr><td><code>setCloseBehavior(CloseBehavior)</code></td><td><code>CLOSE</code> (default) or <code>HIDE</code>.</td></tr>
+    <tr><td><code>onCloseRequest(handler)</code>, <code>requestClose()</code></td><td>Since 0.5.1. Keep the window open or decide later; ask it to close as the user would. <a th:href="@{/docs/lifecycle#close}">Closing</a></td></tr>
+    <tr><td><code>onDownload(handler)</code></td><td>Since 0.5.1. Refuse or save a download. <a th:href="@{/docs/downloads}">Downloads</a></td></tr>
     <tr><td><code>onClosed(Runnable)</code></td><td>Called when the window has closed.</td></tr>
     <tr><td><code>openDevTools()</code></td><td>Developer tools (create with <code>withDevTools(true)</code>).</td></tr>
     <tr><td><code>security()</code>, <code>setSecurity(...)</code>, <code>onBlocked(...)</code></td><td><a th:href="@{/docs/security}">Security</a></td></tr>
@@ -112,6 +121,9 @@
     <thead><tr><th scope="col">Type</th><th scope="col">Used for</th></tr></thead>
     <tbody>
     <tr><td><code>SecurityPolicy</code>, <code>BlockedEvent</code></td><td>What pages are trusted. <a th:href="@{/docs/security}">Security</a></td></tr>
+    <tr><td><code>withCspSource</code>, <code>withoutCspSource</code>, <code>withContentSecurityPolicy</code></td><td>On <code>SecurityPolicy</code>: what your pages may load. <a th:href="@{/docs/security#csp}">Content-Security-Policy</a></td></tr>
+    <tr><td><code>PageLoad</code>, <code>LoadFailure</code>, <code>CrashEvent</code>, <code>CloseDecision</code>, <code>SessionEndReason</code></td><td><a th:href="@{/docs/lifecycle}">Loading, closing and crashes</a></td></tr>
+    <tr><td><code>DownloadRequest</code>, <code>DownloadDecision</code></td><td><a th:href="@{/docs/downloads}">Downloads</a></td></tr>
     <tr><td><code>Permission</code></td><td><code>MICROPHONE</code> and <code>CAMERA</code>, granted with <code>SecurityPolicy.withGrantedPermissions</code>. <a th:href="@{/docs/security#permissions}">Security</a></td></tr>
     <tr><td><code>Clipboard</code>, <code>ClipboardContent</code></td><td>Formats, reads, writes, <code>secret(...)</code> and <code>onChange</code>. <a th:href="@{/docs/clipboard}">Clipboard</a></td></tr>
     <tr><td><code>FileDrop</code>, <code>FileDragSource</code></td><td>Dropped files with zone and position; the token-to-files callback for drags out. <a th:href="@{/docs/file-drag-drop}">Dragging files</a></td></tr>

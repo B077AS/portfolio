@@ -54,6 +54,15 @@ if (devUrl != null) {
 <h2 id="framework">Any framework</h2>
 <p>React, Vue, Svelte and htmx all work, because to Jolt the page is just a page. For calling Java, <code>jolt.call</code> from the <a th:href="@{/docs/rpc}">RPC page</a> is already a promise-returning function in every page. With TypeScript, <code>rpc.writeTypeScript(...)</code> writes the types of your Java methods so the rest of the frontend gets autocomplete and compile errors for them, with no hand-written wrapper. <a th:href="@{/parsel}">Parsel</a> is a complete app built this way: a Vue page for the interface, with Java behind it for IMAP and SMTP.</p>
 
+<h2 id="csp">What your page may load</h2>
+<p>Since <strong>0.5.1</strong>, files shown with <code>loadResources</code> run under a <a th:href="@{/docs/security#csp}">Content-Security-Policy</a>:</p>
+<ul>
+    <li>Scripts come from your own files. <strong>Inline <code>&lt;script&gt;</code>, <code>onclick="..."</code> attributes and <code>eval</code> do not run.</strong></li>
+    <li>Nothing is loaded from other hosts: bundle your fonts, libraries and images with the app, or <a th:href="@{/docs/security#csp-loosen}">allow the one host you need</a>.</li>
+    <li>A self-contained file shown with <code>loadHtml</code> may use inline scripts, but not <code>eval</code> or other hosts.</li>
+</ul>
+<div class="callout">A dev server shown with <code>loadUrl</code> sends its own policy, so a page can work while you develop and break in the release build. Try the release way of loading before you ship, and read the console.</div>
+
 <h2 id="background">Avoiding the white flash</h2>
 <p>A new window shows its background colour until the page paints. Match your page's colour so there is no white flash on a dark app, and optionally start the window hidden and show it when the page says it is ready:</p>
 <div class="code" data-lang="java"><pre><code>WindowOptions options = WindowOptions.defaults()
@@ -63,11 +72,13 @@ WebWindow window = app.createWindow(options);
 window.onMessage(m -&gt; { if (m.equals("ready")) window.show(); });</code></pre></div>
 <div class="code" data-lang="js"><pre><code>// last line of your start-up code
 jolt.postMessage("ready");</code></pre></div>
+<p>Send "ready" as soon as the content is in the page. A page in a hidden window gets no <code>requestAnimationFrame</code> at all and its timers tick once a second, so waiting inside <code>setTimeout</code> delays the window by up to a second.</p>
 <p>If you use <a th:href="@{/docs/rpc}"><code>Rpc</code></a>, you could also call <code>show()</code> from the handler of your first call. (In a <a th:href="@{/docs/spring-boot}">Spring Boot</a> app the starter does this for you: the window stays hidden until the page has loaded.)</p>
 
 <h2 id="devtools">Developer tools</h2>
 <p><code>WindowOptions.defaults().withDevTools(true)</code>, then right-click and choose Inspect, or call <code>window.openDevTools()</code>. You get the console, network and elements panels of the underlying browser. Turn them off for release builds if you do not want users poking around.</p>
 <p>Your page is an app, not a browser tab, so on Windows the browser's own shortcuts are switched off (since 0.3.3): <kbd>Ctrl</kbd>+<kbd>F</kbd> does not open the find bar, and <kbd>Ctrl</kbd>+<kbd>P</kbd>, <kbd>F5</kbd>, <kbd>Ctrl</kbd>+<kbd>R</kbd>, zoom keys, <kbd>F12</kbd> and <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>I</kbd> do nothing. With developer tools on, Inspect in the context menu still works. If you want a find box or a reload key, build it in the page. Zooming was removed in 0.3.3 as well.</p>
+<p>Since 0.5.1 the Windows web view also no longer offers saved addresses, emails or card data in form fields, and no longer offers to save passwords. Linux has no such feature. To keep a login, see <a th:href="@{/docs/credentials}">Saving passwords and tokens</a>.</p>
 <p>Next: <a th:href="@{/docs/tutorial}">a small app that puts it all together</a>.</p>
 
 

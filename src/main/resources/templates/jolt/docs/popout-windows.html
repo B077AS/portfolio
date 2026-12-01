@@ -37,6 +37,8 @@ second.loadResources(AppResources.classpath("ui"), router,
     <li>The request is yours to check: <code>path</code>, <code>key</code>, <code>title</code> and the sizes come from the page. <code>request.options()</code> has no owner; use <code>.withOwner(request.opener())</code> if the pop-out should stay in front of its window and close with it.</li>
 </ul>
 
+<p>A pop-out that calls <code>window.close()</code> behaves like its close button (since 0.5.1), so its <a th:href="@{/docs/lifecycle#close}"><code>onCloseRequest</code></a> handler is asked. Pop-outs and broadcasts use a binary channel, so a custom <a th:href="@{/docs/security#csp-local}">Content-Security-Policy</a> must keep <code>ws://127.0.0.1:*</code>.</p>
+
 <h2 id="broadcast">4. Talking between windows</h2>
 <p><code>jolt.broadcast(text)</code> goes to every other window that has called <code>enableOpenWindow</code>, and <code>const stop = jolt.onBroadcast(text => ...)</code> receives it. A window never gets its own broadcasts, and <code>text</code> is limited to 16 K characters. To refresh a message list after a reply, broadcast a short event such as <code>"message-42:read"</code> and let each window fetch what it needs.</p>
 <div class="code" data-lang="js"><pre><code>// in the pop-out, after marking the message as read

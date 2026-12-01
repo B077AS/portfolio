@@ -30,7 +30,9 @@ if (app.isTraySupported()) {                                   // Windows: alway
 <div class="code" data-lang="java"><pre><code>main.setCloseBehavior(closeToTray ? CloseBehavior.HIDE : CloseBehavior.CLOSE);    // takes effect on the next click of the close button</code></pre></div>
 <ul>
     <li><strong>Close to tray needs a tray.</strong> <code>CloseBehavior.HIDE</code> only hides the window; <code>focus()</code> or <code>show()</code> brings it back, while <code>close()</code> and <code>app.quit()</code> still really close it. Without a tray icon the user would have no way to reopen it, so only use <code>HIDE</code> when <code>app.isTraySupported()</code>.</li>
+    <li>Hiding asks nothing: <a th:href="@{/docs/lifecycle#close}"><code>onCloseRequest</code></a> only runs when the window would really close. The page's <code>window.close()</code> and <code>requestClose()</code> behave like the close button, so they hide the window too (since 0.5.1).</li>
     <li>Always give the tray menu a <code>Quit</code> entry (as above), otherwise the user cannot end the app.</li>
+    <li><code>app::quit</code> does not ask about unsaved work. If there can be some, call <a th:href="@{/docs/lifecycle#ask-page}"><code>askPageToClose</code></a> first.</li>
 </ul>
 
 <h2 id="autostart">3. Start with the computer</h2>

@@ -1,6 +1,6 @@
 <th:block xmlns:th="http://www.thymeleaf.org" th:fragment="body">
 
-<p>Available since <strong>0.4.2</strong>. The <a th:href="@{/docs/messaging}">messaging page</a> ends with a request and response layer you write yourself. Jolt now has one built in: the page calls a Java function with <code>jolt.call</code> and gets a promise back, and Java can push events to the page. It handles JSON, errors, cancellation, progress and limits for you, so you no longer copy an <code>Rpc</code> class and a <code>call()</code> function into every project. Streaming results, interceptors and generated TypeScript types arrived in <strong>0.5.0</strong>.</p>
+<p>Available since <strong>0.4.2</strong>. The <a th:href="@{/docs/messaging}">messaging page</a> introduces Jolt's built-in request and response layer, and this page covers all of it: the page calls a Java function with <code>jolt.call</code> and gets a promise back, and Java can push events to the page. It handles JSON, errors, cancellation, progress and limits for you, so you no longer copy an <code>Rpc</code> class and a <code>call()</code> function into every project. Streaming results, interceptors and generated TypeScript types arrived in <strong>0.5.0</strong>.</p>
 
 <h2 id="first">1. The smallest call</h2>
 <p>Create an <code>Rpc</code>, register functions by name, and attach it to a window <strong>before the page loads</strong>:</p>
@@ -80,6 +80,15 @@ const result = await jolt.call('export', { pages }, {
 });</code></pre></div>
 <p>An aborted <code>signal</code>, a passed <code>timeout</code>, a reload or navigation, closing the window and <code>rpc.detach(window)</code> all cancel the call: Java interrupts the handler's thread and drops its answer.</p>
 
+<h3 id="replaced">When the page is replaced</h3>
+<p>Available since <strong>0.5.2</strong>. A reload, a reloaded crash or a navigation cancels the old page's calls. What Java keeps <em>between</em> calls for a page (open files, transactions, subscriptions) is yours to drop:</p>
+<div class="code" data-lang="java"><pre><code>rpc.onPageReplaced(window -&gt; sessions.close(window));</code></pre></div>
+<ul>
+    <li>It runs on the UI thread, before any call of the new page is handled, so keep it short.</li>
+    <li>It is not called for a window's first page. A page counts once its Jolt script has run in it from a trusted origin.</li>
+    <li>You can register several listeners. What one throws is logged and does not stop the others.</li>
+</ul>
+
 <h2 id="events">5. Java telling the page</h2>
 <p>Not everything is an answer. Push an event to every attached window, from any thread:</p>
 <div class="code" data-lang="java"><pre><code>rpc.emit("notes.changed", store.count());           // every attached window
@@ -140,7 +149,33 @@ for await (const note of window.jolt.stream('notes.watch')) {}   // note is a No
     <li>The types come from the declared parameter and return types of methods registered with <code>rpc.register(controller)</code> (next section). A <code>CompletionStage</code> is unwrapped, and a <code>Publisher&lt;T&gt;</code> or <code>RpcStream&lt;T&gt;</code> result is a stream.</li>
     <li>A method registered with <code>on</code> and a lambda has no declared result, so the page sees <code>unknown</code> (and the parameter type only if you passed the class, as in <code>on("notes.add", NewNote.class, handler)</code>). To state both, use the longer form: <code>rpc.on("notes.add", NewNote.class, Note.class, call -&gt; store.add(call.params(NewNote.class)))</code>. The types change nothing at run time.</li>
     <li>The shapes follow <code>JsonCodec.basic()</code>. A JSON library that renames properties or writes dates differently needs declarations of its own.</li>
-    <li>A record component that can be null is written <code>name?: T | null</code>, unless it is primitive or annotated <code>@NonNull</code> (any annotation with that name).</li>
+</ul>
+
+<h3 id="ts-null">Optional or required</h3>
+<p>A record component that can be null is written <code>name?: T | null</code>. It is written <code>name: T</code> when it is primitive, or when your annotations say it is never null. Jolt recognises them by <strong>name</strong>, from any library, so it adds no dependency:</p>
+<table>
+    <thead><tr><th scope="col">Annotation (any package)</th><th scope="col">Effect</th></tr></thead>
+    <tbody>
+    <tr><td><code>@NonNull</code>, <code>@Nonnull</code>, <code>@NotNull</code> on a component</td><td>That component is required.</td></tr>
+    <tr><td><code>@Nullable</code> on a component</td><td>That component stays optional. It wins over everything below.</td></tr>
+    <tr><td><code>@NullMarked</code> on the record, a class around it, its package or its module (since 0.5.1)</td><td>Every component of the records inside is required, except <code>@Nullable</code> ones.</td></tr>
+    <tr><td><code>@NullUnmarked</code> (since 0.5.1)</td><td>Cancels <code>@NullMarked</code> for what it annotates. The closest of the two wins.</td></tr>
+    </tbody>
+</table>
+<p>The easy way is <a href="https://jspecify.dev" rel="noopener">JSpecify</a> (<code>org.jspecify:jspecify</code>, which Spring already depends on): mark the package of your data records, and then only the few values that may be null:</p>
+<div class="code" data-lang="java"><pre><code>// package-info.java
+@NullMarked
+package com.example.notes.dto;
+
+import org.jspecify.annotations.NullMarked;
+
+// Note.java, in the same package
+public record Note(String text, @Nullable String due, int priority) {}
+// TypeScript: export interface Note { text: string; due?: string | null; priority: number; }</code></pre></div>
+<ul>
+    <li>Since <strong>0.5.2</strong> a <code>@Nullable</code> written on a type is followed wherever it is (<code>List&lt;@Nullable String&gt;</code> becomes <code>(string | null)[]</code>), and for <code>@JoltRpc</code> methods also on what they return and take (<code>@Nullable Note find(String id)</code> is typed <code>Note | null</code>).</li>
+    <li>An <code>Optional</code> is always optional, whatever the marking says.</li>
+    <li>The annotation must be kept at run time. Lombok's <code>@NonNull</code> only exists in the source, so it has no effect here.</li>
 </ul>
 
 <h2 id="register">9. Annotated controllers</h2>

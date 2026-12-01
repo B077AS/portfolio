@@ -21,8 +21,9 @@
                 Menu.action("E&amp;xit", "Alt+F4", app::quit)),
         Menu.submenu("&amp;View",
                 Menu.check("&amp;Dense list", dense, "Ctrl+D", on -&gt; setDense(on)),   // the mark flips at once; on is the new state
-                Menu.action("&amp;Reload", "F5", () -&gt; window.eval("location.reload()")))));</code></pre></div>
+                Menu.action("&amp;Reload", "F5", window::reload))));              // reload() since 0.5.1</code></pre></div>
 <ul>
+    <li><code>app::quit</code> closes without asking. If there can be unsaved work, <a th:href="@{/docs/lifecycle#ask-page}">ask the page first</a>.</li>
     <li><strong>Menus are immutable.</strong> To tick a box or grey out an entry, build the menu again and call <code>setMenuBar</code> again. <code>setMenuBar(null)</code> removes the bar.</li>
     <li>The window <strong>grows by the height of the bar</strong>, so the page area keeps the size you asked for.</li>
     <li><strong>Accelerators win over the page.</strong> While the page has the keyboard focus, the bar's shortcuts are handled before the page sees the key, so <kbd>Ctrl</kbd>+<kbd>N</kbd> does not also reach the page.</li>
