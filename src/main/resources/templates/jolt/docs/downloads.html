@@ -1,0 +1,58 @@
+<th:block xmlns:th="http://www.thymeleaf.org" th:fragment="body">
+
+<p>Available since <strong>0.5.1</strong>. A page asks to save a file when the user clicks a link with <code>download</code>, when the page makes a <code>blob:</code> to save, or when an answer arrives with <code>Content-Disposition: attachment</code>. Your Java code decides whether that happens and where the file goes.</p>
+
+<h2 id="refused">1. Refused until you say so</h2>
+<p><strong>Without a handler a download is refused</strong> and reported to <code>onBlocked</code> with the kind <code>DOWNLOAD</code>. Before 0.5.1 the web view handled downloads by itself, so an app that relied on that needs the handler below.</p>
+
+<h2 id="folder">2. Save to a folder</h2>
+<p><code>onDownload</code> receives a <code>DownloadRequest</code> and returns a <code>DownloadDecision</code>:</p>
+<div class="code" data-lang="java"><pre><code>Path downloads = Path.of(System.getProperty("user.home"), "Downloads");
+
+window.onDownload(request -&gt; DownloadDecision.saveTo(downloads.resolve(request.fileName())));</code></pre></div>
+<p>The page needs nothing special:</p>
+<div class="code" data-lang="html"><pre><code>&lt;a href="report.pdf" download&gt;Save the report&lt;/a&gt;</code></pre></div>
+<ul>
+    <li><code>saveTo</code> needs an <strong>absolute path</strong> in a folder that exists, and it <strong>replaces</strong> a file that is already there.</li>
+    <li><code>DownloadDecision.deny()</code> refuses.</li>
+    <li>The handler runs on the UI thread. There is one per window, and <code>onDownload(null)</code> removes it.</li>
+</ul>
+
+<h2 id="ask">3. Ask the user where</h2>
+<p><code>saveWhen</code> takes a future, in the same shape as the result of a <a th:href="@{/docs/dialogs}">save dialog</a>. An empty result refuses the download:</p>
+<div class="code" data-lang="java"><pre><code>window.onDownload(request -&gt; DownloadDecision.saveWhen(
+        window.dialogs().saveFile(FileDialogOptions.defaults().withFileName(request.fileName()))));</code></pre></div>
+
+<h2 id="from-java">4. Files your Java code makes</h2>
+<p>A <a th:href="@{/docs/router}">Router</a> route can answer with an attachment, which reaches the same handler:</p>
+<div class="code" data-lang="java"><pre><code>router.get("/export.csv", request -&gt; AppResponse.text(notesAsCsv())
+        .withHeader("Content-Disposition", "attachment; filename=\"notes.csv\""));</code></pre></div>
+
+<h2 id="request">5. What the request tells you</h2>
+<table>
+    <thead><tr><th scope="col">Call</th><th scope="col">Gives you</th></tr></thead>
+    <tbody>
+    <tr><td><code>request.url()</code></td><td>Where the file comes from. May be a <code>blob:</code> or <code>data:</code> address.</td></tr>
+    <tr><td><code>request.fileName()</code></td><td>The suggested name, already reduced to a plain, safe file name. Never empty.</td></tr>
+    <tr><td><code>request.mimeType()</code></td><td>The declared type, or an empty string.</td></tr>
+    <tr><td><code>request.totalBytes()</code></td><td>The declared size, or <code>-1</code> if unknown.</td></tr>
+    </tbody>
+</table>
+
+<h2 id="safety">6. Safety and limits</h2>
+<ul>
+    <li>Everything in the request still comes from the page or the server. The name has no path separators or reserved names, but it may be misleading (an executable, say), and <code>saveTo(folder.resolve(name))</code> overwrites a file of that name.</li>
+    <li>The handler decides for <strong>every page</strong> in the window, so check <code>request.url()</code> if you let other sites in.</li>
+    <li>There is no progress or completion callback yet.</li>
+    <li><code>SecurityPolicy.withBlockDownloads(false)</code> lets the web view handle downloads by itself while there is no handler.</li>
+    <li>To save data your own page has made, <a th:href="@{/docs/dialogs#page}"><code>jolt.saveAs</code></a> is usually simpler.</li>
+</ul>
+
+<h2 id="linux">7. On Linux</h2>
+<p>WebKitGTK cannot download from the <code>jolt://app</code> address of <code>loadResources</code>, so Jolt saves your own files itself, through <code>onDownload</code> like any other download (fixed in 0.5.1). Two things differ there:</p>
+<ul>
+    <li>The file is held in memory, and for <code>&lt;a download&gt;</code> your request handler receives a plain <code>GET</code>.</li>
+    <li>A frame inside the page that navigates to an attachment is not covered, and a link inside a frame gets its name from the answer or the address, not from <code>download</code>.</li>
+</ul>
+
+</th:block>

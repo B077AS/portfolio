@@ -93,9 +93,11 @@ Optional&lt;String&gt; saved = store.get("alice@example.com");</code></pre></div
                         <p>The page draws its own title bar and Jolt handles dragging, resizing and snapping.</p>
                         <div class="code" data-lang="html"><pre><code>&lt;header data-jolt-drag&gt;
   &lt;span&gt;Parsel&lt;/span&gt;
-  &lt;button onclick="jolt.frame.minimize()"&gt;–&lt;/button&gt;
-  &lt;button onclick="jolt.frame.close()"&gt;✕&lt;/button&gt;
+  &lt;button id="minimize"&gt;–&lt;/button&gt;
+  &lt;button id="quit"&gt;✕&lt;/button&gt;
 &lt;/header&gt;</code></pre></div>
+                        <div class="code" data-lang="js"><pre><code>document.getElementById('minimize').onclick = () =&gt; jolt.frame.minimize();
+document.getElementById('quit').onclick = () =&gt; jolt.frame.close();</code></pre></div>
                     </div>
                 </div>
             </div>

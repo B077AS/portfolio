@@ -1,6 +1,6 @@
 <th:block xmlns:th="http://www.thymeleaf.org" th:fragment="body">
 
-<p>A window's page can call everything you register with <code>onMessage</code>, and can ask for files, windows and permissions. So each window has a <code>SecurityPolicy</code> that decides which pages are trusted. The default, <code>SecurityPolicy.standard()</code>, trusts your own content plus origins you list, and blocks the rest. For most apps that is exactly right and you never touch it.</p>
+<p>A window's page can call everything you register with <code>onMessage</code>, and can ask for files, downloads, windows and permissions. So each window has a <code>SecurityPolicy</code> that decides which pages are trusted. The default, <code>SecurityPolicy.standard()</code>, trusts your own content plus origins you list, and blocks the rest. For most apps that is exactly right and you never touch it.</p>
 
 <h2 id="idea">1. The idea in one minute</h2>
 <ul>
@@ -20,6 +20,8 @@
     <tr><td>New windows</td><td><code>window.open</code> and <code>target=_blank</code> are refused</td><td><code>withBlockNewWindows</code></td></tr>
     <tr><td>Permissions</td><td>Camera, microphone, location and similar are denied</td><td><code>withDenyPermissions</code>; allow the microphone or camera for your own pages with <code>withGrantedPermissions</code> (section 4)</td></tr>
     <tr><td>Bridge in frames</td><td><code>window.jolt</code> exists only in the top-level page</td><td><code>withBridgeInSubframes</code></td></tr>
+    <tr><td>Downloads (0.5.1)</td><td>Refused unless the window has an <a th:href="@{/docs/downloads}"><code>onDownload</code></a> handler</td><td><code>withBlockDownloads</code></td></tr>
+    <tr><td>Content-Security-Policy (0.5.1)</td><td>Your pages load nothing from other hosts; with <code>loadResources</code>, no inline scripts either (section 5)</td><td><code>withCspSource</code>, <code>withContentSecurityPolicy</code></td></tr>
     </tbody>
 </table>
 
@@ -27,7 +29,9 @@
 <p>The two things you will actually do are trust an origin (a dev server, a site you control) and react to blocked links:</p>
 <div class="code" data-lang="java"><pre><code>WindowOptions.defaults().withSecurity(SecurityPolicy.standard().withTrustedOrigins("http://localhost:5173"));
 window.setSecurity(window.security().withLockNavigation(false));       // change it any time
-window.onBlocked(event -&gt; openInSystemBrowser(event.url()));           // called after something was blocked</code></pre></div>
+window.onBlocked(event -&gt; {                                            // called after something was blocked
+    if (event.kind() == BlockedEvent.Kind.NAVIGATION) openInSystemBrowser(event.url());
+});</code></pre></div>
 <p>A common one is a mail or chat app where clicking a link should open the user's browser, not navigate your window:</p>
 <div class="code" data-lang="java"><pre><code>window.onBlocked(event -&gt; {
     if (event.kind() == BlockedEvent.Kind.NAVIGATION || event.kind() == BlockedEvent.Kind.NEW_WINDOW) {
@@ -36,7 +40,7 @@ window.onBlocked(event -&gt; openInSystemBrowser(event.url()));           // cal
         } catch (IllegalArgumentException ignored) { }
     }
 });</code></pre></div>
-<p><code>BlockedEvent.kind()</code> is one of <code>NAVIGATION</code>, <code>NEW_WINDOW</code>, <code>PERMISSION</code> or <code>MESSAGE</code>, and <code>url()</code> says what was blocked.</p>
+<p><code>BlockedEvent.kind()</code> is one of <code>NAVIGATION</code>, <code>NEW_WINDOW</code>, <code>PERMISSION</code>, <code>MESSAGE</code> or (since 0.5.1) <code>DOWNLOAD</code>, and <code>url()</code> says what was blocked. <code>SecurityPolicy.permissive()</code> turns every protection on this page off, including the download block and the Content-Security-Policy.</p>
 
 <h2 id="permissions">4. Letting your own pages use the microphone or camera</h2>
 <p>Available since <strong>0.4.0</strong>. By default every permission a page asks for is refused, so <code>getUserMedia</code> fails with <code>NotAllowedError</code>. A voice chat, a recorder or a video call needs the opposite for <em>its own</em> pages and nothing else. Grant exactly that:</p>
@@ -53,7 +57,50 @@ WindowOptions.defaults().withSecurity(policy);</code></pre></div>
     <li>A page can open a <a th:href="@{/docs/channels}">binary channel</a> to move captured audio or video frames to Java without base64.</li>
 </ul>
 
-<h2 id="rules">5. Rules of thumb</h2>
+<h2 id="csp">5. Content-Security-Policy</h2>
+<p>Available since <strong>0.5.1</strong>. A page that can run script can call your Java handlers, so your own content is given a Content-Security-Policy that limits what injected HTML or script could do. There are two, because the two ways of showing your content need different things:</p>
+<table>
+    <thead><tr><th scope="col">Content</th><th scope="col">Scripts</th><th scope="col">Everything else</th></tr></thead>
+    <tbody>
+    <tr><td><code>loadResources</code><br><code>SecurityPolicy.DEFAULT_APP_CSP</code></td><td>Only from your own files: <strong>no inline <code>&lt;script&gt;</code>, no <code>onclick="..."</code> attributes, no <code>eval</code></strong></td><td>Your files, inline styles, <code>data:</code> and <code>blob:</code> images, fonts and media, binary channels, WebAssembly</td></tr>
+    <tr><td><code>loadHtml</code><br><code>SecurityPolicy.DEFAULT_HTML_CSP</code></td><td>Inline scripts and handlers run too; no <code>eval</code></td><td>The same</td></tr>
+    </tbody>
+</table>
+<p><strong>Neither loads anything from another host:</strong> CDN scripts, web fonts, remote images and <code>fetch</code> to another server are all refused. Pages shown with <code>loadUrl</code>, such as a dev server, are not touched: their server sends their policy.</p>
+
+<h3 id="csp-write">Writing a page that fits</h3>
+<p>Put scripts in files and attach handlers from there:</p>
+<div class="code" data-lang="html" data-file="index.html"><pre><code>&lt;!-- refused with loadResources --&gt;
+&lt;button onclick="save()"&gt;Save&lt;/button&gt;
+
+&lt;!-- works --&gt;
+&lt;button id="save"&gt;Save&lt;/button&gt;
+&lt;script type="module" src="app.js"&gt;&lt;/script&gt;</code></pre></div>
+<div class="code" data-lang="js" data-file="app.js"><pre><code>document.getElementById('save').addEventListener('click', save);</code></pre></div>
+<p>The web view's console (see <a th:href="@{/docs/frontend#devtools}">developer tools</a>) says what was blocked. <code>window.eval</code>, init scripts and Jolt's own page scripts are not affected.</p>
+
+<h3 id="csp-loosen">Loosen only what you need</h3>
+<p>Change the policy before loading the page. <code>withCspSource</code> and <code>withoutCspSource</code> (since <strong>0.5.2</strong>) change one directive of both policies and leave the rest as it is:</p>
+<div class="code" data-lang="java"><pre><code>window.setSecurity(window.security().withCspSource("img-src", "https://images.example.com"));
+window.setSecurity(window.security().withoutCspSource("script-src", "'wasm-unsafe-eval'"));
+window.setSecurity(window.security().withContentSecurityPolicy(null));       // off, for both</code></pre></div>
+<ul>
+    <li>A directive the policy does not name starts from the one it falls back to (usually <code>default-src</code>). One left empty becomes <code>'none'</code>.</li>
+    <li>To replace a whole policy, use <code>withContentSecurityPolicy</code> for both, or <code>withAppContentSecurityPolicy</code> and <code>withHtmlContentSecurityPolicy</code> for one.</li>
+    <li>An answer from a <a th:href="@{/docs/router}">RequestHandler</a> that has its own <code>Content-Security-Policy</code> header keeps that one.</li>
+    <li>A frame made with <code>srcdoc</code> inherits the page's policy: a mail body that may show remote images needs <code>img-src https:</code> on the page.</li>
+    <li>Things that commonly need <code>'unsafe-eval'</code>: Vue's runtime template compiler (use a build step) and htmx's <code>hx-on</code> and <code>js:</code> values.</li>
+</ul>
+
+<h3 id="csp-local">The 127.0.0.1 source</h3>
+<p>Both policies allow <code>ws://127.0.0.1:*</code>, which <a th:href="@{/docs/channels}">binary channels</a> need. Pop-out windows (<code>enableOpenWindow</code>, <code>jolt.broadcast</code>), <code>jolt.saveAs</code> and <code>jolt.notify</code> are channels too. If your app uses none of these, take the source out:</p>
+<div class="code" data-lang="java"><pre><code>window.setSecurity(window.security().withoutCspSource("connect-src", "ws://127.0.0.1:*"));</code></pre></div>
+<ul>
+    <li>Since 0.5.2, opening a channel under a policy that refuses it logs a warning.</li>
+    <li><strong>On Linux</strong> that source also lets a page send plain HTTP requests to servers on <code>127.0.0.1</code>, because the CSP standard matches <code>http:</code> with a <code>ws:</code> source and WebKit follows it. WebView2 refuses them.</li>
+</ul>
+
+<h2 id="rules">6. Rules of thumb</h2>
 <ul>
     <li><code>loadUrl</code> to another site is blocked unless you trust its origin.</li>
     <li>Trusting an origin gives that site your handlers. List only sites you control, and still validate every parameter.</li>

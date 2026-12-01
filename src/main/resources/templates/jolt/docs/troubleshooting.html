@@ -32,9 +32,49 @@
     <tr><td>The snap layouts do not show over my maximize button</td><td>Windows 11 only. Mark the element <code>data-jolt-maximize</code> or use <code>data-jolt-titlebar</code>, and the window must be frameless.</td></tr>
     <tr><td>My maximize button looks unpressed on Windows 11</td><td>The page does not get the pointer there. Style <code>[data-jolt-hover]</code> and <code>[data-jolt-pressed]</code> as well as <code>:hover</code>.</td></tr>
     <tr><td>Ctrl+F, F5 or zoom keys do nothing (Windows)</td><td>Browser shortcuts are disabled in the web view. Build the feature in the page.</td></tr>
+    <tr><td>Buttons or scripts do nothing, and the console mentions <code>Content Security Policy</code></td><td>Files served with <code>loadResources</code> cannot use inline <code>&lt;script&gt;</code>, <code>onclick</code> attributes or <code>eval</code>. Move the code into a script file. See <a th:href="@{/docs/security#csp}">Content-Security-Policy</a>.</td></tr>
+    <tr><td>Web fonts, CDN scripts, remote images or <code>fetch</code> to another server fail</td><td>The default policy loads nothing from other hosts. Bundle the files, or allow the host with <a th:href="@{/docs/security#csp-loosen}"><code>withCspSource</code></a>.</td></tr>
+    <tr><td>The page works with the dev server and breaks in the release build</td><td>A dev server sends its own policy. <code>loadResources</code> applies Jolt's.</td></tr>
+    <tr><td>Pop-out windows, <code>jolt.saveAs</code>, <code>jolt.notify</code> or a channel stopped working after changing the policy</td><td>Keep <code>ws://127.0.0.1:*</code> in <code>connect-src</code>. Since 0.5.2 a warning is logged.</td></tr>
+    <tr><td>A download does nothing</td><td>Downloads are refused without a handler. Register <a th:href="@{/docs/downloads}"><code>onDownload</code></a>.</td></tr>
+    <tr><td>The window will not close</td><td>An <a th:href="@{/docs/lifecycle#close}"><code>onCloseRequest</code></a> handler cancelled or threw, or its future has not completed with <code>true</code>.</td></tr>
+    <tr><td>The window goes blank while the app runs</td><td>The page's process may have crashed. Use <a th:href="@{/docs/lifecycle#crash}"><code>onCrash</code> and <code>setReloadOnCrash</code></a>.</td></tr>
     <tr><td>Old icon in the taskbar</td><td>Windows caches it. Unpin and re-pin, or restart Explorer.</td></tr>
     </tbody>
 </table>
+
+<h2 id="upgrading">After upgrading from 0.5.0</h2>
+<p>Version <strong>0.5.1</strong> made these changes that can affect a working app:</p>
+<ul>
+    <li><strong>Content-Security-Policy:</strong> <code>loadResources</code> pages lose inline scripts, <code>onclick</code> attributes and <code>eval</code>, and neither <code>loadResources</code> nor <code>loadHtml</code> pages load anything from other hosts. See <a th:href="@{/docs/security#csp}">Security</a>.</li>
+    <li><strong>Downloads</strong> are refused unless the window has an <a th:href="@{/docs/downloads}"><code>onDownload</code></a> handler, or <code>blockDownloads</code> is off.</li>
+    <li>The page's <code>window.close()</code> behaves like the close button, so with <code>CloseBehavior.HIDE</code> it hides the window.</li>
+    <li><code>SecurityPolicy</code> has three more record components and lost its six-argument constructor. The <code>with...</code> methods are unaffected.</li>
+    <li><code>WebWindow</code> and <code>Application</code> have new methods that an implementation of your own must provide.</li>
+    <li>On Windows, form autofill and password-save suggestions are off.</li>
+</ul>
+<p>In <strong>0.5.2</strong>, a <a th:href="@{/docs/spring-boot#trouble}">Spring Boot</a> app reloads a crashed page and ends if the web view is lost. Set <code>jolt.window.recover-from-crashes=false</code> for the earlier behaviour.</p>
+
+<h2 id="slow">Slow start-up</h2>
+<h3 id="slow-timers">Waiting while the window is hidden</h3>
+<p>A page in a hidden window gets no <code>requestAnimationFrame</code> and its timers tick once a second. Tell Java you are <a th:href="@{/docs/frontend#background}">ready</a> as soon as the content is rendered, not from inside <code>setTimeout</code> or <code>requestAnimationFrame</code>.</p>
+<h3 id="injected">Software that injects DLLs (Windows)</h3>
+<p>Some audio, lighting and overlay programs load their DLL into every process, which can delay start-up considerably. Since <strong>0.5.2</strong> you can keep them out where Windows allows it:</p>
+<div class="code" data-lang="java"><pre><code>AppOptions options = AppOptions.of("com.example.app").withRefuseInjectedCode(true);</code></pre></div>
+<table>
+    <thead><tr><th scope="col">Process</th><th scope="col">With the option</th></tr></thead>
+    <tbody>
+    <tr><td>Java</td><td>Refuses global window hooks, AppInit DLLs, Winsock layered service providers and legacy input method editors.</td></tr>
+    <tr><td>WebView2 network service</td><td>Runs in its sandbox.</td></tr>
+    <tr><td>WebView2 browser process</td><td>Unchanged: an application cannot restrict it.</td></tr>
+    </tbody>
+</table>
+<ul>
+    <li><strong>Off by default.</strong> Tools that work by hooking into applications (some accessibility, translation and input tools) can no longer load into the Java process.</li>
+    <li>All processes that share one data directory must use the same setting while they run at the same time, or WebView2 cannot create the second one's window.</li>
+    <li>The gain depends on what is installed. On one PC with such a DLL, the first window took 53 ms to create instead of 840 ms; a PC without injected code should not expect that.</li>
+    <li>No effect on Linux.</li>
+</ul>
 
 <h2 id="debug">Looking inside</h2>
 <ul>

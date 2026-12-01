@@ -41,7 +41,8 @@ window.eval("document.body.style.background = 'lightyellow'");</code></pre></div
     <li><code>eval(script)</code> returns a <code>CompletableFuture&lt;String&gt;</code> holding the script's result <strong>as JSON</strong>, so a string comes back with its quotes.</li>
     <li>It does not wait for a promise. If your script starts a <code>fetch</code>, the future completes with what the script itself returned, not with the fetch result. To get an answer from asynchronous page code, have the page send a message.</li>
     <li>Do not build scripts by pasting user text into a string; that is how script injection happens. For data, use messages.</li>
-    <li><code>window.addInitScript(script)</code> runs a script in every page <em>before</em> the page's own scripts. Use it for global setup the page needs from its first line.</li>
+    <li><code>window.addInitScript(script)</code> runs a script in every page <em>before</em> the page's own scripts. Use it for global setup the page needs from its first line. For a script whose content changes, use <a th:href="@{/docs/lifecycle#init-scripts}"><code>setInitScript</code></a> (since 0.5.2).</li>
+    <li>Pending <code>eval</code> results fail if the page's process <a th:href="@{/docs/lifecycle#crash}">crashes</a>.</li>
 </ul>
 
 <h2 id="ready">4. Timing: when can I send?</h2>

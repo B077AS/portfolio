@@ -53,8 +53,8 @@
                 <div><i class="mdi mdi-hammer-wrench ic" aria-hidden="true"></i><h3>No native build step</h3><p>Built on Java 25's Foreign Function &amp; Memory API. The only binary shipped is Microsoft's WebView2Loader.dll.</p></div>
                 <div><i class="mdi mdi-code-tags ic" aria-hidden="true"></i><h3>Any frontend</h3><p>Plain HTML, React, Vue, Svelte, htmx. Anything a browser can show, with hot reload from your dev server.</p></div>
                 <div><i class="mdi mdi-swap-horizontal ic" aria-hidden="true"></i><h3>Call Java from the page</h3><p>Built-in RPC: <code>jolt.call</code> returns promises, with streaming results, progress, cancellation and generated TypeScript types. Or serve files and answer fetch, forms and htmx from Java, with no socket.</p></div>
-                <div><i class="mdi mdi-application-outline ic" aria-hidden="true"></i><h3>Real desktop features</h3><p>File dialogs, notifications, menu bar, context menus, global hotkeys, PDF export, tray icon, pop-out windows, frameless windows, autostart.</p></div>
-                <div><i class="mdi mdi-shield-lock-outline ic" aria-hidden="true"></i><h3>Secure by default</h3><p>Only your own pages can reach your Java code. A SecurityPolicy decides which origins are trusted.</p></div>
+                <div><i class="mdi mdi-application-outline ic" aria-hidden="true"></i><h3>Real desktop features</h3><p>File dialogs, notifications, menu bar, context menus, global hotkeys, PDF export, tray icon, pop-out windows, frameless windows, autostart, downloads, crash recovery.</p></div>
+                <div><i class="mdi mdi-shield-lock-outline ic" aria-hidden="true"></i><h3>Secure by default</h3><p>Only your own pages can reach your Java code. A SecurityPolicy decides which origins are trusted, a Content-Security-Policy limits what your pages load, and downloads wait for your code to allow them.</p></div>
             </div>
         </div>
     </section>
@@ -76,13 +76,14 @@ try {
 } finally {
     app.close();
 }</code></pre></div>
-                <div class="code" data-lang="html" data-file="ui/index.html"><pre><code>&lt;button id="go"&gt;Say hi&lt;/button&gt;
+                <div class="code" data-lang="html" data-file="ui/index.html + app.js"><pre><code>&lt;!-- index.html --&gt;
+&lt;button id="go"&gt;Say hi&lt;/button&gt;
 &lt;p id="out"&gt;&lt;/p&gt;
+&lt;script src="app.js"&gt;&lt;/script&gt;
 
-&lt;script&gt;
-  go.onclick = () => jolt.postMessage("hi");
-  jolt.onMessage(m => out.textContent = m);
-&lt;/script&gt;</code></pre></div>
+// app.js
+go.onclick = () => jolt.postMessage("hi");
+jolt.onMessage(m => out.textContent = m);</code></pre></div>
             </div>
             <p class="note">Messages are plain strings, and <code class="i">window.jolt</code> is injected into every page. For request and response, <code class="i">jolt.call('notes.add', { text })</code> calls a Java function and gives you a promise. <a class="textlink" style="margin:0 0 0 6px" th:href="@{/docs/getting-started}">Getting started <i class="mdi mdi-arrow-right" aria-hidden="true"></i></a></p>
         </div>

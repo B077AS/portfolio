@@ -7,7 +7,7 @@
 <div class="code" data-lang="xml" data-file="pom.xml"><pre><code>&lt;dependency&gt;
   &lt;groupId&gt;io.github.b077as&lt;/groupId&gt;
   &lt;artifactId&gt;jolt-spring-boot-starter&lt;/artifactId&gt;
-  &lt;version&gt;<span th:text="${site.version}">0.5.0</span>&lt;/version&gt;
+  &lt;version&gt;<span th:text="${site.version}">0.5.2</span>&lt;/version&gt;
 &lt;/dependency&gt;</code></pre></div>
 <p>Then start the application with <code>JoltSpringApplication</code> instead of <code>SpringApplication</code>:</p>
 <div class="code" data-lang="java" data-file="NotesApp.java"><pre><code>@SpringBootApplication
@@ -50,6 +50,12 @@ await jolt.call('notes.add', { text: 'Buy milk' });</code></pre></div>
     <li>Two methods with one name, or a name starting with <code>jolt.</code>, stop the application at start-up with a message that names them.</li>
 </ul>
 
+<p>The files are served with Jolt's default <a th:href="@{/docs/security#csp}">Content-Security-Policy</a> (since 0.5.1): no inline scripts and nothing from other hosts. Change it on the window:</p>
+<div class="code" data-lang="java"><pre><code>new JoltSpringApplication(NotesApp.class)
+        .onWindow(window -&gt; window.setSecurity(
+                window.security().withCspSource("img-src", "https://images.example.com")))   // 0.5.2
+        .run(args);</code></pre></div>
+
 <h3 id="rpc-beans">Beans that join the Rpc</h3>
 <p>Available since <strong>0.5.0</strong>. Instead of calling <code>rpc.before</code> or <code>rpc.onException</code> yourself, declare beans, as you would in any Spring application:</p>
 <div class="code" data-lang="java"><pre><code>@Component
@@ -84,6 +90,7 @@ class MoreErrors {
     <li>A <code>Host</code> that is not a loopback name (DNS rebinding) is refused, and so is a state-changing request from another <code>Origin</code>.</li>
 </ul>
 <p>The guard is only there when the application is started by <code>JoltSpringApplication</code>, so a <code>@SpringBootTest</code>, or a plain run of the same application in a browser, is unaffected. WebFlux applications are not supported in web mode.</p>
+<p>In web mode the window loads your server's address, so Jolt adds no Content-Security-Policy: your server sends its own. <a th:href="@{/docs/downloads}">Downloads</a> still need an <code>onDownload</code> handler, which you register in <code>onWindow</code>.</p>
 
 <h2 id="lifecycle">5. Start-up and shutdown</h2>
 <ul>
@@ -91,6 +98,14 @@ class MoreErrors {
     <li>If Spring fails to start, <strong>the window shows the error</strong> instead of vanishing.</li>
     <li>Closing the window closes the Spring context, and closing the context (<code>SpringApplication.exit</code>) closes the window.</li>
     <li><code>JoltRuntime</code>, <code>Application</code> and <code>WebWindow</code> can be injected. <code>JoltRuntime.whenShown()</code> completes once the window is on screen, which is the moment to tell a <a th:href="@{/jpack}">jpack</a> launcher.</li>
+</ul>
+
+<h3 id="trouble">When things go wrong</h3>
+<p>Available since <strong>0.5.2</strong>:</p>
+<ul>
+    <li>A Windows <strong>sign-out or shutdown</strong> closes the Spring context right then, waiting at most 4 seconds, so your beans are destroyed as usual. Before, the process ended without destroying them.</li>
+    <li>A page whose <strong>process crashes is loaded again</strong>. If the whole web view is lost, the application ends instead of staying blank. <code>jolt.window.recover-from-crashes=false</code> leaves both to you: register your own <a th:href="@{/docs/lifecycle#crash}">handlers</a> in <code>onWindow</code>.</li>
+    <li>A <strong>first page that cannot be loaded</strong> (nothing listening, a name that does not resolve) is reported in the window. An HTTP error answer is shown as your server wrote it.</li>
 </ul>
 
 <h2 id="settings">6. Settings</h2>
@@ -101,7 +116,7 @@ class MoreErrors {
     <tr><td><code>jolt.app-id</code></td><td>The application id (data folder, notifications).</td></tr>
     <tr><td><code>jolt.mode</code></td><td><code>auto</code> (default), <code>rpc</code> or <code>web</code>.</td></tr>
     <tr><td><code>jolt.ui</code></td><td>The page's files in rpc mode: <code>classpath:ui</code> (the default, <code>src/main/resources/ui</code>) or <code>file:...</code> for a folder while you develop.</td></tr>
-    <tr><td><code>jolt.window.*</code></td><td><code>title</code>, <code>width</code>, <code>height</code>, <code>min-width</code>, <code>min-height</code>, <code>maximized</code>, <code>frameless</code>, <code>resizable</code>, <code>dev-tools</code>, <code>show</code>, <code>show-after</code>.</td></tr>
+    <tr><td><code>jolt.window.*</code></td><td><code>title</code>, <code>width</code>, <code>height</code>, <code>min-width</code>, <code>min-height</code>, <code>maximized</code>, <code>frameless</code>, <code>resizable</code>, <code>dev-tools</code>, <code>show</code>, <code>show-after</code>, <code>recover-from-crashes</code> (default <code>true</code>).</td></tr>
     <tr><td><code>jolt.web.start-path</code></td><td>Where the window opens in web mode.</td></tr>
     <tr><td><code>jolt.rpc.*</code></td><td><code>expose-error-messages</code> (shows every message while you develop), <code>max-concurrent-calls</code>, <code>max-message-chars</code>, <code>stream-window</code>, <code>typescript</code>.</td></tr>
     </tbody>

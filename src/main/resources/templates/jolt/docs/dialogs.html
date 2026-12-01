@@ -50,6 +50,7 @@ jolt.onMessage(m =&gt; { if (m.startsWith('exported:')) status.textContent = 'Sa
     <li>The data is written to a temporary file and moved into place when complete.</li>
     <li>Only trusted origins may use it, and on Linux the page must come from <code>loadResources</code>.</li>
     <li><code>enableSaveAs(Path)</code> sets the folder the dialog opens in.</li>
+    <li>An ordinary download link works differently: it is refused until Java handles it. See <a th:href="@{/docs/downloads}">Downloads</a>.</li>
 </ul>
 
 
