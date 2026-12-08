@@ -1,0 +1,112 @@
+<th:block xmlns:th="http://www.thymeleaf.org" th:fragment="body">
+
+<p>Available since <strong>0.5.3</strong>. If your application is already written in JavaFX, you can write one part of it (a chat, a dashboard, a rich text area) as a web page and keep the rest in JavaFX. The optional module <code>jolt-javafx</code> gives you <code>JoltView</code>, an ordinary JavaFX <code>Region</code> that shows a web page.</p>
+<p>The page is not in a window of its own. The browser draws off-screen and JavaFX shows its pixels like an image. That is what makes this different from a web view in a native window, which always draws on top of everything: JavaFX menus, modals, tooltips and animations can sit <strong>over</strong> the page, and the page can be clipped, faded, rotated or given a transparent background over a JavaFX gradient.</p>
+
+<h2 id="setup">1. Add it</h2>
+<p>Add <code>io.github.b077as:jolt-javafx:<span th:text="${site.version}">0.5.3</span></code>. It brings <code>jolt-core</code> and both backends; only the one for the current system starts.</p>
+<div class="code" data-lang="xml" data-file="pom.xml"><pre><code>&lt;dependency&gt;
+  &lt;groupId&gt;io.github.b077as&lt;/groupId&gt;
+  &lt;artifactId&gt;jolt-javafx&lt;/artifactId&gt;
+  &lt;version&gt;${jolt.version}&lt;/version&gt;
+&lt;/dependency&gt;</code></pre></div>
+<ul>
+    <li>JavaFX itself you add yourself, as in any JavaFX application. It must be <strong>JavaFX 24 or later</strong>.</li>
+    <li>Run Java with <code>--enable-native-access=ALL-UNNAMED</code>, like any Jolt app.</li>
+</ul>
+<table>
+    <thead><tr><th scope="col">System</th><th scope="col">Needs</th></tr></thead>
+    <tbody>
+    <tr><td>Windows</td><td>Windows 10 1903 or later and the WebView2 Runtime (Windows 11 has it).</td></tr>
+    <tr><td>Linux</td><td>GTK 3 and WebKitGTK 4.1 (<code>libwebkit2gtk-4.1-0</code>). JavaFX runs on X11, or on XWayland under Wayland.</td></tr>
+    </tbody>
+</table>
+
+<h2 id="first">2. A first view</h2>
+<p>Call <code>JoltFx.configure</code> once, before the first view. It sets your app id and the folder where the browser keeps cookies, local storage and caches. Without it the data goes to a <code>jolt-javafx</code> folder that every other app that skips this step shares.</p>
+<div class="code" data-lang="java" data-file="ChatApp.java"><pre><code>public class ChatApp extends javafx.application.Application {
+    @Override
+    public void start(Stage stage) {
+        JoltFx.configure(AppOptions.of("com.example.chat"));      // once, before the first view
+
+        JoltView chat = new JoltView();
+        Rpc rpc = Rpc.create().on("send", Message.class, this::send);
+        rpc.attach(chat.page());                                   // page() is a WebWindow
+        chat.page().loadResources(AppResources.classpath("ui"), router);
+
+        BorderPane root = new BorderPane(chat);                    // an ordinary node
+        stage.setScene(new Scene(root, 1000, 700));
+        stage.show();
+    }
+}</code></pre></div>
+<ul>
+    <li>Create and use the view on the JavaFX Application Thread. Its page's methods can be called from any thread.</li>
+    <li><code>JoltFx.isSupported()</code> says whether a view can be made on this system. Without a web engine the constructor throws.</li>
+    <li><code>new JoltView(WindowOptions)</code> takes options. Only the developer tools, the <a th:href="@{/docs/security}">security policy</a> and the background colour apply to a view.</li>
+</ul>
+
+<h2 id="page">3. The page is a WebWindow</h2>
+<p><code>view.page()</code> returns the same <code>WebWindow</code> type a window gives you, and it is the same object for the life of the view. What concerns the page works as it does in a window:</p>
+<ul>
+    <li><code>loadResources</code> with a <a th:href="@{/docs/router}"><code>Router</code></a>, <code>loadHtml</code>, <code>eval</code>, start-up scripts and <a th:href="@{/docs/messaging}">messages</a>;</li>
+    <li><a th:href="@{/docs/rpc}"><code>Rpc</code></a> (attach it to <code>page()</code>), the <a th:href="@{/docs/security}"><code>SecurityPolicy</code></a> and <code>onBlocked</code>;</li>
+    <li><a th:href="@{/docs/downloads}">downloads</a>, and <a th:href="@{/docs/lifecycle}">load and crash events</a>;</li>
+    <li><code>setContextMenu</code> and <code>edit(EditCommand)</code>.</li>
+</ul>
+<p>Calls made before the view is in a shown window are queued and applied once it is. What only a window has (title, icon, size, full screen, taskbar, menu bar, native dialogs) is not there: use the <code>Stage</code> the view is in, and JavaFX's <code>FileChooser</code>.</p>
+<div class="code" data-lang="java"><pre><code>chat.makeBackgroundTransparent();   // what is behind the view shows through the page
+chat.dispose();                     // closes the page; the node stays in the scene, empty</code></pre></div>
+
+<h2 id="menus">4. Menus, keyboard and pointer</h2>
+<p>A right click shows the browser's own menu only in a view created with developer tools. For a menu of your own, give the page a <a th:href="@{/docs/menus#context}">context menu provider</a>: its <code>Menu</code> is shown as a JavaFX <code>ContextMenu</code>, so it looks like the rest of your app.</p>
+<div class="code" data-lang="java"><pre><code>chat.page().setContextMenu(info -&gt; Menu.of(
+        Menu.action("Reply", () -&gt; reply(info.linkUrl())),
+        Menu.separator(),
+        Menu.action("Copy", () -&gt; chat.page().edit(EditCommand.COPY))));</code></pre></div>
+<ul>
+    <li>Pointer, wheel, keyboard and focus go to the page. Clicking the view gives it the keyboard; clicking another JavaFX control takes it away.</li>
+    <li>The page's cursor (<code>cursor: pointer</code>, text, resize) becomes the view's cursor.</li>
+    <li><strong>Windows:</strong> the system handles typing, so input methods and dead keys work. Shortcut keys the page does not use reach your scene's accelerators, and <kbd>Tab</kbd> past the end of the page moves on to the JavaFX controls. A <code>&lt;select&gt;</code> list opens as the browser's own drop-down, in the right place.</li>
+    <li><strong>Linux:</strong> <code>&lt;select&gt;</code> lists become JavaFX menus, and the page's <code>title</code> tooltips become JavaFX tooltips. <kbd>Tab</kbd> stays in the page.</li>
+</ul>
+
+<h2 id="cost">5. What it costs</h2>
+<ul>
+    <li><strong>Memory:</strong> what the browser costs in any window, plus buffers the size of the view.</li>
+    <li><strong>CPU:</strong> every part of the page that changes is copied to JavaFX. A still page costs almost nothing, and a view that is hidden, not in a scene or in a minimized window stops drawing and keeps its last pixels.</li>
+    <li><strong>Frame rate:</strong> JavaFX renders at 60 frames a second by default. For a smoother page on a faster screen, run with <code>-Djavafx.animation.pulse=144</code> (your screen's rate). On Windows 11 the page matched the browser's own pixels at 100%, 125% and 150% scaling, and reached JavaFX at 145 frames a second at 1920 by 1009.</li>
+    <li><strong>Start:</strong> the first view in a process starts the browser, which takes about a second; later views are quick.</li>
+</ul>
+
+<h2 id="limits">6. Not supported yet</h2>
+<ul>
+    <li>Screen readers cannot see the page on Windows (only the JavaFX controls). Linux was not tested.</li>
+    <li>Files cannot be dragged into or out of the page: <code>onFileDrop</code> and <code>setFileDragSource</code> do nothing. Handle drops in JavaFX (<code>setOnDragDropped</code>) and pass the files to the page through Java.</li>
+    <li>Input methods for Chinese, Japanese and Korean are not forwarded on Linux.</li>
+    <li>Not yet tried: Windows 10, and on Linux several monitors or fractional scaling.</li>
+</ul>
+
+<h2 id="how">7. How it works</h2>
+<table>
+    <thead><tr><th scope="col"></th><th scope="col">Windows</th><th scope="col">Linux</th></tr></thead>
+    <tbody>
+    <tr><th scope="row">The browser</th><td>WebView2 in visual hosting mode</td><td>WebKitGTK in a <code>GtkOffscreenWindow</code>, on JavaFX's own GTK thread</td></tr>
+    <tr><th scope="row">Pixels</th><td>Captured with <code>Windows.Graphics.Capture</code></td><td>The off-screen window's Cairo surface</td></tr>
+    <tr><th scope="row">Into JavaFX</th><td colspan="2">Only the rectangle that changed is copied into a JavaFX <code>PixelBuffer</code></td></tr>
+    </tbody>
+</table>
+<p>Like the rest of Jolt, it is plain Java over the FFM API, with no native code to compile.</p>
+
+<h2 id="trouble">8. Troubleshooting</h2>
+<table>
+    <thead><tr><th scope="col">Problem</th><th scope="col">Try</th></tr></thead>
+    <tbody>
+    <tr><td><code>UnsupportedOperationException</code> or <code>JoltException</code> when creating a view</td><td>Check <code>JoltFx.isSupported()</code>. Install the WebView2 Runtime on Windows, or <code>libwebkit2gtk-4.1-0</code> on Linux.</td></tr>
+    <tr><td><code>IllegalStateException</code> from <code>JoltFx.configure</code></td><td>A view was made before it. Call it first, for example at the top of <code>start</code>.</td></tr>
+    <tr><td><code>IllegalStateException</code> creating a view</td><td>Create views on the JavaFX Application Thread.</td></tr>
+    <tr><td>The page seems stuck at about 60 frames a second</td><td>Run with <code>-Djavafx.animation.pulse=</code> and your screen's rate.</td></tr>
+    </tbody>
+</table>
+
+
+</th:block>

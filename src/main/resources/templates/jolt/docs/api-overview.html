@@ -67,6 +67,7 @@
     <tr><td><code>window.addInitScript(script)</code></td><td></td><td>Runs before the page's scripts.</td></tr>
     <tr><td><code>window.setInitScript(name, script)</code></td><td></td><td>Since 0.5.2. A named one you can replace or remove. <a th:href="@{/docs/lifecycle#init-scripts}">Start-up scripts</a></td></tr>
     <tr><td><code>window.askPageToClose()</code></td><td><code>jolt.onCloseRequest(handler)</code></td><td>Since 0.5.2. The page decides whether to close. <a th:href="@{/docs/lifecycle#ask-page}">Closing</a></td></tr>
+    <tr><td><code>window.show()</code></td><td><code>jolt.ready()</code></td><td>Since 0.5.3, the page can reveal itself: replaces the window's placeholder. <a th:href="@{/docs/window-options#placeholder}">Placeholder</a></td></tr>
     <tr><td><code>window.openChannel(name, [ChannelOptions])</code></td><td><code>jolt.channel(name)</code></td><td>Binary pipe. <a th:href="@{/docs/channels}">Channels</a></td></tr>
     <tr><td><code>window.dialogs()</code>, <code>enableSaveAs()</code></td><td><code>jolt.saveAs(...)</code></td><td><a th:href="@{/docs/dialogs}">Dialogs</a></td></tr>
     <tr><td><code>window.enableNotifications(app)</code></td><td><code>jolt.notify(...)</code></td><td><a th:href="@{/docs/notifications}">Notifications</a></td></tr>
@@ -89,6 +90,7 @@
     <tr><td><code>setTaskbarProgress(TaskbarProgress)</code></td><td>Progress bar on the taskbar icon. <a th:href="@{/docs/taskbar#progress}">Taskbar</a></td></tr>
     <tr><td><code>setTaskbarButtons(List&lt;TaskbarButton&gt;)</code></td><td>Up to 7 buttons in the Windows taskbar preview. <a th:href="@{/docs/taskbar#buttons}">Taskbar</a></td></tr>
     <tr><td><code>isVisible</code>, <code>isFocused</code>, <code>isMinimized</code>, <code>isMaximized</code></td><td>State queries.</td></tr>
+    <tr><td><code>isShowingPlaceholder()</code></td><td>Since 0.5.3. On screen with its placeholder, page not shown yet (<code>isVisible</code> is <code>false</code> meanwhile). <a th:href="@{/docs/window-options#placeholder}">Placeholder</a></td></tr>
     <tr><td><code>setMenuBar(Menu)</code>, <code>supportsMenuBar()</code></td><td>A native menu bar with shortcuts. <a th:href="@{/docs/menus#menubar}">Menus</a></td></tr>
     <tr><td><code>setContextMenu(ContextMenuProvider)</code>, <code>edit(EditCommand)</code></td><td>Your own right-click menu; cut, copy, paste and more. <a th:href="@{/docs/menus#context}">Menus</a></td></tr>
     <tr><td><code>printToPdf(PrintOptions)</code>, <code>print()</code></td><td>The page as PDF bytes; the print dialog. <a th:href="@{/docs/menus#print}">Print and PDF</a></td></tr>
@@ -102,7 +104,7 @@
 </table>
 
 <h2 id="options">WindowOptions</h2>
-<p>Immutable; start from <code>WindowOptions.defaults()</code>. Methods: <code>withTitle</code>, <code>withSize</code>, <code>withMinSize</code>, <code>withIcon</code>, <code>withTitleBarScheme</code>, <code>withBackgroundColor</code>, <code>withMaximized</code>, <code>withCentered</code>, <code>withVisible</code>, <code>withFrameless</code>, <code>withResizable</code> (0.4.2), <code>withOwner</code>, <code>withDevTools</code>, <code>withSecurity</code>. See <a th:href="@{/docs/window-options}">Window look and placement</a>.</p>
+<p>Immutable; start from <code>WindowOptions.defaults()</code>. Methods: <code>withTitle</code>, <code>withSize</code>, <code>withMinSize</code>, <code>withIcon</code>, <code>withTitleBarScheme</code>, <code>withBackgroundColor</code>, <code>withMaximized</code>, <code>withCentered</code>, <code>withVisible</code>, <code>withFrameless</code>, <code>withResizable</code> (0.4.2), <code>withPlaceholder</code> (0.5.3), <code>withOwner</code>, <code>withDevTools</code>, <code>withSecurity</code>. See <a th:href="@{/docs/window-options}">Window look and placement</a>.</p>
 
 <h2 id="requests">Handling page requests</h2>
 <table>
@@ -137,7 +139,9 @@
     <tr><td><code>io.github.b077as.jolt.spring.JoltSpringApplication</code></td><td>Run a Spring Boot 4 application in a window (module <code>jolt-spring-boot-starter</code>). <a th:href="@{/docs/spring-boot}">Spring Boot</a></td></tr>
     <tr><td><code>BinaryChannel</code>, <code>ChannelOptions</code></td><td><a th:href="@{/docs/channels}">Channels</a></td></tr>
     <tr><td><code>OpenWindowRequest</code>, <code>WindowOpener</code></td><td><a th:href="@{/docs/popout-windows}">Pop-out windows</a></td></tr>
+    <tr><td><code>Placeholder</code>, <code>Placeholder.Block</code>, <code>Placeholder.ImageFit</code></td><td>Since 0.5.3. What a hidden window shows while its web view starts. <a th:href="@{/docs/window-options#placeholder}">Placeholder</a></td></tr>
     <tr><td><code>io.github.b077as.jolt.credentials.CredentialStore</code></td><td>OS keystore. <a th:href="@{/docs/credentials}">Saving passwords</a></td></tr>
+    <tr><td><code>io.github.b077as.jolt.javafx.JoltView</code>, <code>JoltFx</code></td><td>Since 0.5.3. A web page as a JavaFX node (module <code>jolt-javafx</code>); <code>view.page()</code> is a <code>WebWindow</code>. <a th:href="@{/docs/javafx}">JavaFX</a></td></tr>
     </tbody>
 </table>
 

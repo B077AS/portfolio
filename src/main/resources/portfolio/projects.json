@@ -64,28 +64,27 @@
     ]
   },
   {
-    "slug": "smart-home",
-    "name": "Smart Home",
-    "tagline": "Zigbee smart home, sensor-fused",
-    "description": "An Android app for real-time monitoring and control of a Zigbee-based smart home, integrating multiple sensors over MQTT and WebSocket. The Spring Boot backend fuses power-consumption, tilt, and vibration readings to detect door state and flag stuck conditions automatically, with role-based admin access and activity logging.",
-    "tech": ["Java", "Spring Boot", "Zigbee", "MQTT", "WebSocket", "CapacitorJs"],
-    "icon": "mdi-home-automation",
-    "primaryLink": { "label": "smart-home-mobile", "url": "https://github.com/B077AS/smart-home-mobile" },
+    "slug": "endpoint-studio",
+    "name": "Endpoint Studio",
+    "tagline": "Local-first REST & SOAP client",
+    "description": "A free, local-first desktop client for REST and SOAP APIs, with imports from Postman, Insomnia, OpenAPI and WSDL. Built on Jolt with a Vue 3 interface, for Windows and Linux.",
+    "tech": ["Java 25", "Jolt", "Vue 3", "REST", "SOAP", "OpenAPI", "Windows", "Linux"],
+    "icon": "mdi-api",
+    "primaryLink": { "label": "endpoint-studio", "url": "https://github.com/B077AS/endpoint-studio" },
     "repos": [
-      { "label": "smart-home-mobile", "url": "https://github.com/B077AS/smart-home-mobile" },
-      { "label": "smart-home-server", "url": "https://github.com/B077AS/smart-home-server" }
+      { "label": "endpoint-studio", "url": "https://github.com/B077AS/endpoint-studio" }
     ]
   },
   {
-    "slug": "marina-labs",
-    "name": "Marina Labs",
-    "tagline": "Singapore Peppol / InvoiceNow validator",
-    "description": "A Singapore Peppol/InvoiceNow document validation platform featuring a two-stage XSD and Schematron pipeline that validates UBL e-invoices against official Singapore Peppol specifications and generates PDFs through the official XSLT stylesheets, packaged as a Java/Spring Boot + Node.js full-stack app with one-command Docker Compose deployment.",
-    "tech": ["Java", "Spring Boot", "Peppol", "Docker"],
+    "slug": "stheno",
+    "name": "Stheno",
+    "tagline": "The business side of Peppol, for Spring Boot",
+    "description": "A Spring Boot starter for the business application behind a Peppol Access Point: it receives, checks and confirms documents, with annotated handlers, MLS acknowledgements and a fake Access Point for tests. Published on Maven Central.",
+    "tech": ["Java 21", "Spring Boot 4", "Peppol", "MLS", "phoss-ap", "Maven Central"],
     "icon": "mdi-file-certificate-outline",
-    "primaryLink": { "label": "GitHub", "url": "https://github.com/B077AS/marina-labs" },
+    "primaryLink": { "label": "stheno", "url": "https://github.com/B077AS/stheno" },
     "repos": [
-      { "label": "marina-labs", "url": "https://github.com/B077AS/marina-labs" }
+      { "label": "stheno", "url": "https://github.com/B077AS/stheno" }
     ]
   },
   {
