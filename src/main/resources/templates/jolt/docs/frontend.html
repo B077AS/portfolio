@@ -73,6 +73,11 @@ window.onMessage(m -&gt; { if (m.equals("ready")) window.show(); });</code></pre
 <div class="code" data-lang="js"><pre><code>// last line of your start-up code
 jolt.postMessage("ready");</code></pre></div>
 <p>Send "ready" as soon as the content is in the page. A page in a hidden window gets no <code>requestAnimationFrame</code> at all and its timers tick once a second, so waiting inside <code>setTimeout</code> delays the window by up to a second.</p>
+<p>Since <strong>0.5.3</strong> the window does not have to stay empty while the web view starts. Give it a <a th:href="@{/docs/window-options#placeholder}">placeholder</a>, a skeleton of your page drawn by the operating system, and the window appears at once. The page then loads at full speed behind it, and can reveal itself without a message of your own:</p>
+<div class="code" data-lang="java"><pre><code>WindowOptions options = WindowOptions.defaults()
+        .withVisible(false)
+        .withPlaceholder(Placeholder.create().withBackgroundColor(0x0F1117));</code></pre></div>
+<div class="code" data-lang="js"><pre><code>jolt.ready();   // replaces the placeholder with the page</code></pre></div>
 <p>If you use <a th:href="@{/docs/rpc}"><code>Rpc</code></a>, you could also call <code>show()</code> from the handler of your first call. (In a <a th:href="@{/docs/spring-boot}">Spring Boot</a> app the starter does this for you: the window stays hidden until the page has loaded.)</p>
 
 <h2 id="devtools">Developer tools</h2>

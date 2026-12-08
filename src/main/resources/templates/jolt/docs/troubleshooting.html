@@ -39,6 +39,11 @@
     <tr><td>A download does nothing</td><td>Downloads are refused without a handler. Register <a th:href="@{/docs/downloads}"><code>onDownload</code></a>.</td></tr>
     <tr><td>The window will not close</td><td>An <a th:href="@{/docs/lifecycle#close}"><code>onCloseRequest</code></a> handler cancelled or threw, or its future has not completed with <code>true</code>.</td></tr>
     <tr><td>The window goes blank while the app runs</td><td>The page's process may have crashed. Use <a th:href="@{/docs/lifecycle#crash}"><code>onCrash</code> and <code>setReloadOnCrash</code></a>.</td></tr>
+    <tr><td>The placeholder stays up for 10 seconds, then the page appears</td><td>Nothing revealed the page, so the reveal timeout did. Call <code>jolt.ready()</code> in the page or <code>window.show()</code> from Java. See <a th:href="@{/docs/window-options#placeholder}">Placeholder</a>.</td></tr>
+    <tr><td>The placeholder never appears</td><td>The window was created visible. A placeholder only shows for <code>withVisible(false)</code>.</td></tr>
+    <tr><td><code>withImage</code> throws <code>IllegalArgumentException</code></td><td>The placeholder picture is a palette, 16-bit or interlaced PNG. Save it as an ordinary 8-bit RGB or RGBA PNG.</td></tr>
+    <tr><td>A frameless window has a title bar and border on KDE Plasma (Wayland)</td><td>Fixed in 0.5.3. Upgrade.</td></tr>
+    <tr><td>A <code>JoltView</code> cannot be created, or files cannot be dropped on it</td><td>See <a th:href="@{/docs/javafx#trouble}">JavaFX troubleshooting</a> and <a th:href="@{/docs/javafx#limits}">what is not supported yet</a>.</td></tr>
     <tr><td>Old icon in the taskbar</td><td>Windows caches it. Unpin and re-pin, or restart Explorer.</td></tr>
     </tbody>
 </table>
@@ -54,10 +59,13 @@
     <li>On Windows, form autofill and password-save suggestions are off.</li>
 </ul>
 <p>In <strong>0.5.2</strong>, a <a th:href="@{/docs/spring-boot#trouble}">Spring Boot</a> app reloads a crashed page and ends if the web view is lost. Set <code>jolt.window.recover-from-crashes=false</code> for the earlier behaviour.</p>
+<p><strong>0.5.3</strong> changes nothing that works today. <code>WindowOptions</code> gained a <code>placeholder</code> component, but the constructor without it is kept. <code>WebWindow.isShowingPlaceholder()</code> is a default method, so your own <code>WebWindow</code> implementations still compile.</p>
 
 <h2 id="slow">Slow start-up</h2>
 <h3 id="slow-timers">Waiting while the window is hidden</h3>
 <p>A page in a hidden window gets no <code>requestAnimationFrame</code> and its timers tick once a second. Tell Java you are <a th:href="@{/docs/frontend#background}">ready</a> as soon as the content is rendered, not from inside <code>setTimeout</code> or <code>requestAnimationFrame</code>.</p>
+<h3 id="slow-blank">Nothing on screen for a second or more</h3>
+<p>The web view itself takes that long to start. Since <strong>0.5.3</strong> a <a th:href="@{/docs/window-options#placeholder}">placeholder</a> puts the window on screen at once with a skeleton of the page, and the page behind it runs at full speed. On Windows 11 this brought QueryExe's window up after 1.3 s instead of 4.2 s.</p>
 <h3 id="injected">Software that injects DLLs (Windows)</h3>
 <p>Some audio, lighting and overlay programs load their DLL into every process, which can delay start-up considerably. Since <strong>0.5.2</strong> you can keep them out where Windows allows it:</p>
 <div class="code" data-lang="java"><pre><code>AppOptions options = AppOptions.of("com.example.app").withRefuseInjectedCode(true);</code></pre></div>

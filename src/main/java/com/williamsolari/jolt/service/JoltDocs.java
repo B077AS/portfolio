@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class JoltDocs {
 
-    private static final LocalDate UPDATED = LocalDate.of(2026, 12, 1);
+    private static final LocalDate UPDATED = LocalDate.of(2026, 12, 8);
 
     private final List<DocPage> pages = List.of(
             page("getting-started", "Getting started", "Start",
@@ -63,6 +63,8 @@ public class JoltDocs {
                     "How the SecurityPolicy keeps untrusted pages away from your Java code: navigation lock, message check, Content-Security-Policy, permissions and more."),
             page("credentials", "Saving passwords and tokens", "Reference",
                     "Store secrets in the Windows Credential Manager or the Linux Secret Service with the optional jolt-credentials module."),
+            page("javafx", "A web page inside JavaFX", "Reference",
+                    "Show a web page as an ordinary JavaFX node with the optional jolt-javafx module, with JavaFX menus and modals over it."),
             page("packaging", "Packaging your app", "Reference",
                     "Turn your jars into a double-clickable app that bundles its own Java runtime with jpackage, about 32 MB in size, and keep installs up to date with jpack."),
             page("api-overview", "API at a glance", "Reference",
