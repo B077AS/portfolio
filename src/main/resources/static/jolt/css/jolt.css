@@ -994,6 +994,20 @@ nav .links a[aria-current="page"] {
 .doc table {
   margin: 18px 0;
 }
+/* A table cannot get narrower than its longest unbreakable word, so long method names could push it out of the column,
+   under the "On this page" sidebar. jolt.js lets those names wrap and puts each table in this box, which scrolls if
+   the table still does not fit. */
+.doc th,
+.doc td {
+  padding: 11px 14px;
+}
+.doc .table-wrap {
+  margin: 18px 0;
+  overflow-x: auto;
+}
+.doc .table-wrap table {
+  margin: 0;
+}
 .doc td code,
 .doc li code,
 .doc p code,
@@ -1496,66 +1510,8 @@ tbody th {
   margin-bottom: 12px;
 }
 
-/* screenshot carousel: one image at a time, arrows and a counter, no previews of the other images */
-.gallery {
-  min-width: 0;
-}
 .shot {
   overflow: hidden;
-}
-.shot figure {
-  margin: 0;
-}
-.shot img {
-  width: 100%;
-  height: auto;
-  display: block;
-}
-.gal-bar {
-  display: none;
-}
-.js .gal-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-top: 10px;
-}
-.gal-cap {
-  color: var(--dim);
-  font-size: 14px;
-  min-width: 0;
-}
-.gal-ctl {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-shrink: 0;
-}
-.gal-ctl button {
-  width: 34px;
-  height: 34px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: none;
-  border: 1px solid var(--border-strong);
-  color: var(--dim);
-  cursor: pointer;
-  font-size: 20px;
-}
-.gal-ctl button:hover {
-  color: var(--text);
-  background: var(--bg2);
-}
-.gal-count {
-  font: 500 12.5px var(--mono);
-  color: var(--faint);
-  min-width: 42px;
-  text-align: center;
-}
-.gal-narrow {
-  max-width: 980px;
 }
 
 /* download tiles: file name under the title */
@@ -1567,14 +1523,69 @@ tbody th {
   margin-bottom: 3px;
 }
 
-/* parsel page screenshots: text left, a moderately sized image right */
-.show-parsel {
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  align-items: start;
+/* the official projects page */
+.proj-wrap {
+  padding-bottom: 72px;
 }
-@media (max-width: 1000px) {
-  .show-parsel {
-    grid-template-columns: minmax(0, 1fr);
+.proj-list {
+  list-style: none;
+  padding: 0;
+  border: 1px solid var(--line);
+}
+.proj-list li {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  gap: 26px;
+  align-items: center;
+  padding: 24px 28px;
+}
+.proj-list li[hidden] {
+  display: none;
+}
+/* a line above every shown row but the first, whichever rows the filter hides */
+.proj-list li:not([hidden]) ~ li {
+  border-top: 1px solid var(--line);
+}
+.proj-list h2 {
+  font-size: 19px;
+}
+.proj-list h2 small {
+  font: 500 12px var(--mono);
+  color: var(--faint);
+  margin-left: 8px;
+}
+.proj-list p {
+  color: var(--dim);
+  margin: 4px 0 6px;
+}
+.proj-stack {
+  font: 400 12.5px var(--mono);
+  color: var(--faint);
+}
+.proj-links {
+  display: flex;
+  gap: 18px;
+  font: 500 13.5px var(--mono);
+}
+.proj-links a {
+  color: var(--b);
+}
+.proj-links a:hover {
+  color: var(--link-hover);
+}
+.proj-links .mdi {
+  margin-right: 6px;
+}
+@media (max-width: 900px) {
+  .proj-list li {
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+    padding: 20px;
+  }
+  .proj-links {
+    grid-column: 2;
+    flex-wrap: wrap;
   }
 }
 
@@ -1603,13 +1614,15 @@ tbody th {
 .docs.two {
   grid-template-columns: 250px minmax(0, 1fr);
 }
-.cl-filter {
+.cl-filter,
+.proj-filter {
   display: flex;
   gap: 8px;
   margin: 28px 0 8px;
   flex-wrap: wrap;
 }
-.cl-filter button {
+.cl-filter button,
+.proj-filter button {
   font: 500 12.5px var(--mono);
   letter-spacing: 0.03em;
   color: var(--dim);
@@ -1618,13 +1631,27 @@ tbody th {
   padding: 6px 14px;
   cursor: pointer;
 }
-.cl-filter button:hover {
+.cl-filter button:hover,
+.proj-filter button:hover {
   color: var(--text);
 }
-.cl-filter button.on {
+.cl-filter button.on,
+.proj-filter button.on {
   color: var(--text);
   border-color: var(--a);
   background: rgba(224, 138, 60, 0.08);
+}
+.proj-filter {
+  display: none; /* needs the script */
+  align-items: center;
+  margin: 12px 0 20px;
+}
+.js .proj-filter {
+  display: flex;
+}
+.proj-filter span {
+  color: var(--dim);
+  margin-right: 8px;
 }
 .timeline {
   list-style: none !important;

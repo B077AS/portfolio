@@ -1,0 +1,24 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "CollectionPage",
+      "name": "Official projects built with Jolt",
+      "description": "{{description}}",
+      "url": "{{url}}",
+      "hasPart": [
+        { "@type": "SoftwareSourceCode", "name": "Parsel", "codeRepository": "https://github.com/B077AS/parsel" },
+        { "@type": "SoftwareSourceCode", "name": "QueryExe", "codeRepository": "https://github.com/B077AS/query-exe" },
+        { "@type": "SoftwareSourceCode", "name": "Endpoint Studio", "codeRepository": "https://github.com/B077AS/endpoint-studio" },
+        { "@type": "SoftwareSourceCode", "name": "SmartJP", "codeRepository": "https://github.com/B077AS/smartjp" }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Jolt", "item": "{{home}}" },
+        { "@type": "ListItem", "position": 2, "name": "Projects", "item": "{{url}}" }
+      ]
+    }
+  ]
+}

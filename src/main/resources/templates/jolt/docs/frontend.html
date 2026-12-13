@@ -52,7 +52,7 @@ if (devUrl != null) {
 </ul>
 
 <h2 id="framework">Any framework</h2>
-<p>React, Vue, Svelte and htmx all work, because to Jolt the page is just a page. For calling Java, <code>jolt.call</code> from the <a th:href="@{/docs/rpc}">RPC page</a> is already a promise-returning function in every page. With TypeScript, <code>rpc.writeTypeScript(...)</code> writes the types of your Java methods so the rest of the frontend gets autocomplete and compile errors for them, with no hand-written wrapper. <a th:href="@{/parsel}">Parsel</a> is a complete app built this way: a Vue page for the interface, with Java behind it for IMAP and SMTP.</p>
+<p>React, Vue, Svelte and htmx all work, because to Jolt the page is just a page. For calling Java, <code>jolt.call</code> from the <a th:href="@{/docs/rpc}">RPC page</a> is already a promise-returning function in every page. With TypeScript, <code>rpc.writeTypeScript(...)</code> writes the types of your Java methods so the rest of the frontend gets autocomplete and compile errors for them, with no hand-written wrapper. <a th:href="@{/projects#parsel}">Parsel</a> is a complete app built this way: a Vue page for the interface, with Java behind it for IMAP and SMTP.</p>
 
 <h2 id="csp">What your page may load</h2>
 <p>Since <strong>0.5.1</strong>, files shown with <code>loadResources</code> run under a <a th:href="@{/docs/security#csp}">Content-Security-Policy</a>:</p>
