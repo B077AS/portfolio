@@ -4,6 +4,7 @@ import com.williamsolari.jolt.model.DocPage;
 import com.williamsolari.jolt.service.JoltChangelog;
 import com.williamsolari.jolt.service.JoltDocs;
 import com.williamsolari.jolt.service.JoltJsonLd;
+import com.williamsolari.jolt.service.JoltProjects;
 import com.williamsolari.jolt.service.JoltSite;
 
 import java.util.List;
@@ -38,11 +39,6 @@ public class JoltController {
     private static final String CHANGELOG_DESCRIPTION =
             "Every released version of Jolt, newest first: what was added, changed and fixed in each release of the Java "
                     + "framework for desktop apps with web UIs.";
-    private static final String PARSEL_TITLE = "Parsel - A desktop mail client built with Jolt";
-    private static final String PARSEL_DESCRIPTION =
-            "Parsel is a clean desktop mail client for your own mailbox, built on the Jolt framework: Java for IMAP and "
-                    + "SMTP, a Vue page for the interface, one process, a 33 MB installer. Windows and Linux.";
-
     private static final String JPACK_TITLE = "jpack - Updates for Java desktop apps, made to fit Jolt";
     private static final String JPACK_DESCRIPTION =
             "jpack ships updates to Java desktop apps: the jars, the bundled Java runtime and any other files, downloaded in "
@@ -54,28 +50,16 @@ public class JoltController {
             "The Jolt website has no accounts, no forms, no analytics and no trackers, and sets no cookies. "
                     + "What it stores, and what the server logs.";
 
-    /** A Parsel screenshot: file name under /img and its description. */
-    public record Shot(String file, String alt) {
-    }
-
-    private static final List<Shot> HOME_SHOTS = List.of(
-            new Shot("inbox-dark-violet.png", "Parsel in dark mode with the violet accent, showing the inbox and a message"),
-            new Shot("compose-dark-teal.png", "Parsel's rich text composer in dark mode with the teal accent"),
-            new Shot("inbox-light-blue.png", "Parsel in light mode with the blue accent"),
-            new Shot("settings-light-orange.png", "Parsel settings, appearance, with the eight accent colors"));
-
-    private static final List<Shot> PARSEL_SHOTS = List.of(
-            new Shot("inbox-dark-violet.png", "Parsel in dark mode with the violet accent, showing the inbox and a message"),
-            new Shot("inbox-light-blue.png", "Parsel in light mode with the blue accent"),
-            new Shot("compose-dark-teal.png", "The rich text composer in dark mode with the teal accent"),
-            new Shot("invoice-light-red.png", "A message with an attachment, with the red accent"),
-            new Shot("settings-light-orange.png", "Settings, appearance, with the eight accent colors"),
-            new Shot("first-run-light-green.png", "Connecting the first mailbox, with the green accent"));
+    private static final String PROJECTS_TITLE = "Official projects built with Jolt";
+    private static final String PROJECTS_DESCRIPTION =
+            "Open source desktop applications built with Jolt: the Parsel mail client, the QueryExe database client, the "
+                    + "Endpoint Studio API client and SmartJP for learning Japanese. Windows and Linux.";
 
     private final JoltSite site;
     private final JoltDocs docs;
     private final JoltChangelog changelog;
     private final JoltJsonLd jsonLd;
+    private final JoltProjects projects;
 
     @ModelAttribute
     void shared(Model model) {
@@ -86,7 +70,6 @@ public class JoltController {
     @GetMapping
     String home(Model model) {
         seo(model, "home", HOME_TITLE, HOME_DESCRIPTION, "/", "website", jsonLd.home(HOME_DESCRIPTION));
-        model.addAttribute("homeShots", HOME_SHOTS);
         model.addAttribute("firstDocs", List.of(
                 docs.find("getting-started").orElseThrow(),
                 docs.find("messaging").orElseThrow(),
@@ -111,12 +94,19 @@ public class JoltController {
         return "jolt/pages/doc";
     }
 
+    @GetMapping("/projects")
+    String projects(Model model) {
+        seo(model, "projects", PROJECTS_TITLE, PROJECTS_DESCRIPTION, "/projects", "website",
+                jsonLd.projects(PROJECTS_DESCRIPTION));
+        model.addAttribute("projects", projects.all());
+        model.addAttribute("filters", projects.filters());
+        return "jolt/pages/projects";
+    }
+
+    /** The Parsel case study used to live here; other sites still link to it. */
     @GetMapping("/parsel")
-    String parsel(Model model) {
-        seo(model, "parsel", PARSEL_TITLE, PARSEL_DESCRIPTION, "/parsel", "website",
-                jsonLd.parsel(PARSEL_DESCRIPTION));
-        model.addAttribute("parselShots", PARSEL_SHOTS);
-        return "jolt/pages/parsel";
+    ResponseEntity<Void> parsel() {
+        return ResponseEntity.status(HttpStatus.MOVED_PERMANENTLY).header(HttpHeaders.LOCATION, "/projects#parsel").build();
     }
 
     @GetMapping("/jpack")

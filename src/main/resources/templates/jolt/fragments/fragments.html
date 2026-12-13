@@ -10,7 +10,7 @@
         </a>
         <div class="links" id="navlinks">
             <a th:href="@{/docs/getting-started}" th:classappend="${nav == 'docs'} ? 'on'">Docs</a>
-            <a th:href="@{/parsel}" th:classappend="${nav == 'parsel'} ? 'on'">Parsel</a>
+            <a th:href="@{/projects}" th:classappend="${nav == 'projects'} ? 'on'">Projects</a>
             <a th:href="@{/jpack}" th:classappend="${nav == 'jpack'} ? 'on'">jpack</a>
             <a th:href="@{/changelog}" th:classappend="${nav == 'changelog'} ? 'on'">Changelog</a>
             <a class="drawer-only" th:href="${site.githubUrl}" target="_blank" rel="noopener">
@@ -56,8 +56,7 @@
             <div>
                 <h4>Showcase</h4>
                 <div class="flinks">
-                    <a th:href="@{/parsel}">Parsel case study</a>
-                    <a th:href="${site.parselReleasesUrl}" rel="noopener"><i class="mdi mdi-download-outline" aria-hidden="true"></i>Download Parsel</a>
+                    <a th:href="@{/projects}">Official projects</a>
                     <a th:href="@{/jpack}">jpack, updates for your app</a>
                 </div>
             </div>
@@ -65,7 +64,6 @@
                 <h4>Source</h4>
                 <div class="flinks">
                     <a th:href="${site.githubUrl}" rel="noopener"><i class="mdi mdi-github" aria-hidden="true"></i>Jolt on GitHub</a>
-                    <a th:href="${site.parselGithubUrl}" rel="noopener"><i class="mdi mdi-github" aria-hidden="true"></i>Parsel on GitHub</a>
                     <a th:href="${site.jpackGithubUrl}" rel="noopener"><i class="mdi mdi-github" aria-hidden="true"></i>jpack on GitHub</a>
                     <a th:href="${site.mavenCentralUrl}" rel="noopener"><i class="mdi mdi-package-variant-closed" aria-hidden="true"></i>Maven Central</a>
                     <a th:href="${site.portfolioUrl}">williamsolari.com</a>
@@ -81,22 +79,6 @@
     </div>
 </footer>
 
-
-<div th:fragment="gallery(shots)" class="gallery" data-gallery>
-    <div class="shot">
-        <figure th:each="s : ${shots}">
-            <img th:src="@{'/img/' + ${s.file()}}" width="1440" height="900" th:alt="${s.alt()}" loading="lazy">
-        </figure>
-    </div>
-    <div class="gal-bar">
-        <span class="gal-cap" aria-live="polite"></span>
-        <div class="gal-ctl">
-            <button type="button" data-prev aria-label="Previous screenshot"><i class="mdi mdi-chevron-left" aria-hidden="true"></i></button>
-            <span class="gal-count"></span>
-            <button type="button" data-next aria-label="Next screenshot"><i class="mdi mdi-chevron-right" aria-hidden="true"></i></button>
-        </div>
-    </div>
-</div>
 
 </body>
 </html>

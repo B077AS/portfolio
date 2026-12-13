@@ -123,6 +123,25 @@
     });
 
 
+    /* ---------- docs tables: they must stay inside their column ---------- */
+    // long names may wrap after . ( _ or /, never in the middle of a word
+    $$('.doc td code').forEach(function (c) {
+      if (c.children.length) return;
+      var parts = c.textContent.split(/([.(_\/]+)/);
+      if (parts.length < 3) return;
+      c.textContent = '';
+      parts.forEach(function (part, i) {
+        c.appendChild(document.createTextNode(part));
+        if (i % 2 && parts[i + 1] && parts[i + 1].charAt(0) !== ')') c.appendChild(document.createElement('wbr'));
+      });
+    });
+    $$('.doc table').forEach(function (table) {
+      var box = document.createElement('div');
+      box.className = 'table-wrap';
+      table.parentNode.insertBefore(box, table);
+      box.appendChild(table);
+    });
+
     /* ---------- hero: the three layers ---------- */
     var stack = $('#stack');
     if (stack) {
@@ -139,27 +158,17 @@
       });
     }
 
-    /* ---------- screenshot carousels: one image at a time ---------- */
-    $$('[data-gallery]').forEach(function (g) {
-      var slides = $$('figure', g), cap = $('.gal-cap', g), count = $('.gal-count', g), i = 0;
-      if (slides.length < 2) { var bar = $('.gal-bar', g); if (bar) bar.style.display = 'none'; }
-      var show = function (n) {
-        i = (n + slides.length) % slides.length;
-        slides.forEach(function (f, k) { f.hidden = k !== i; });
-        var img = $('img', slides[i]);
-        if (cap && img) cap.textContent = img.alt;
-        if (count) count.textContent = (i + 1) + ' / ' + slides.length;
-      };
-      var prev = $('[data-prev]', g), next = $('[data-next]', g);
-      if (prev) prev.addEventListener('click', function () { show(i - 1); });
-      if (next) next.addEventListener('click', function () { show(i + 1); });
-      g.addEventListener('keydown', function (e) {
-        if (e.key === 'ArrowLeft') show(i - 1); else if (e.key === 'ArrowRight') show(i + 1);
+    /* ---------- projects page: show only the projects that use a feature ---------- */
+    var filters = $$('.proj-filter button');
+    filters.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var repos = b.getAttribute('data-repos');
+        filters.forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        $$('.proj-list > li').forEach(function (li) { li.hidden = !!repos && repos.split(' ').indexOf(li.id) < 0; });
       });
-      show(0);
     });
 
-    /* ---------- parsel feature explorer ---------- */
+    /* ---------- feature explorer (jpack page) ---------- */
     var ex = $('[data-explorer]');
     if (ex) {
       var items = $$('.fitem', ex), panels = $$('.fpanel', ex);
@@ -183,6 +192,14 @@
           clRels.forEach(function (r) { r.hidden = !$$('.sec', r).some(function (s) { return !s.hidden; }); });
         });
       });
+    }
+
+    /* ---------- docs: keep the current page's link in view (direct visits, Previous / Next) ---------- */
+    var side = $('.side'), current = side && $('a.on', side);
+    if (current) {
+      var box = side.getBoundingClientRect(), link = current.getBoundingClientRect();
+      // only the sidebar moves: scrollIntoView() would scroll the page as well
+      if (link.top < box.top || link.bottom > box.bottom) side.scrollTop += link.top - box.top - (box.height - link.height) / 2;
     }
 
     /* ---------- docs: table of contents + active section ---------- */
@@ -233,7 +250,11 @@
     });
     setMenuOpen(false);
 
+    // the docs sidebar is part of the swapped content, so carry its scroll position over to the new one
+    var side = $('.side', scroller), sideTop = side ? side.scrollTop : 0;
     scroller.innerHTML = $('#scroller', doc).innerHTML;
+    side = $('.side', scroller);
+    if (side) side.scrollTop = sideTop;
     if (push) history.pushState(null, '', url);
     shown = location.pathname + location.search;
     var target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));

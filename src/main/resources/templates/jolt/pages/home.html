@@ -89,18 +89,11 @@ jolt.onMessage(m => out.textContent = m);</code></pre></div>
         </div>
     </section>
 
-    <section class="rule pad-top" aria-labelledby="parsel-title">
+    <section class="rule pad-top" aria-labelledby="projects-title">
         <div class="wrap">
-            <div class="show">
-                <div>
-                    <div class="kicker">Built with Jolt</div>
-                    <h2 class="t" id="parsel-title">Parsel, a full desktop mail client.</h2>
-                    <p class="lead">IMAP and SMTP, a Vue interface, a SQLite cache, system keystore, notifications, tray and pop-out windows. All of it on Jolt, in a 33 MB installer.</p>
-                    <div class="pills"><span class="pill">Java 25</span><span class="pill">Vue 3</span><span class="pill">SQLite</span><span class="pill">IMAP / SMTP</span></div>
-                    <a class="textlink" th:href="@{/parsel}">Read the case study <i class="mdi mdi-arrow-right" aria-hidden="true"></i></a>
-                </div>
-                <div th:replace="~{jolt/fragments/fragments :: gallery(${homeShots})}"></div>
-            </div>
+            <h2 class="t" id="projects-title">Official projects built with Jolt.</h2>
+            <p class="lead">A mail client, a database client, an API client and an app for learning Japanese. All open source, ready to download, and there for you to check out.</p>
+            <a class="textlink" th:href="@{/projects}">See the projects</a>
         </div>
     </section>
 
