@@ -36,11 +36,50 @@ window.setTitleBarColors(0xF4F5FA, 0x1A1D29);    // exact colours (background, t
 window.maximize(); window.restore(); window.isMaximized();
 window.hide(); window.show(); window.minimize(); window.isMinimized();</code></pre></div>
 <ul>
-    <li>Start hidden and call <code>show()</code> when the page sends "ready", so the window appears with its content already drawn (see <a th:href="@{/docs/frontend}">Building the frontend</a>).</li>
+    <li>Start hidden and call <code>show()</code> when the page sends "ready", so the window appears with its content already drawn (see <a th:href="@{/docs/frontend}">Building the frontend</a>). To show something while the page loads, add a <a th:href="@{/docs/window-options#placeholder}">placeholder</a>.</li>
     <li>On Wayland the compositor decides placement, so <code>withCentered</code> is ignored and the icon comes from the app's <code>.desktop</code> file. Jolt names the process after your app id, which is what lets the compositor find it.</li>
     <li>On Wayland there is no signal when a window is minimized, so Jolt records the minimize itself: <code>isMinimized()</code> is <code>true</code> after <code>minimize()</code> and goes back to <code>false</code> when the window gets the keyboard focus again (fixed in 0.4.1).</li>
     <li><code>AppOptions.of(id).withQuietNativeLogs(true)</code> hides GTK's known harmless warnings on Linux.</li>
     <li>On Windows a window opens in front even if you clicked into another program while your app was starting (fixed in 0.5.1).</li>
+</ul>
+
+<h3 id="placeholder">A placeholder while the page starts</h3>
+<p>Available since <strong>0.5.3</strong>. The web view takes a second or more to start, and a hidden window shows nothing until then. A <code>Placeholder</code> is drawn by the operating system instead, so the window appears a fraction of a second after the program starts, showing a skeleton of your page while the real one loads behind it:</p>
+<div class="code" data-lang="java"><pre><code>int panel = 0x2B2D30;
+Placeholder skeleton = Placeholder.create()
+        .withBackgroundColor(0x1E1F22)
+        .withBlock(Placeholder.Block.of(panel).left(0).top(0).right(0).height(48))               // title bar
+        .withBlock(Placeholder.Block.of(panel).left(0).top(48).bottom(0).width(240))             // side bar
+        .withBlock(Placeholder.Block.of(panel).left(264).top(72).right(24).height(32).radius(6)) // a row
+        .withImage(logoPng, Placeholder.ImageFit.CENTER);
+
+WebWindow window = app.createWindow(WindowOptions.defaults()
+        .withVisible(false)                  // a placeholder needs a window created hidden
+        .withPlaceholder(skeleton));</code></pre></div>
+<p>The page takes the placeholder's place at the first of these:</p>
+<ul>
+    <li><code>window.show()</code> from Java, so code that already shows a hidden window when its page is ready keeps working unchanged;</li>
+    <li><code>jolt.ready()</code> from the page, as soon as its content is drawn;</li>
+    <li>the reveal timeout, 10 seconds unless changed with <code>withRevealTimeout(Duration)</code> (<code>Duration.ZERO</code> for no limit), so a page that fails to load is not hidden for ever.</li>
+</ul>
+<div class="code" data-lang="js"><pre><code>// last line of your start-up code
+jolt.ready();</code></pre></div>
+<p>What a placeholder is made of:</p>
+<ul>
+    <li><strong>A background colour</strong>, <code>withBackgroundColor(0xRRGGBB)</code>. Without one, the window's <code>withBackgroundColor</code> is used, or white.</li>
+    <li><strong>Blocks</strong>, placed like absolutely positioned CSS boxes: give the distances from the edges it is tied to and, along an axis tied to one edge only, its size. <code>left</code> and <code>right</code> stretch it, <code>left</code> and <code>width</code> pin it to the left, only <code>width</code> centres it. So the same skeleton fits a maximized window and a small one. <code>Block.at(x, y, width, height, rgb)</code> is a fixed box, and <code>radius</code> rounds the corners. Later blocks are drawn over earlier ones.</li>
+    <li><strong>A picture</strong> over the blocks, such as a logo or a screenshot of the page: <code>withImage(png, fit)</code> with <code>CENTER</code>, <code>CONTAIN</code>, <code>COVER</code> or <code>STRETCH</code>. For a picture drawn for 200% displays, use <code>withImage(png, ImageFit.CENTER, 2)</code>. It must be an ordinary 8-bit RGB or RGBA PNG, not interlaced (what editors save by default); others are refused with an <code>IllegalArgumentException</code>.</li>
+    <li><strong>A gentle pulse</strong> of the blocks and the "starting" pointer, both on by default: <code>withPulse(false)</code>, <code>withBusyCursor(false)</code>.</li>
+</ul>
+<p>Sizes are logical pixels, like CSS pixels, so the blocks can mirror the page's layout.</p>
+<ul>
+    <li>The page loads as if it were already shown: its timers and animation frames run at full speed, unlike in a hidden window.</li>
+    <li>While the placeholder is up, <code>window.isVisible()</code> is <code>false</code> and <code>window.isShowingPlaceholder()</code> is <code>true</code>. The page cannot be clicked or typed into yet. <code>show()</code> does not pull the window to the front a second time.</li>
+    <li>A window created visible ignores its placeholder.</li>
+    <li>On Windows a <a th:href="@{/docs/window-options#frameless}">frameless</a> window can be moved by dragging its placeholder.</li>
+    <li>Measured on Windows 11, from the program's start: a test page's first pixels after 0.35 s instead of 1.5 s, and QueryExe's window after 1.3 s instead of 4.2 s.</li>
+    <li>Tested on Windows 11 and on Linux (KDE Plasma, Wayland and X11). Not yet checked on Windows 10.</li>
+    <li><code>WindowOptions</code> gained a component <code>placeholder</code> (last). The constructor without it is kept, so existing code compiles unchanged.</li>
 </ul>
 
 <h3 id="fixed-size">A window that cannot be resized</h3>
@@ -73,6 +112,7 @@ on('quit',     () =&gt; jolt.frame.close());</code></pre></div>
     <li>The window can be resized from thin invisible handles along its edges and corners, which Jolt adds to the page.</li>
     <li><code>jolt.frame.close()</code> closes the window as the close button would, so <code>setCloseBehavior(HIDE)</code> and <a th:href="@{/docs/lifecycle#close}"><code>onCloseRequest</code></a> apply to it too. Before 0.5.1 it destroyed a window set to <code>HIDE</code>.</li>
     <li>On Windows the window keeps its sizing frame, which lets Windows draw the shadow and snap it (Win+arrows). Linux snaps as your window manager does.</li>
+    <li>On KDE Plasma under Wayland, frameless windows got a title bar and border from the compositor before 0.5.3. GNOME was never affected.</li>
     <li>Frame commands only work on windows created <code>frameless</code>, and only for pages the <a th:href="@{/docs/security}">SecurityPolicy</a> trusts.</li>
     <li>This works with <code>loadHtml</code> and <code>loadResources</code> alike. Attach click handlers from a script file as above: <code>onclick</code> attributes only run with <code>loadHtml</code> (<a th:href="@{/docs/security#csp}">Content-Security-Policy</a>).</li>
 </ul>

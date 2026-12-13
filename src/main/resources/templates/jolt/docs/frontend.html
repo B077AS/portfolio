@@ -52,7 +52,7 @@ if (devUrl != null) {
 </ul>
 
 <h2 id="framework">Any framework</h2>
-<p>React, Vue, Svelte and htmx all work, because to Jolt the page is just a page. For calling Java, <code>jolt.call</code> from the <a th:href="@{/docs/rpc}">RPC page</a> is already a promise-returning function in every page. With TypeScript, <code>rpc.writeTypeScript(...)</code> writes the types of your Java methods so the rest of the frontend gets autocomplete and compile errors for them, with no hand-written wrapper. <a th:href="@{/parsel}">Parsel</a> is a complete app built this way: a Vue page for the interface, with Java behind it for IMAP and SMTP.</p>
+<p>React, Vue, Svelte and htmx all work, because to Jolt the page is just a page. For calling Java, <code>jolt.call</code> from the <a th:href="@{/docs/rpc}">RPC page</a> is already a promise-returning function in every page. With TypeScript, <code>rpc.writeTypeScript(...)</code> writes the types of your Java methods so the rest of the frontend gets autocomplete and compile errors for them, with no hand-written wrapper. <a th:href="@{/projects#parsel}">Parsel</a> is a complete app built this way: a Vue page for the interface, with Java behind it for IMAP and SMTP.</p>
 
 <h2 id="csp">What your page may load</h2>
 <p>Since <strong>0.5.1</strong>, files shown with <code>loadResources</code> run under a <a th:href="@{/docs/security#csp}">Content-Security-Policy</a>:</p>
@@ -73,6 +73,11 @@ window.onMessage(m -&gt; { if (m.equals("ready")) window.show(); });</code></pre
 <div class="code" data-lang="js"><pre><code>// last line of your start-up code
 jolt.postMessage("ready");</code></pre></div>
 <p>Send "ready" as soon as the content is in the page. A page in a hidden window gets no <code>requestAnimationFrame</code> at all and its timers tick once a second, so waiting inside <code>setTimeout</code> delays the window by up to a second.</p>
+<p>Since <strong>0.5.3</strong> the window does not have to stay empty while the web view starts. Give it a <a th:href="@{/docs/window-options#placeholder}">placeholder</a>, a skeleton of your page drawn by the operating system, and the window appears at once. The page then loads at full speed behind it, and can reveal itself without a message of your own:</p>
+<div class="code" data-lang="java"><pre><code>WindowOptions options = WindowOptions.defaults()
+        .withVisible(false)
+        .withPlaceholder(Placeholder.create().withBackgroundColor(0x0F1117));</code></pre></div>
+<div class="code" data-lang="js"><pre><code>jolt.ready();   // replaces the placeholder with the page</code></pre></div>
 <p>If you use <a th:href="@{/docs/rpc}"><code>Rpc</code></a>, you could also call <code>show()</code> from the handler of your first call. (In a <a th:href="@{/docs/spring-boot}">Spring Boot</a> app the starter does this for you: the window stays hidden until the page has loaded.)</p>
 
 <h2 id="devtools">Developer tools</h2>

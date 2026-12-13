@@ -57,13 +57,11 @@ public class JoltJsonLd {
         return render("doc", values);
     }
 
-    public String parsel(String description) {
+    public String projects(String description) {
         Map<String, String> values = common();
         values.put("description", description);
-        values.put("url", site.url("/parsel"));
-        values.put("releases", site.getParselReleasesUrl());
-        values.put("image", site.url("/img/inbox-dark-violet.png"));
-        return render("parsel", values);
+        values.put("url", site.url("/projects"));
+        return render("projects", values);
     }
 
     public String jpack(String description) {

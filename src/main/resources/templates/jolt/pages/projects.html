@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{jolt/layouts/layout}">
+<body>
+<th:block layout:fragment="content">
+
+    <header class="wrap phero">
+        <h1>Official projects <em>built with Jolt.</em></h1>
+        <p class="lead">Open source applications for Windows and Linux. Use them, or read them to see how a Jolt app is put together.</p>
+    </header>
+
+    <div class="wrap proj-wrap">
+        <div class="proj-filter" role="group" aria-label="Filter the projects by Jolt feature">
+            <span>Show the projects that use</span>
+            <button type="button" class="on" aria-pressed="true">All</button>
+            <button type="button" aria-pressed="false" th:each="f : ${filters}" th:attr="data-repos=${#strings.setJoin(f.repos(), ' ')}"
+                    th:text="${f.label()}">Feature</button>
+        </div>
+
+        <ul class="proj-list">
+            <li th:each="p : ${projects}" th:id="${p.repo()}">
+                <img th:src="${p.icon()}" width="44" height="44" alt="">
+                <div>
+                    <h2><span th:text="${p.name()}">Name</span> <small th:if="${p.version() != null}" th:text="'v' + ${p.version()}">v1.0.0</small></h2>
+                    <p th:text="${p.summary()}">Summary</p>
+                    <span class="proj-stack" th:text="${p.stack()}">Stack</span>
+                </div>
+                <div class="proj-links">
+                    <a th:href="${p.windowsDownload()}" rel="noopener" th:aria-label="'Download ' + ${p.name()} + ' for Windows'"><i class="mdi mdi-microsoft-windows" aria-hidden="true"></i>Windows</a>
+                    <a th:href="${p.linuxDownload()}" rel="noopener" th:aria-label="'Download ' + ${p.name()} + ' for Linux'"><i class="mdi mdi-linux" aria-hidden="true"></i>Linux</a>
+                    <a th:href="${p.github()}" rel="noopener" th:aria-label="${p.name()} + ' source on GitHub'"><i class="mdi mdi-github" aria-hidden="true"></i>Source</a>
+                </div>
+            </li>
+        </ul>
+    </div>
+
+</th:block>
+</body>
+</html>
