@@ -24,8 +24,6 @@ public class JoltSite implements SiteHost {
     /** Public origin used for canonical URLs, Open Graph tags and the sitemap. No trailing slash. */
     private final String baseUrl;
     private final String githubUrl;
-    private final String parselGithubUrl;
-    private final String parselReleasesUrl;
     private final String mavenCentralUrl;
     private final String jpackGithubUrl;
     private final String jpackMavenCentralUrl;
@@ -43,8 +41,6 @@ public class JoltSite implements SiteHost {
                     @Value("${site.jolt.base-url}") String baseUrl,
                     @Value("${site.jolt.version-url:}") String versionUrl,
                     @Value("${site.jolt.github-url}") String githubUrl,
-                    @Value("${site.jolt.parsel-github-url}") String parselGithubUrl,
-                    @Value("${site.jolt.parsel-releases-url}") String parselReleasesUrl,
                     @Value("${site.jolt.maven-central-url}") String mavenCentralUrl,
                     @Value("${site.jolt.jpack-version-url:}") String jpackVersionUrl,
                     @Value("${site.jolt.jpack-github-url}") String jpackGithubUrl,
@@ -53,8 +49,6 @@ public class JoltSite implements SiteHost {
         this.hosts = hosts.stream().map(h -> h.trim().toLowerCase(Locale.ROOT)).toList();
         this.baseUrl = baseUrl.endsWith("/") ? baseUrl.substring(0, baseUrl.length() - 1) : baseUrl;
         this.githubUrl = githubUrl;
-        this.parselGithubUrl = parselGithubUrl;
-        this.parselReleasesUrl = parselReleasesUrl;
         this.mavenCentralUrl = mavenCentralUrl;
         this.jpackGithubUrl = jpackGithubUrl;
         this.jpackMavenCentralUrl = jpackMavenCentralUrl;
