@@ -1,13 +1,17 @@
 package com.williamsolari;
 
-import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
+import com.williamsolari.config.Modules;
+import io.github.b077as.summer.core.App;
+import io.github.b077as.summer.core.Summer;
+import io.github.b077as.summer.core.Use;
+import io.github.b077as.summer.web.Site;
 
-@SpringBootApplication
+/** The websites of William Solari in one application, told apart by the host name of the request. */
+@App
+@Use(Modules.class)
+@Site("jolt")
 public class WilliamSolariApplication {
-
-	public static void main(String[] args) {
-		SpringApplication.run(WilliamSolariApplication.class, args);
-	}
-
+    void main(String[] args) {
+        Summer.run(args);
+    }
 }

@@ -1,22 +1,26 @@
 package com.williamsolari.jolt.service;
 
-import com.williamsolari.jolt.model.DocPage;
+import com.williamsolari.jolt.model.Doc;
+import io.github.b077as.summer.core.Component;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Stream;
 
-import org.springframework.stereotype.Component;
-
-/** The documentation pages, in reading order. */
+/** The documentation of Jolt, in reading order. The texts are HTML files of this application, with {@code {{version}}} for the released version. */
 @Component
 public class JoltDocs {
 
     private static final LocalDate UPDATED = LocalDate.of(2026, 12, 8);
 
-    private final List<DocPage> pages = List.of(
+    private final List<Doc> docs = List.of(
             page("getting-started", "Getting started", "Start",
                     "Add Jolt to a Maven or Gradle project and open your first native window with a web page, in plain Java."),
             page("concepts", "How Jolt works", "Start",
@@ -72,34 +76,52 @@ public class JoltDocs {
             page("troubleshooting", "Troubleshooting", "Reference",
                     "Common symptoms when running Jolt apps, such as a blank window or a missing web view, and what fixes them."));
 
-    public List<DocPage> pages() {
-        return pages;
-    }
+    private final JoltSite site;
+    private final List<Group> groups;
+    private final Map<String, String> texts = new HashMap<>();
 
-    public Optional<DocPage> find(String slug) {
-        return pages.stream().filter(p -> p.slug().equals(slug)).findFirst();
-    }
+    /** The pages under one heading of the sidebar. */
+    public record Group(String name, List<Doc> docs) { }
 
-    /** Pages grouped for the sidebar, keeping the reading order. */
-    public Map<String, List<DocPage>> groups() {
-        Map<String, List<DocPage>> groups = new LinkedHashMap<>();
-        for (DocPage p : pages) {
-            groups.computeIfAbsent(p.group(), g -> new java.util.ArrayList<>()).add(p);
+    public JoltDocs(JoltSite site) throws IOException {
+        this.site = site;
+        Map<String, List<Doc>> byName = new LinkedHashMap<>();
+        for (Doc d : docs) {
+            byName.computeIfAbsent(d.group(), g -> new ArrayList<>()).add(d);
+            texts.put(d.slug(), read(d));
         }
-        return groups;
+        groups = byName.entrySet().stream().map(g -> new Group(g.getKey(), List.copyOf(g.getValue()))).toList();
     }
 
-    public Optional<DocPage> previous(DocPage page) {
-        int i = pages.indexOf(page);
-        return i > 0 ? Optional.of(pages.get(i - 1)) : Optional.empty();
+    private static String read(Doc d) throws IOException {
+        try (var file = JoltDocs.class.getResourceAsStream("/jolt/docs/" + d.slug() + ".html")) {
+            if (file == null) throw new IllegalStateException("there is no text for " + d.path());
+            return new String(file.readAllBytes(), StandardCharsets.UTF_8);
+        }
     }
 
-    public Optional<DocPage> next(DocPage page) {
-        int i = pages.indexOf(page);
-        return i >= 0 && i < pages.size() - 1 ? Optional.of(pages.get(i + 1)) : Optional.empty();
+    public List<Doc> all() { return docs; }
+
+    public List<Group> groups() { return groups; }
+
+    public Optional<Doc> find(String slug) { return docs.stream().filter(d -> d.slug().equals(slug)).findFirst(); }
+
+    public List<Doc> some(String... slugs) { return Stream.of(slugs).map(s -> find(s).orElseThrow()).toList(); }
+
+    /** The text as HTML. */
+    public String text(Doc d) { return texts.get(d.slug()).replace("{{version}}", site.version().orElse("latest")); }
+
+    public Optional<Doc> previous(Doc d) {
+        int i = docs.indexOf(d);
+        return i > 0 ? Optional.of(docs.get(i - 1)) : Optional.empty();
     }
 
-    private static DocPage page(String slug, String title, String group, String description) {
-        return new DocPage(slug, title, group, description, UPDATED);
+    public Optional<Doc> next(Doc d) {
+        int i = docs.indexOf(d);
+        return i >= 0 && i < docs.size() - 1 ? Optional.of(docs.get(i + 1)) : Optional.empty();
+    }
+
+    private static Doc page(String slug, String title, String group, String description) {
+        return new Doc(slug, title, group, description, UPDATED);
     }
 }

@@ -1,0 +1,172 @@
+package com.williamsolari.jolt;
+
+import com.williamsolari.WilliamSolariApplication;
+import com.williamsolari.jolt.service.JoltDocs;
+import io.github.b077as.json.Json77;
+import io.github.b077as.json.JsonObject;
+import io.github.b077as.summer.core.Container;
+import io.github.b077as.summer.core.Summer;
+import io.github.b077as.summer.http.HttpServer;
+import io.github.b077as.summer.http.ServerConfig;
+import io.github.b077as.summer.scheduler.Jobs;
+import io.github.b077as.summer.test.TestClient;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.time.Duration;
+import java.util.ArrayDeque;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Pattern;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** The Jolt site, with a GitHub of its own that answers what a test tells it to. */
+class JoltTest {
+    private static final String CHANGELOG = "/B077AS/jolt/HEAD/CHANGELOG.md";
+    private static final Pattern LINK = Pattern.compile("(?:href|src)=\"(/[^\"]*|#[^\"]*)\"");
+    private static final Pattern DATA = Pattern.compile("<script type=\"application/ld\\+json\">(.*?)</script>", Pattern.DOTALL);
+
+    private final Map<String, String> github = new ConcurrentHashMap<>();
+    private HttpServer githubServer;
+    private Container app;
+    private TestClient jolt;
+
+    @BeforeEach void start() throws Exception {
+        githubServer = HttpServer.start(ServerConfig.builder().port(0).host("127.0.0.1").build(), exchange -> {
+            String answer = github.get(exchange.request().rawPath());
+            if (answer == null) exchange.response().status(500);
+            else exchange.response().body(answer);
+        });
+        String address = "http://127.0.0.1:" + githubServer.port();
+        app = Summer.builder(WilliamSolariApplication.class).property("server.enabled", "false").property("mail.capture", "true")
+                .property("scheduler.manual", "true").property("github.api", address).property("github.files", address).start();
+        jolt = TestClient.to(app, "jolt");
+    }
+
+    @AfterEach void stop() {
+        app.close();
+        githubServer.close();
+    }
+
+    private String page(String path) { return jolt.get(path).header("Accept", "text/html").send().expect(200).text(); }
+
+    private void release(String project, String tag) { github.put("/repos/B077AS/" + project + "/releases/latest", "{\"tag_name\": \"" + tag + "\", \"draft\": false}"); }
+
+    private void hourLater() { app.get(Jobs.class).advance(Duration.ofHours(1)); }
+
+    /** Every page is found from the home page, and no link or anchor in any of them leads nowhere. */
+    @Test void everyLinkLeadsSomewhere() {
+        Map<String, String> pages = new HashMap<>();
+        Set<String> files = new HashSet<>();
+        var open = new ArrayDeque<String>();
+        open.add("/");
+        while (!open.isEmpty()) {
+            String path = open.remove();
+            if (pages.containsKey(path) || files.contains(path)) continue;
+            var answer = jolt.get(path).header("Accept", "text/html").send();
+            assertEquals(200, answer.status(), path);
+            String type = answer.header("Content-Type");
+            if (type == null || !type.startsWith("text/html")) {
+                files.add(path);
+                continue;
+            }
+            pages.put(path, answer.text());
+            LINK.matcher(answer.text()).results().map(m -> m.group(1).replaceFirst("[#?].*", "")).filter(p -> !p.isEmpty()).forEach(open::add);
+        }
+        for (var d : app.get(JoltDocs.class).all()) assertTrue(pages.containsKey(d.path()), d.path());
+        pages.forEach((path, html) -> LINK.matcher(html).results().map(m -> m.group(1)).filter(l -> l.contains("#")).forEach(link -> {
+            String to = link.substring(0, link.indexOf('#')), anchor = link.substring(link.indexOf('#') + 1);
+            assertTrue(pages.get(to.isEmpty() ? path : to).contains("id=\"" + anchor + "\""), path + " links to " + link);
+        }));
+    }
+
+    @Test void searchEnginesAreToldAboutEveryPageOnce() {
+        String sitemap = jolt.get("/sitemap.xml").send().expect(200).text();
+        assertTrue(jolt.get("/robots.txt").send().expect(200).text().contains("Sitemap: https://jolt.williamsolari.com/sitemap.xml"));
+        var addresses = Pattern.compile("<loc>https://jolt\\.williamsolari\\.com(/[^<]*)</loc><lastmod>\\d{4}-\\d\\d-\\d\\d</lastmod>").matcher(sitemap)
+                .results().map(m -> m.group(1)).toList();
+        assertEquals(app.get(JoltDocs.class).all().size() + 5, addresses.size());
+        Set<String> titles = new HashSet<>();
+        for (String path : addresses) {
+            String html = page(path);
+            assertTrue(html.contains("<link rel=\"canonical\" href=\"https://jolt.williamsolari.com" + path + "\">"), path);
+            assertTrue(titles.add(html.substring(html.indexOf("<title>"), html.indexOf("</title>"))), path);
+            assertFalse(html.contains("{{") || html.contains("noindex"), path);
+            DATA.matcher(html).results().forEach(m -> assertNotNull(Json77.builder().build().read(m.group(1), JsonObject.class), path));
+        }
+    }
+
+    @Test void pagesThatMovedSayWhereTo() {
+        Map.of("/docs", "/docs/getting-started", "/parsel", "/projects#parsel", "/docs/tray/", "/docs/tray").forEach((from, to) ->
+                assertEquals(to, jolt.get(from).header("Accept", "text/html").send().expect(308).header("Location"), from));
+    }
+
+    @Test void anUnknownPageIsA404ThatIsNotIndexed() {
+        for (String path : new String[] {"/nothing", "/docs/nothing", "//evil.example/", "/jolt/docs/tray.html", "/docs/%2e%2e"}) {
+            var answer = jolt.get(path).header("Accept", "text/html").send();
+            assertTrue(answer.status() == 404 || answer.status() == 400, path + " " + answer.status());
+            assertNull(answer.header("Location"), path);
+            assertTrue(answer.text().contains("<meta name=\"robots\" content=\"noindex\">") && !answer.text().contains("canonical"), path);
+        }
+    }
+
+    @Test void theOtherSiteHasNoneOfIt() {
+        TestClient.to(app).get("/docs/tray").header("Accept", "text/html").send().expect(303);
+        assertTrue(TestClient.to(app).get("/").send().expect(200).text().contains("https://williamsolari.com/images/og-image.png"));
+    }
+
+    @Test void versionsComeFromTheReleases() {
+        String before = page("/");
+        assertFalse(before.contains("class=\"chip\"") || before.contains("softwareVersion"), "none is known yet");
+        assertTrue(page("/docs/getting-started").contains("jolt-core:<span>latest</span>"));
+
+        release("jolt", "v1.2.3");
+        release("jpack", "0.9.0");
+        release("parsel", "<b>1</b>");                    // not a version
+        hourLater();
+        assertTrue(page("/").contains("<span class=\"chip\">v1.2.3</span>") && page("/").contains("\"softwareVersion\":\"1.2.3\""), page("/"));
+        assertTrue(page("/docs/getting-started").contains("jolt-core:<span>1.2.3</span>"));
+        assertTrue(page("/jpack").contains("&lt;version&gt;<span>0.9.0</span>"));
+        assertFalse(page("/projects").contains("<small>v&lt;") || page("/projects").contains("<b>1</b>"));
+
+        github.clear();                                    // GitHub is away: what was known stays
+        hourLater();
+        assertTrue(page("/").contains("v1.2.3"));
+    }
+
+    @Test void theChangelogComesFromTheRepository() {
+        assertTrue(page("/changelog").contains("could not be loaded right now"));
+        github.put(CHANGELOG, """
+                # Changelog
+                ## 1.1.0 - 2026-12-01
+                ### Added
+                - **Bold** `List<String>` and a [link](https://example.com/a?b=1&c=2)
+                  - below <script>alert(1)</script>
+                - [no](javascript:alert(2)) "><img src=x onerror=alert(3)>
+                ### Not verified
+                - secret
+                ## 1.0.0
+                First release. Not verified: Linux
+                """);
+        hourLater();
+        String html = page("/changelog");
+        assertFalse(html.contains("could not be loaded"));
+        assertTrue(html.contains("<strong>Bold</strong> <code>List&lt;String&gt;</code> and a <a href=\"https://example.com/a?b=1&amp;c=2\" rel=\"noopener\">link</a>"), html);
+        assertFalse(html.contains("<script>alert") || html.contains("<img src=x") || html.contains("href=\"javascript:"), html);
+        assertTrue(html.contains("<li class=\"rel\" id=\"v1.0.0\">") && html.contains("datetime=\"2026-12-01\"") && html.contains("First release."), html);
+        assertFalse(html.contains("secret") || html.contains("Not verified"), html);
+
+        github.put(CHANGELOG, "<html>an error page</html>");
+        hourLater();
+        assertTrue(page("/changelog").contains("v1.1.0"), "the last good copy stays");
+    }
+}

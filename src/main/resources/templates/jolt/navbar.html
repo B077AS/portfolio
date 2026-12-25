@@ -1,0 +1,32 @@
+<params nav/>
+<nav aria-label="Main">
+    <div class="nav-content">
+        <a class="brand" href="/" aria-label="Jolt home">
+            <img src="/favicon.svg" alt="" width="26" height="26">
+            <span>Jolt</span>
+        </a>
+        <div class="links" id="navlinks">
+            <a href="/docs/getting-started" sm-class.on="nav == 'docs'">Docs</a>
+            <a href="/projects" sm-class.on="nav == 'projects'">Projects</a>
+            <a href="/jpack" sm-class.on="nav == 'jpack'">jpack</a>
+            <a href="/changelog" sm-class.on="nav == 'changelog'">Changelog</a>
+            <a class="drawer-only" href="{links.jolt}" target="_blank" rel="noopener">
+                <i class="mdi mdi-github" aria-hidden="true"></i>GitHub
+                <small sm-if="jolt.version">v{jolt.version}</small>
+            </a>
+        </div>
+        <div class="right">
+            <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch color theme">
+                <i class="mdi mdi-white-balance-sunny" aria-hidden="true"></i><i class="mdi mdi-weather-night" aria-hidden="true"></i>
+            </button>
+            <span class="chip" sm-if="jolt.version">v{jolt.version}</span>
+            <a class="gh" href="{links.jolt}" target="_blank" rel="noopener" aria-label="Jolt on GitHub">
+                <i class="mdi mdi-github" aria-hidden="true"></i>
+            </a>
+        </div>
+        <button class="nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="navlinks">
+            <span></span><span></span><span></span>
+        </button>
+        <div class="nav-backdrop" id="nav-backdrop"></div>
+    </div>
+</nav>

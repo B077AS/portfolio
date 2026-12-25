@@ -1,0 +1,60 @@
+<sm-layout title="{doc.title} - Jolt documentation" description="{doc.description}" nav="docs" type="article">
+    <script type="application/ld+json" sm-slot="head">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "TechArticle",
+          "headline": "{doc.title}",
+          "description": "{doc.description}",
+          "url": "{url(doc.path)}",
+          "dateModified": "{doc.updated}",
+          "inLanguage": "en",
+          "author": { "@type": "Person", "name": "William Solari", "url": "{links.portfolio}" },
+          "about": { "@type": "SoftwareSourceCode", "name": "Jolt", "codeRepository": "{links.jolt}" }
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Jolt", "item": "{url('/')}" },
+            { "@type": "ListItem", "position": 2, "name": "Documentation", "item": "{url('/docs/getting-started')}" },
+            { "@type": "ListItem", "position": 3, "name": "{doc.title}", "item": "{url(doc.path)}" }
+          ]
+        }
+      ]
+    }
+    </script>
+
+    <div class="wrap docs">
+        <aside class="side" aria-label="Documentation">
+            <block sm-each="g : groups">
+                <h4>{g.name}</h4>
+                <a sm-each="p : g.docs" href="{p.path}" sm-class.on="p.slug == doc.slug" aria-current="{p.slug == doc.slug}">{p.title}</a>
+            </block>
+        </aside>
+
+        <article class="doc">
+            <div class="kicker">{doc.group}</div>
+            <h1>{doc.title}</h1>
+            <p class="lead">{doc.description}</p>
+
+            {raw(body)}
+
+            <div class="pn">
+                <a sm-if="previous" href="{previous.path}" rel="prev">
+                    <span class="ico"><i class="mdi mdi-arrow-left" aria-hidden="true"></i></span>
+                    <span><small>Previous</small><b>{previous.title}</b></span>
+                </a>
+                <a sm-if="next" href="{next.path}" rel="next" class="next">
+                    <span class="ico"><i class="mdi mdi-arrow-right" aria-hidden="true"></i></span>
+                    <span><small>Next</small><b>{next.title}</b></span>
+                </a>
+            </div>
+        </article>
+
+        <aside class="toc" aria-label="On this page">
+            <h4>On this page</h4>
+            <div class="toclinks"></div>
+        </aside>
+    </div>
+</sm-layout>

@@ -1,0 +1,57 @@
+<sm-layout title="Official projects built with Jolt" description="{description}" nav="projects">
+    <script type="application/ld+json" sm-slot="head">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "CollectionPage",
+          "name": "Official projects built with Jolt",
+          "description": "{description}",
+          "url": "{url('/projects')}",
+          "hasPart": [
+            { "@type": "SoftwareSourceCode", "name": "Parsel", "codeRepository": "https://github.com/B077AS/parsel" },
+            { "@type": "SoftwareSourceCode", "name": "QueryExe", "codeRepository": "https://github.com/B077AS/query-exe" },
+            { "@type": "SoftwareSourceCode", "name": "Endpoint Studio", "codeRepository": "https://github.com/B077AS/endpoint-studio" },
+            { "@type": "SoftwareSourceCode", "name": "SmartJP", "codeRepository": "https://github.com/B077AS/smartjp" }
+          ]
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Jolt", "item": "{url('/')}" },
+            { "@type": "ListItem", "position": 2, "name": "Projects", "item": "{url('/projects')}" }
+          ]
+        }
+      ]
+    }
+    </script>
+
+    <header class="wrap phero">
+        <h1>Official projects <em>built with Jolt.</em></h1>
+        <p class="lead">Open source applications for Windows and Linux. Use them, or read them to see how a Jolt app is put together.</p>
+    </header>
+
+    <div class="wrap proj-wrap">
+        <div class="proj-filter" role="group" aria-label="Filter the projects by Jolt feature">
+            <span>Show the projects that use</span>
+            <button type="button" class="on" aria-pressed="true">All</button>
+            <button type="button" aria-pressed="false" sm-each="f : filters" data-repos="{f.repos}">{f.label}</button>
+        </div>
+
+        <ul class="proj-list">
+            <li sm-each="p : projects" id="{p.repo}">
+                <img src="{p.icon}" width="44" height="44" alt="">
+                <div>
+                    <h2><span>{p.name}</span> <small sm-if="p.version">v{p.version}</small></h2>
+                    <p>{p.summary}</p>
+                    <span class="proj-stack">{p.stack}</span>
+                </div>
+                <div class="proj-links">
+                    <a href="{p.windowsDownload}" rel="noopener" aria-label="Download {p.name} for Windows"><i class="mdi mdi-microsoft-windows" aria-hidden="true"></i>Windows</a>
+                    <a href="{p.linuxDownload}" rel="noopener" aria-label="Download {p.name} for Linux"><i class="mdi mdi-linux" aria-hidden="true"></i>Linux</a>
+                    <a href="{p.github}" rel="noopener" aria-label="{p.name} source on GitHub"><i class="mdi mdi-github" aria-hidden="true"></i>Source</a>
+                </div>
+            </li>
+        </ul>
+    </div>
+</sm-layout>

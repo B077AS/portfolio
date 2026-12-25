@@ -1,69 +1,44 @@
 package com.williamsolari.portfolio.controller;
 
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.util.StringUtils;
-import org.springframework.validation.BindingResult;
-import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseBody;
-
 import com.williamsolari.portfolio.model.ContactRequest;
-import com.williamsolari.portfolio.model.ErrorResponse;
-import com.williamsolari.portfolio.model.SuccessResponse;
-import com.williamsolari.portfolio.service.EmailService;
-import com.williamsolari.portfolio.util.ContactRateLimiter;
-
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.validation.Valid;
+import com.williamsolari.portfolio.service.ContactMail;
+import io.github.b077as.summer.http.Status;
+import io.github.b077as.summer.security.Limit;
+import io.github.b077as.summer.web.BadRequest;
+import io.github.b077as.summer.web.Controller;
+import io.github.b077as.summer.web.HttpError;
+import io.github.b077as.summer.web.Input;
+import io.github.b077as.summer.web.Post;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
-@Controller
-@RequestMapping("/portfolio")
+@Controller("/contact")
 @RequiredArgsConstructor
 public class ContactController {
+    private static final Sent SENT = new Sent("Message sent - I'll get back to you soon.");
 
-    private static final String SUCCESS_MESSAGE = "Message sent - I'll get back to you soon.";
+    private final ContactMail mail;
 
-    private final EmailService emailService;
-    private final ContactRateLimiter rateLimiter;
+    /** What the form shows when it worked. An error carries its text in {@code detail}. */
+    public record Sent(String message) { }
 
-    @PostMapping("/contact")
-    @ResponseBody
-    public ResponseEntity<?> submit(@Valid @ModelAttribute ContactRequest form,
-                                     BindingResult bindingResult,
-                                     HttpServletRequest request) {
-
-        if (StringUtils.hasText(form.getWebsite())) {
-            log.debug("Honeypot tripped from {}", clientIp(request));
-            return SuccessResponse.of(SUCCESS_MESSAGE);
+    @Post
+    @Limit(value = 5, per = "1h")
+    public Sent submit(Input<ContactRequest> form) {
+        if (!form.text("website").isBlank()) {      // a hidden field: only a bot fills it in
+            log.debug("A bot filled in the contact form");
+            return SENT;
         }
-
-        if (bindingResult.hasErrors()) {
-            return ErrorResponse.of(HttpStatus.BAD_REQUEST, "Please fill in every field with a valid email address.");
+        if (!form.ok()) {
+            throw new BadRequest("Please fill in every field with a valid email address.");
         }
-
-        if (!rateLimiter.tryAcquire(clientIp(request))) {
-            return ErrorResponse.of(HttpStatus.TOO_MANY_REQUESTS, "Too many messages sent recently - please try again later.");
-        }
-
         try {
-            emailService.sendContactMessage(form.getName(), form.getEmail(), form.getMessage());
-            return SuccessResponse.of(SUCCESS_MESSAGE);
-        } catch (Exception e) {
-            return ErrorResponse.of(HttpStatus.BAD_GATEWAY, "Something went wrong sending your message - please try again later.");
+            mail.send(form.value());
+        } catch (RuntimeException e) {
+            log.error("The contact message could not be sent", e);
+            throw new HttpError(Status.BAD_GATEWAY, "Something went wrong sending your message - please try again later.");
         }
-    }
-
-    private String clientIp(HttpServletRequest request) {
-        String forwardedFor = request.getHeader("X-Forwarded-For");
-        if (StringUtils.hasText(forwardedFor)) {
-            return forwardedFor.split(",")[0].trim();
-        }
-        return request.getRemoteAddr();
+        return SENT;
     }
 }
