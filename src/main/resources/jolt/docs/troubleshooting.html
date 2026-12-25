@@ -1,0 +1,94 @@
+<p>Most start-up problems come from a missing system component, and most later problems from one of three habits: blocking the UI thread, using absolute URLs, or loading a page the security policy does not trust. These are the common symptoms and what fixes them.</p>
+
+<h2 id="symptoms">Symptoms</h2>
+<table>
+    <thead><tr><th scope="col">Symptom</th><th scope="col">Likely cause</th></tr></thead>
+    <tbody>
+    <tr><td><code>WebView2 Runtime is not installed</code></td><td>Install the WebView2 Runtime (Windows).</td></tr>
+    <tr><td><code>GTK 3 / WebKitGTK 4.1 could not be loaded</code></td><td>Install <code>libgtk-3-0</code> and <code>libwebkit2gtk-4.1-0</code>.</td></tr>
+    <tr><td><code>GTK could not open a display</code></td><td>No <code>DISPLAY</code> or <code>WAYLAND_DISPLAY</code>: a server or container without a display.</td></tr>
+    <tr><td>Warning about native access at start</td><td>Add <code>--enable-native-access=ALL-UNNAMED</code>.</td></tr>
+    <tr><td><code>Could not find or load main class .url=...</code></td><td>PowerShell split <code>-Dui.url=...</code> at the dot. Quote it.</td></tr>
+    <tr><td>Window stays blank</td><td>Open developer tools and read the console. With <code>loadUrl</code>, check the dev server is running and that its origin is trusted.</td></tr>
+    <tr><td>Page loads but its CSS/JS/images are missing (404)</td><td>The folder name in <code>AppResources.classpath("ui")</code> does not match <code>src/main/resources/ui</code>, or the page uses absolute URLs. Use relative ones such as <code>style.css</code>.</td></tr>
+    <tr><td><code>jolt is not defined</code></td><td>The page is not running inside the Jolt window (for example it was opened in a normal browser through a fixed loopback port), or it runs in a frame, where the bridge is off by default.</td></tr>
+    <tr><td><code>call(...)</code> never resolves</td><td>Your handler never replied, or the page was reloaded.</td></tr>
+    <tr><td>Nothing arrives in <code>onMessage</code></td><td>The page's origin is not trusted by the <a href="/docs/security">SecurityPolicy</a>. Add a <code>window.onBlocked</code> listener and look for <code>MESSAGE</code> or <code>NAVIGATION</code> events.</td></tr>
+    <tr><td>The window freezes</td><td>Something slow ran in a message listener. Move it to a worker thread.</td></tr>
+    <tr><td>A link or <code>target=_blank</code> does nothing</td><td>The security policy blocks it. Handle it in <code>onBlocked</code>, for instance with <code>app.openExternal</code>.</td></tr>
+    <tr><td>The tray icon is missing on Linux</td><td>There is no tray host. <code>app.isTraySupported()</code> is <code>false</code> on stock GNOME without the AppIndicator extension.</td></tr>
+    <tr><td>No notification appears</td><td>The future from <code>app.notify</code> says <code>false</code>: notifications are turned off, or on Linux there is no notification service.</td></tr>
+    <tr><td><code>getUserMedia</code> fails with <code>NotAllowedError</code></td><td>Permissions are refused by default. Grant them for your own pages with <code>withGrantedPermissions(Permission.MICROPHONE, Permission.CAMERA)</code>. See <a href="/docs/security#permissions">Security</a>. <code>getDisplayMedia</code> is not covered.</td></tr>
+    <tr><td><code>Clipboard.onChange</code> never fires for what the user copies in other programs (Linux)</td><td>On Wayland GTK 3 does not report clipboard changes made by other programs. Your own writes are still announced. See <a href="/docs/clipboard#change">Clipboard</a>.</td></tr>
+    <tr><td><code>readFiles()</code> is empty although <code>FILES</code> is reported (Linux)</td><td>The clipboard holds a <code>text/uri-list</code>, which browsers also offer for plain links. Check the result.</td></tr>
+    <tr><td>Dropping a file replaces the app with the file</td><td>No <code>onFileDrop</code> listener is registered. Register one before the page loads. See <a href="/docs/file-drag-drop">Dragging files</a>.</td></tr>
+    <tr><td><code>onFileDrop</code> never fires</td><td>The page is not trusted by the <a href="/docs/security">SecurityPolicy</a>, or on Windows the WebView2 Runtime is too old to support <code>postMessageWithAdditionalObjects</code>.</td></tr>
+    <tr><td>The <code>myapp://</code> link does nothing</td><td>The scheme was not registered (not from a development run, see <a href="/docs/url-schemes#when">Custom links</a>), or the link is only read in <code>main</code> and not in the <code>SingleInstance</code> callback.</td></tr>
+    <tr><td>The taskbar progress bar or buttons do not show</td><td>Buttons are Windows only, and appear once the window has been shown. On Linux progress needs KDE Plasma, Ubuntu's dock or Dash to Dock and an installed <code>&lt;appId&gt;.desktop</code> file. Check <code>supportsTaskbarProgress()</code> and <code>supportsTaskbarButtons()</code>.</td></tr>
+    <tr><td><code>setTaskbarButtons</code> throws <code>IllegalArgumentException</code></td><td>Windows fixes the number of buttons at the first call. Give the maximum up front and use fewer later.</td></tr>
+    <tr><td>The jump list is missing or sits on Java's icon (Windows)</td><td>The <code>appId</code> has spaces or is over 128 characters, so no list is made. Categories are also hidden if the user turned off "Show recently opened items".</td></tr>
+    <tr><td>The snap layouts do not show over my maximize button</td><td>Windows 11 only. Mark the element <code>data-jolt-maximize</code> or use <code>data-jolt-titlebar</code>, and the window must be frameless.</td></tr>
+    <tr><td>My maximize button looks unpressed on Windows 11</td><td>The page does not get the pointer there. Style <code>[data-jolt-hover]</code> and <code>[data-jolt-pressed]</code> as well as <code>:hover</code>.</td></tr>
+    <tr><td>Ctrl+F, F5 or zoom keys do nothing (Windows)</td><td>Browser shortcuts are disabled in the web view. Build the feature in the page.</td></tr>
+    <tr><td>Buttons or scripts do nothing, and the console mentions <code>Content Security Policy</code></td><td>Files served with <code>loadResources</code> cannot use inline <code>&lt;script&gt;</code>, <code>onclick</code> attributes or <code>eval</code>. Move the code into a script file. See <a href="/docs/security#csp">Content-Security-Policy</a>.</td></tr>
+    <tr><td>Web fonts, CDN scripts, remote images or <code>fetch</code> to another server fail</td><td>The default policy loads nothing from other hosts. Bundle the files, or allow the host with <a href="/docs/security#csp-loosen"><code>withCspSource</code></a>.</td></tr>
+    <tr><td>The page works with the dev server and breaks in the release build</td><td>A dev server sends its own policy. <code>loadResources</code> applies Jolt's.</td></tr>
+    <tr><td>Pop-out windows, <code>jolt.saveAs</code>, <code>jolt.notify</code> or a channel stopped working after changing the policy</td><td>Keep <code>ws://127.0.0.1:*</code> in <code>connect-src</code>. Since 0.5.2 a warning is logged.</td></tr>
+    <tr><td>A download does nothing</td><td>Downloads are refused without a handler. Register <a href="/docs/downloads"><code>onDownload</code></a>.</td></tr>
+    <tr><td>The window will not close</td><td>An <a href="/docs/lifecycle#close"><code>onCloseRequest</code></a> handler cancelled or threw, or its future has not completed with <code>true</code>.</td></tr>
+    <tr><td>The window goes blank while the app runs</td><td>The page's process may have crashed. Use <a href="/docs/lifecycle#crash"><code>onCrash</code> and <code>setReloadOnCrash</code></a>.</td></tr>
+    <tr><td>The placeholder stays up for 10 seconds, then the page appears</td><td>Nothing revealed the page, so the reveal timeout did. Call <code>jolt.ready()</code> in the page or <code>window.show()</code> from Java. See <a href="/docs/window-options#placeholder">Placeholder</a>.</td></tr>
+    <tr><td>The placeholder never appears</td><td>The window was created visible. A placeholder only shows for <code>withVisible(false)</code>.</td></tr>
+    <tr><td><code>withImage</code> throws <code>IllegalArgumentException</code></td><td>The placeholder picture is a palette, 16-bit or interlaced PNG. Save it as an ordinary 8-bit RGB or RGBA PNG.</td></tr>
+    <tr><td>A frameless window has a title bar and border on KDE Plasma (Wayland)</td><td>Fixed in 0.5.3. Upgrade.</td></tr>
+    <tr><td>A <code>JoltView</code> cannot be created, or files cannot be dropped on it</td><td>See <a href="/docs/javafx#trouble">JavaFX troubleshooting</a> and <a href="/docs/javafx#limits">what is not supported yet</a>.</td></tr>
+    <tr><td>Old icon in the taskbar</td><td>Windows caches it. Unpin and re-pin, or restart Explorer.</td></tr>
+    </tbody>
+</table>
+
+<h2 id="upgrading">After upgrading from 0.5.0</h2>
+<p>Version <strong>0.5.1</strong> made these changes that can affect a working app:</p>
+<ul>
+    <li><strong>Content-Security-Policy:</strong> <code>loadResources</code> pages lose inline scripts, <code>onclick</code> attributes and <code>eval</code>, and neither <code>loadResources</code> nor <code>loadHtml</code> pages load anything from other hosts. See <a href="/docs/security#csp">Security</a>.</li>
+    <li><strong>Downloads</strong> are refused unless the window has an <a href="/docs/downloads"><code>onDownload</code></a> handler, or <code>blockDownloads</code> is off.</li>
+    <li>The page's <code>window.close()</code> behaves like the close button, so with <code>CloseBehavior.HIDE</code> it hides the window.</li>
+    <li><code>SecurityPolicy</code> has three more record components and lost its six-argument constructor. The <code>with...</code> methods are unaffected.</li>
+    <li><code>WebWindow</code> and <code>Application</code> have new methods that an implementation of your own must provide.</li>
+    <li>On Windows, form autofill and password-save suggestions are off.</li>
+</ul>
+<p>In <strong>0.5.2</strong>, a <a href="/docs/spring-boot#trouble">Spring Boot</a> app reloads a crashed page and ends if the web view is lost. Set <code>jolt.window.recover-from-crashes=false</code> for the earlier behaviour.</p>
+<p><strong>0.5.3</strong> changes nothing that works today. <code>WindowOptions</code> gained a <code>placeholder</code> component, but the constructor without it is kept. <code>WebWindow.isShowingPlaceholder()</code> is a default method, so your own <code>WebWindow</code> implementations still compile.</p>
+
+<h2 id="slow">Slow start-up</h2>
+<h3 id="slow-timers">Waiting while the window is hidden</h3>
+<p>A page in a hidden window gets no <code>requestAnimationFrame</code> and its timers tick once a second. Tell Java you are <a href="/docs/frontend#background">ready</a> as soon as the content is rendered, not from inside <code>setTimeout</code> or <code>requestAnimationFrame</code>.</p>
+<h3 id="slow-blank">Nothing on screen for a second or more</h3>
+<p>The web view itself takes that long to start. Since <strong>0.5.3</strong> a <a href="/docs/window-options#placeholder">placeholder</a> puts the window on screen at once with a skeleton of the page, and the page behind it runs at full speed. On Windows 11 this brought QueryExe's window up after 1.3 s instead of 4.2 s.</p>
+<h3 id="injected">Software that injects DLLs (Windows)</h3>
+<p>Some audio, lighting and overlay programs load their DLL into every process, which can delay start-up considerably. Since <strong>0.5.2</strong> you can keep them out where Windows allows it:</p>
+<div class="code" data-lang="java"><pre><code>AppOptions options = AppOptions.of("com.example.app").withRefuseInjectedCode(true);</code></pre></div>
+<table>
+    <thead><tr><th scope="col">Process</th><th scope="col">With the option</th></tr></thead>
+    <tbody>
+    <tr><td>Java</td><td>Refuses global window hooks, AppInit DLLs, Winsock layered service providers and legacy input method editors.</td></tr>
+    <tr><td>WebView2 network service</td><td>Runs in its sandbox.</td></tr>
+    <tr><td>WebView2 browser process</td><td>Unchanged: an application cannot restrict it.</td></tr>
+    </tbody>
+</table>
+<ul>
+    <li><strong>Off by default.</strong> Tools that work by hooking into applications (some accessibility, translation and input tools) can no longer load into the Java process.</li>
+    <li>All processes that share one data directory must use the same setting while they run at the same time, or WebView2 cannot create the second one's window.</li>
+    <li>The gain depends on what is installed. On one PC with such a DLL, the first window took 53 ms to create instead of 840 ms; a PC without injected code should not expect that.</li>
+    <li>No effect on Linux.</li>
+</ul>
+
+<h2 id="debug">Looking inside</h2>
+<ul>
+    <li>Create the window with <code>.withDevTools(true)</code> and use Inspect for the console, network and elements of the page.</li>
+    <li>Handler exceptions never reach the page by default, only a bare 500 from a <code>Router</code> and <code>code: "internal"</code> from an <code>Rpc</code>; the details are in your application log. To show the real message while you develop, use <code>rpc.onException(Throwable.class, (call, e) -&gt; RpcException.exposing(e))</code>. For errors your app expects, register <code>rpc.onException</code> or <code>router.onException</code> handlers for them. See <a href="/docs/rpc#errors">RPC errors</a>.</li>
+    <li>A <code>jolt.call</code> that is rejected with <code>not_enabled</code> means no <code>Rpc</code> is attached to that window. Call <code>rpc.attach(window)</code> before <code>loadResources</code>, so the page has it from its first line.</li>
+    <li>A rejection with <code>unknown_method</code> is a name that no <code>on(...)</code> registered: check the spelling, and that the handler is registered on the <code>Rpc</code> you attached.</li>
+    <li>On Linux, <code>AppOptions.of(id).withQuietNativeLogs(true)</code> hides GTK's known harmless warnings so real ones stand out.</li>
+</ul>
+
+<p>Still stuck? <a href="https://github.com/B077AS/jolt/issues" rel="noopener">Open an issue on GitHub</a>.</p>

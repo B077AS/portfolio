@@ -1,0 +1,144 @@
+<p>A quick lookup of the main types and calls, with a link to the page that explains each. Everything here is in the package <code>io.github.b077as.jolt</code> unless noted.</p>
+
+<h2 id="app">Application and options</h2>
+<table>
+    <thead><tr><th scope="col">Call</th><th scope="col">What it does</th></tr></thead>
+    <tbody>
+    <tr><td><code>Application.create(AppOptions)</code></td><td>Builds the app on the matching backend.</td></tr>
+    <tr><td><code>AppOptions.of(id)</code></td><td>App id, data folder. <code>withDataDirectory</code>, <code>withQuitWhenLastWindowClosed</code>, <code>withQuietNativeLogs</code>, <code>withRefuseInjectedCode</code> (0.5.2, <a href="/docs/troubleshooting#injected">slow start-up</a>).</td></tr>
+    <tr><td><code>app.run(onStart)</code> / <code>app.quit()</code></td><td>Run the event loop (blocks) / stop it.</td></tr>
+    <tr><td><code>app.createWindow(WindowOptions)</code> / <code>app.windows()</code></td><td>Open a window / list open windows.</td></tr>
+    <tr><td><code>app.dispatch</code>, <code>app.submit</code>, <code>app.isUiThread</code></td><td>Run on the UI thread; check the thread.</td></tr>
+    <tr><td><code>app.onSessionEnd(listener)</code></td><td>Since 0.5.1. Sign-out, shutdown or termination: save now. <a href="/docs/lifecycle#session-end">Closing and crashes</a></td></tr>
+    <tr><td><code>app.openExternal(URI)</code></td><td>Open an http, https or mailto address in the user's program.</td></tr>
+    <tr><td><code>app.notify(Notification)</code></td><td>System notification. <a href="/docs/notifications">Notifications</a></td></tr>
+    <tr><td><code>app.isTraySupported()</code>, <code>app.createTray(icon, tooltip)</code>, <code>app.autostart()</code></td><td><a href="/docs/tray">Tray and autostart</a></td></tr>
+    <tr><td><code>SingleInstance.acquire(...)</code></td><td>Allow one copy per user. <a href="/docs/tray">Tray</a></td></tr>
+    <tr><td><code>app.clipboard()</code></td><td>Read and write text, HTML, images and files. <a href="/docs/clipboard">Clipboard</a></td></tr>
+    <tr><td><code>app.urlSchemes()</code>, <code>UrlSchemes.findUrl(args, scheme)</code></td><td>Open the app for <code>myapp://</code> links. <a href="/docs/url-schemes">Custom links</a></td></tr>
+    <tr><td><code>app.setJumpList(JumpList)</code>, <code>app.supportsJumpList()</code></td><td>Tasks and categories on the taskbar or launcher icon menu. <a href="/docs/taskbar">Taskbar</a></td></tr>
+    <tr><td><code>app.registerHotkey(Shortcut, Runnable)</code>, <code>app.supportsGlobalHotkeys()</code></td><td>A key combination that works while another program has the focus (Windows only). <a href="/docs/menus#hotkey">Menus and hotkeys</a></td></tr>
+    </tbody>
+</table>
+
+<h2 id="rpc">Rpc: the page calls Java</h2>
+<p>Since 0.4.2, with streaming, interceptors and TypeScript in 0.5.0. Explained on <a href="/docs/rpc">Calling Java from the page</a>.</p>
+<table>
+    <thead><tr><th scope="col">Java</th><th scope="col">Page</th><th scope="col">Notes</th></tr></thead>
+    <tbody>
+    <tr><td><code>Rpc.create([RpcOptions])</code>, <code>rpc.attach(window)</code> / <code>detach</code></td><td></td><td>Attach before the page loads. One <code>Rpc</code> can serve several windows.</td></tr>
+    <tr><td><code>rpc.on(name, handler)</code>, <code>on(name, Type.class, handler)</code></td><td><code>await jolt.call(name, params, { signal, timeout, onProgress })</code></td><td>Handlers run on virtual threads. A <code>JoltRpcError</code> has <code>code</code>, <code>message</code> and <code>data</code>.</td></tr>
+    <tr><td><code>call.progress(data)</code>, <code>call.checkCancelled()</code>, <code>call.window()</code></td><td><code>onProgress</code>, an <code>AbortSignal</code></td><td><code>RpcCall</code>, the second handler parameter.</td></tr>
+    <tr><td><code>rpc.emit(name, data)</code></td><td><code>jolt.onEvent(name, cb)</code></td><td>Java to page. Returns a function that unsubscribes.</td></tr>
+    <tr><td>Return a <code>Flow.Publisher</code>, or <code>call.stream()</code> for an <code>RpcStream</code> (<code>send</code>, <code>complete</code>, <code>fail</code>)</td><td><code>for await (const x of jolt.stream(name, params, { signal }))</code></td><td>Since 0.5.0. The page sets the pace, <code>RpcOptions.streamWindow</code> items at most.</td></tr>
+    <tr><td><code>rpc.onException(Type.class, (call, e) -&gt; new RpcException(...))</code>, <code>rpc.onError(listener)</code></td><td></td><td>What the page is told for an exception. <code>RpcException.exposing(e)</code> while developing.</td></tr>
+    <tr><td><code>rpc.before(...)</code>, <code>rpc.around((call, next) -&gt; ...)</code></td><td></td><td>Since 0.5.0. <code>RpcInterceptor</code>.</td></tr>
+    <tr><td><code>rpc.typeScript()</code>, <code>rpc.writeTypeScript(path)</code></td><td>typed <code>window.jolt</code></td><td>Since 0.5.0.</td></tr>
+    <tr><td><code>rpc.register(controller)</code>, <code>@JoltRpc</code>, <code>@JoltRpcExceptionHandler</code></td><td></td><td>Since 0.5.0. Annotated classes instead of <code>on</code>, by reflection.</td></tr>
+    <tr><td><code>rpc.onPageReplaced(window -&gt; ...)</code></td><td></td><td>Since 0.5.2. Drop what you held for an earlier page. <a href="/docs/rpc#replaced">RPC</a></td></tr>
+    <tr><td><code>RpcOptions</code>, <code>JsonCodec</code></td><td></td><td><code>withCodec</code>, <code>withMaxConcurrentCalls</code> (64), <code>withMaxMessageChars</code> (8 million), <code>withStreamWindow</code> (64), <code>withExecutor</code>. <code>JsonCodec.basic()</code> or <code>JsonCodec.of(...)</code>.</td></tr>
+    </tbody>
+</table>
+
+<h2 id="window">WebWindow: showing a page</h2>
+<table>
+    <thead><tr><th scope="col">Call</th><th scope="col">What it does</th></tr></thead>
+    <tbody>
+    <tr><td><code>loadHtml(html)</code></td><td>Show an HTML string.</td></tr>
+    <tr><td><code>loadResources(AppResources, [handler], [ResourceOptions])</code></td><td>Show a multi-file page; optional Java request handler. <a href="/docs/router">Serving files</a></td></tr>
+    <tr><td><code>AppResources.classpath(base)</code> / <code>directory(path)</code></td><td>Files from the jar / from a folder.</td></tr>
+    <tr><td><code>loadUrl(url)</code></td><td>Show an address (trusted origins only).</td></tr>
+    <tr><td><code>ready()</code></td><td>Future that completes when the web view has started.</td></tr>
+    <tr><td><code>reload()</code></td><td>Since 0.5.1. Load the current page again.</td></tr>
+    <tr><td><code>onLoad</code>, <code>onLoadFailed</code></td><td>Since 0.5.1. Whether the page arrived. <a href="/docs/lifecycle#load">Loading</a></td></tr>
+    <tr><td><code>onCrash</code>, <code>setReloadOnCrash</code></td><td>Since 0.5.1. The page's process died or hangs. <a href="/docs/lifecycle#crash">Crashes</a></td></tr>
+    </tbody>
+</table>
+
+<h2 id="talking">WebWindow: talking to the page</h2>
+<table>
+    <thead><tr><th scope="col">Java</th><th scope="col">Page</th><th scope="col">Notes</th></tr></thead>
+    <tbody>
+    <tr><td><code>window.onMessage(Consumer&lt;String&gt;)</code></td><td><code>jolt.postMessage(text)</code></td><td>Page to Java. <a href="/docs/messaging">Messaging</a></td></tr>
+    <tr><td><code>window.postMessage(text)</code></td><td><code>jolt.onMessage(cb)</code></td><td>Java to page.</td></tr>
+    <tr><td><code>window.eval(script)</code></td><td></td><td>Run a script; JSON result as a future.</td></tr>
+    <tr><td><code>window.addInitScript(script)</code></td><td></td><td>Runs before the page's scripts.</td></tr>
+    <tr><td><code>window.setInitScript(name, script)</code></td><td></td><td>Since 0.5.2. A named one you can replace or remove. <a href="/docs/lifecycle#init-scripts">Start-up scripts</a></td></tr>
+    <tr><td><code>window.askPageToClose()</code></td><td><code>jolt.onCloseRequest(handler)</code></td><td>Since 0.5.2. The page decides whether to close. <a href="/docs/lifecycle#ask-page">Closing</a></td></tr>
+    <tr><td><code>window.show()</code></td><td><code>jolt.ready()</code></td><td>Since 0.5.3, the page can reveal itself: replaces the window's placeholder. <a href="/docs/window-options#placeholder">Placeholder</a></td></tr>
+    <tr><td><code>window.openChannel(name, [ChannelOptions])</code></td><td><code>jolt.channel(name)</code></td><td>Binary pipe. <a href="/docs/channels">Channels</a></td></tr>
+    <tr><td><code>window.dialogs()</code>, <code>enableSaveAs()</code></td><td><code>jolt.saveAs(...)</code></td><td><a href="/docs/dialogs">Dialogs</a></td></tr>
+    <tr><td><code>window.enableNotifications(app)</code></td><td><code>jolt.notify(...)</code></td><td><a href="/docs/notifications">Notifications</a></td></tr>
+    <tr><td><code>window.enableOpenWindow(app, opener)</code></td><td><code>jolt.openWindow</code>, <code>jolt.broadcast</code>, <code>jolt.onBroadcast</code></td><td><a href="/docs/popout-windows">Pop-out windows</a></td></tr>
+    <tr><td>(frameless windows)</td><td><code>jolt.frame.minimize/toggleMaximize/close/menu</code></td><td><a href="/docs/window-options">Window look</a></td></tr>
+    <tr><td></td><td><code>jolt.frame.isMaximized/isFocused/isFullscreen</code>, <code>onChange(cb)</code>, <code>setFullscreen</code>, <code>toggleFullscreen</code></td><td>Window state and full screen. <a href="/docs/window-options#state">Window state</a></td></tr>
+    <tr><td><code>window.onFileDrop(Consumer&lt;FileDrop&gt;)</code></td><td><code>data-jolt-drop="zone"</code></td><td>Files dropped onto the window, as paths. <a href="/docs/file-drag-drop">Dragging files</a></td></tr>
+    <tr><td><code>window.setFileDragSource(FileDragSource)</code></td><td><code>data-jolt-drag-file="token"</code></td><td>Drag files out of the window. <a href="/docs/file-drag-drop#out">Dragging files</a></td></tr>
+    </tbody>
+</table>
+
+<h2 id="control">WebWindow: controlling the window</h2>
+<table>
+    <thead><tr><th scope="col">Call</th><th scope="col">What it does</th></tr></thead>
+    <tbody>
+    <tr><td><code>setTitle</code>, <code>setSize</code>, <code>setIcon</code></td><td>Title, size, icon.</td></tr>
+    <tr><td><code>setTitleBarScheme</code>, <code>setTitleBarColors</code>, <code>setBackgroundColor</code></td><td>Colours.</td></tr>
+    <tr><td><code>show</code>, <code>hide</code>, <code>focus</code>, <code>minimize</code>, <code>maximize</code>, <code>restore</code>, <code>close</code></td><td>State changes.</td></tr>
+    <tr><td><code>setFullscreen(boolean)</code>, <code>isFullscreen()</code></td><td>Cover the whole screen. <a href="/docs/window-options#fullscreen">Full screen</a></td></tr>
+    <tr><td><code>setTaskbarProgress(TaskbarProgress)</code></td><td>Progress bar on the taskbar icon. <a href="/docs/taskbar#progress">Taskbar</a></td></tr>
+    <tr><td><code>setTaskbarButtons(List&lt;TaskbarButton&gt;)</code></td><td>Up to 7 buttons in the Windows taskbar preview. <a href="/docs/taskbar#buttons">Taskbar</a></td></tr>
+    <tr><td><code>isVisible</code>, <code>isFocused</code>, <code>isMinimized</code>, <code>isMaximized</code></td><td>State queries.</td></tr>
+    <tr><td><code>isShowingPlaceholder()</code></td><td>Since 0.5.3. On screen with its placeholder, page not shown yet (<code>isVisible</code> is <code>false</code> meanwhile). <a href="/docs/window-options#placeholder">Placeholder</a></td></tr>
+    <tr><td><code>setMenuBar(Menu)</code>, <code>supportsMenuBar()</code></td><td>A native menu bar with shortcuts. <a href="/docs/menus#menubar">Menus</a></td></tr>
+    <tr><td><code>setContextMenu(ContextMenuProvider)</code>, <code>edit(EditCommand)</code></td><td>Your own right-click menu; cut, copy, paste and more. <a href="/docs/menus#context">Menus</a></td></tr>
+    <tr><td><code>printToPdf(PrintOptions)</code>, <code>print()</code></td><td>The page as PDF bytes; the print dialog. <a href="/docs/menus#print">Print and PDF</a></td></tr>
+    <tr><td><code>setCloseBehavior(CloseBehavior)</code></td><td><code>CLOSE</code> (default) or <code>HIDE</code>.</td></tr>
+    <tr><td><code>onCloseRequest(handler)</code>, <code>requestClose()</code></td><td>Since 0.5.1. Keep the window open or decide later; ask it to close as the user would. <a href="/docs/lifecycle#close">Closing</a></td></tr>
+    <tr><td><code>onDownload(handler)</code></td><td>Since 0.5.1. Refuse or save a download. <a href="/docs/downloads">Downloads</a></td></tr>
+    <tr><td><code>onClosed(Runnable)</code></td><td>Called when the window has closed.</td></tr>
+    <tr><td><code>openDevTools()</code></td><td>Developer tools (create with <code>withDevTools(true)</code>).</td></tr>
+    <tr><td><code>security()</code>, <code>setSecurity(...)</code>, <code>onBlocked(...)</code></td><td><a href="/docs/security">Security</a></td></tr>
+    </tbody>
+</table>
+
+<h2 id="options">WindowOptions</h2>
+<p>Immutable; start from <code>WindowOptions.defaults()</code>. Methods: <code>withTitle</code>, <code>withSize</code>, <code>withMinSize</code>, <code>withIcon</code>, <code>withTitleBarScheme</code>, <code>withBackgroundColor</code>, <code>withMaximized</code>, <code>withCentered</code>, <code>withVisible</code>, <code>withFrameless</code>, <code>withResizable</code> (0.4.2), <code>withPlaceholder</code> (0.5.3), <code>withOwner</code>, <code>withDevTools</code>, <code>withSecurity</code>. See <a href="/docs/window-options">Window look and placement</a>.</p>
+
+<h2 id="requests">Handling page requests</h2>
+<table>
+    <thead><tr><th scope="col">Type</th><th scope="col">Main members</th></tr></thead>
+    <tbody>
+    <tr><td><code>RequestHandler</code></td><td><code>AppResponse handle(AppRequest)</code>; return <code>null</code> to let files answer.</td></tr>
+    <tr><td><code>Router</code></td><td><code>get/post/put/patch/delete(pattern, route)</code>, <code>group</code>, <code>before</code>, <code>onException(Type.class, (request, error) -&gt; response)</code>, <code>onError((request, error) -&gt; ...)</code> as a listener (changed in 0.5.0).</td></tr>
+    <tr><td><code>AppRequest</code></td><td><code>method</code>, <code>path</code>, <code>param</code>, <code>queryParams</code>, <code>form</code>, <code>formValue</code>, <code>bodyText</code>, <code>header</code>, <code>isHtmx</code>, <code>parts</code>, <code>part</code>.</td></tr>
+    <tr><td><code>AppResponse</code></td><td><code>html</code>, <code>text</code>, <code>status</code>, <code>redirect</code>, <code>withStatus</code>, <code>withHeader</code>.</td></tr>
+    <tr><td><code>ResourceOptions</code></td><td><code>withMaxRequestBytes</code> (default 8 MB, max 1 GB), <code>withStartPath</code>.</td></tr>
+    </tbody>
+</table>
+
+<h2 id="more">Other types</h2>
+<table>
+    <thead><tr><th scope="col">Type</th><th scope="col">Used for</th></tr></thead>
+    <tbody>
+    <tr><td><code>SecurityPolicy</code>, <code>BlockedEvent</code></td><td>What pages are trusted. <a href="/docs/security">Security</a></td></tr>
+    <tr><td><code>withCspSource</code>, <code>withoutCspSource</code>, <code>withContentSecurityPolicy</code></td><td>On <code>SecurityPolicy</code>: what your pages may load. <a href="/docs/security#csp">Content-Security-Policy</a></td></tr>
+    <tr><td><code>PageLoad</code>, <code>LoadFailure</code>, <code>CrashEvent</code>, <code>CloseDecision</code>, <code>SessionEndReason</code></td><td><a href="/docs/lifecycle">Loading, closing and crashes</a></td></tr>
+    <tr><td><code>DownloadRequest</code>, <code>DownloadDecision</code></td><td><a href="/docs/downloads">Downloads</a></td></tr>
+    <tr><td><code>Permission</code></td><td><code>MICROPHONE</code> and <code>CAMERA</code>, granted with <code>SecurityPolicy.withGrantedPermissions</code>. <a href="/docs/security#permissions">Security</a></td></tr>
+    <tr><td><code>Clipboard</code>, <code>ClipboardContent</code></td><td>Formats, reads, writes, <code>secret(...)</code> and <code>onChange</code>. <a href="/docs/clipboard">Clipboard</a></td></tr>
+    <tr><td><code>FileDrop</code>, <code>FileDragSource</code></td><td>Dropped files with zone and position; the token-to-files callback for drags out. <a href="/docs/file-drag-drop">Dragging files</a></td></tr>
+    <tr><td><code>UrlSchemes</code></td><td><code>register</code>, <code>unregister</code>, <code>isRegistered</code>, <code>findUrl</code>. <a href="/docs/url-schemes">Custom links</a></td></tr>
+    <tr><td><code>TaskbarProgress</code>, <code>TaskbarButton</code>, <code>JumpList</code>, <code>JumpItem</code></td><td><a href="/docs/taskbar">Taskbar</a></td></tr>
+    <tr><td><code>Dialogs</code>, <code>FileDialogOptions</code>, <code>FileFilter</code></td><td>Native file dialogs. <a href="/docs/dialogs">Dialogs</a></td></tr>
+    <tr><td><code>Notification</code></td><td>Toasts with click, buttons and reply.</td></tr>
+    <tr><td><code>Tray</code>, <code>TrayMenu</code>, <code>Autostart</code>, <code>CloseBehavior</code></td><td><a href="/docs/tray">Tray</a></td></tr>
+    <tr><td><code>Menu</code>, <code>Shortcut</code>, <code>Hotkey</code>, <code>ContextMenuInfo</code>, <code>EditCommand</code></td><td>Menu bar, context menu and global hotkeys. <a href="/docs/menus">Menus, hotkeys and PDF</a></td></tr>
+    <tr><td><code>PrintOptions</code>, <code>Paper</code></td><td>Options for <code>printToPdf</code>. <a href="/docs/menus#print">Print and PDF</a></td></tr>
+    <tr><td><code>io.github.b077as.jolt.spring.JoltSpringApplication</code></td><td>Run a Spring Boot 4 application in a window (module <code>jolt-spring-boot-starter</code>). <a href="/docs/spring-boot">Spring Boot</a></td></tr>
+    <tr><td><code>BinaryChannel</code>, <code>ChannelOptions</code></td><td><a href="/docs/channels">Channels</a></td></tr>
+    <tr><td><code>OpenWindowRequest</code>, <code>WindowOpener</code></td><td><a href="/docs/popout-windows">Pop-out windows</a></td></tr>
+    <tr><td><code>Placeholder</code>, <code>Placeholder.Block</code>, <code>Placeholder.ImageFit</code></td><td>Since 0.5.3. What a hidden window shows while its web view starts. <a href="/docs/window-options#placeholder">Placeholder</a></td></tr>
+    <tr><td><code>io.github.b077as.jolt.credentials.CredentialStore</code></td><td>OS keystore. <a href="/docs/credentials">Saving passwords</a></td></tr>
+    <tr><td><code>io.github.b077as.jolt.javafx.JoltView</code>, <code>JoltFx</code></td><td>Since 0.5.3. A web page as a JavaFX node (module <code>jolt-javafx</code>); <code>view.page()</code> is a <code>WebWindow</code>. <a href="/docs/javafx">JavaFX</a></td></tr>
+    </tbody>
+</table>

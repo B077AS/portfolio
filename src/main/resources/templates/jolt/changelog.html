@@ -1,0 +1,54 @@
+<sm-layout title="Changelog - Jolt" nav="changelog"
+           description="Every released version of Jolt, newest first: what was added, changed and fixed in each release of the Java framework for desktop apps with web UIs.">
+    <div class="wrap docs two">
+        <aside class="side" aria-label="Versions">
+            <h4>Versions</h4>
+            <a sm-each="r : releases" href="#{r.anchor}">v{r.version}</a>
+        </aside>
+
+        <article class="doc cl">
+            <div class="kicker">Changelog</div>
+            <h1>Every release of Jolt.</h1>
+            <p class="lead">Newest first. All modules share one version number. Jolt is early software (0.x), so this page says when an API changes.</p>
+
+            <block sm-if="releases">
+                <div class="cl-filter" role="group" aria-label="Filter by type">
+                    <button type="button" class="on" data-kind="all">All</button>
+                    <button type="button" data-kind="added">Added</button>
+                    <button type="button" data-kind="changed">Changed</button>
+                    <button type="button" data-kind="fixed">Fixed</button>
+                </div>
+
+                <ol class="timeline">
+                    <li sm-each="r, i : releases" class="rel" id="{r.anchor}">
+                        <div class="rel-head">
+                            <h2><a href="#{r.anchor}">v{r.version}</a></h2>
+                            <span class="latest" sm-if="i == 0">Latest</span>
+                            <time sm-if="r.date" datetime="{r.date}">{r.date}</time>
+                        </div>
+                        <section sm-each="s : r.sections" class="sec" data-kind="{s.kind}">
+                            <h3 sm-if="s.title" class="k-{s.kind}">{s.title}</h3>
+                            <ul>
+                                <li sm-each="it : s.items">
+                                    <span>{raw(it.html)}</span>
+                                    <ul sm-if="it.subs">
+                                        <li sm-each="sub : it.subs">{raw(sub)}</li>
+                                    </ul>
+                                </li>
+                            </ul>
+                        </section>
+                    </li>
+                </ol>
+
+                <p class="note">
+                    Also on <a href="{links.jolt}/blob/master/CHANGELOG.md" rel="noopener">GitHub</a> and
+                    <a href="{links.joltCentral}" rel="noopener">Maven Central</a>.
+                </p>
+            </block>
+            <p class="note" sm-else>
+                The release history could not be loaded right now. It is always available on
+                <a href="{links.jolt}/blob/master/CHANGELOG.md" rel="noopener">GitHub</a>.
+            </p>
+        </article>
+    </div>
+</sm-layout>

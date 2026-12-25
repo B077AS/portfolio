@@ -1,6 +1,7 @@
-spring.mail.host=smtp.example.com
-spring.mail.port=587
-spring.mail.username=noreply@example.com
-spring.mail.password=changeme
-spring.mail.properties.mail.smtp.auth=true
-spring.mail.properties.mail.smtp.starttls.enable=true
+mail.host=smtp.example.com
+mail.user=noreply@example.com
+mail.password=changeme
+mail.from=Portfolio <noreply@example.com>
+
+# or, without a mail server: each message becomes a file
+# mail.folder=target/mail

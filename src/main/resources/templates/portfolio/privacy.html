@@ -1,12 +1,6 @@
-<!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org"
-      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
-      layout:decorate="~{portfolio/layouts/layout}">
-<head>
-    <link rel="stylesheet" th:href="@{/css/privacy.css}" th:fragment="styles"/>
-</head>
-<body>
-<div layout:fragment="content">
+<sm-layout title="Privacy - William Solari"
+           description="What this site collects when you use the contact form, and what it does not."
+           home="/" css="privacy">
     <article class="legal">
         <p class="eyebrow">Privacy</p>
         <h1>Privacy notice</h1>
@@ -36,9 +30,7 @@
 
         <h2>Cookies and local storage</h2>
         <p>
-            The site sets one cookie, <code>XSRF-TOKEN</code>, a security token that protects the contact form from
-            forged requests. It identifies no one and is not used for tracking. Because it is strictly necessary, no
-            consent banner is shown. Nothing else is stored in your browser.
+            The site sets no cookies and stores nothing in your browser, so no consent banner is shown.
         </p>
 
         <h2>Third parties</h2>
@@ -52,9 +44,7 @@
         <h2>Contact</h2>
         <p>
             Questions about this notice: <a href="mailto:contact@williamsolari.com">contact@williamsolari.com</a>.
-            Last updated: 1 November 2026.
+            Last updated: 25 December 2026.
         </p>
     </article>
-</div>
-</body>
-</html>
+</sm-layout>

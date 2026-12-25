@@ -1,0 +1,33 @@
+package com.williamsolari.jolt.controller;
+
+import com.williamsolari.jolt.view.ErrorPage;
+import io.github.b077as.summer.http.Request;
+import io.github.b077as.summer.pages.Redirect;
+import io.github.b077as.summer.web.Catch;
+import io.github.b077as.summer.web.Controller;
+import io.github.b077as.summer.web.HttpError;
+import io.github.b077as.summer.web.NotFound;
+import lombok.extern.slf4j.Slf4j;
+
+/** The error page of the Jolt site. It keeps the real status: a redirect home would hide broken links from search engines. */
+@Slf4j
+@Controller(site = "jolt")
+public class JoltErrors {
+    @Catch
+    public ErrorPage unknownPage(NotFound e, Request request) {
+        String path = request.rawPath();
+        if (path.matches("(/[^/]+)+/")) throw Redirect.permanent(path.substring(0, path.length() - 1));      // one address per page
+        return new ErrorPage(404, "Page not found");
+    }
+
+    @Catch
+    public ErrorPage refused(HttpError e) {
+        return new ErrorPage(e.status().code(), "Something went wrong");
+    }
+
+    @Catch
+    public ErrorPage broken(Exception e) {
+        log.error("A page of the Jolt site failed", e);
+        return new ErrorPage(500, "Something went wrong");
+    }
+}

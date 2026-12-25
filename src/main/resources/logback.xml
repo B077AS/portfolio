@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <configuration>
 
-    <!-- Console Appender with Custom Color Converter -->
-    <conversionRule conversionWord="customLevel" class="com.williamsolari.core.config.CustomLevelHighlighter" />
+    <!-- Console Appender with the colors of Summer -->
+    <conversionRule conversionWord="colors" class="io.github.b077as.summer.starter.log.LogColors" />
 
     <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
         <encoder>
-            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %customLevel(%-5level) %cyan(%logger{36}) - %msg%n</pattern>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %colors(%-5level) %colors(%logger{36}){logger} - %msg%n</pattern>
         </encoder>
     </appender>
 
@@ -37,8 +37,6 @@
 
     <!-- Package-specific Log Levels -->
     <logger name="com.williamsolari" level="DEBUG" />
-    <logger name="org.springframework.web" level="INFO" />
-    <logger name="org.springframework.security" level="INFO" />
 
     <!-- Root Logger -->
     <root level="INFO">
