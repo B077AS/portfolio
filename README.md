@@ -32,6 +32,9 @@ request decides which site answers.
   `jolt-docs/pages/`. The website reads both from GitHub every 15 minutes and keeps a copy in `data/docs/`. While writing, name
   the folders in `application-local.properties` (`docs.summer.folder`, `docs.jolt.folder`): a saved page is there on the next
   reload. `docs` does the work, `SummerLook` and `JoltLook` give it the HTML of each site.
+- "New project" on the Summer site makes its zip from the files in `summer/new/`: `ProjectMaker` says which project gets which file. The tests
+  build a few of them; after a change there, run all with `mvn test -Dtest=ProjectMakerTest -Dprojects.all=true`. `projects.summer` is the
+  version of Summer in their `pom.xml`.
 - The code on the Summer home page is in `summer/examples/`. `js/sky.js` gives its beach the hour of the visitor.
 - The Jolt changelog is read from the `CHANGELOG.md` of the [Jolt repository](https://github.com/B077AS/jolt).
 

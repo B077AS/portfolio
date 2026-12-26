@@ -49,7 +49,7 @@ h3 { font-size: 20px; font-weight: 700; }
 ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
 ::-webkit-scrollbar-thumb { background: rgba(227, 36, 43, .6); }
 ::-webkit-scrollbar-thumb:hover { background: var(--red); }
-nav::-webkit-scrollbar, .code::-webkit-scrollbar, .table::-webkit-scrollbar, .tabs::-webkit-scrollbar, #results::-webkit-scrollbar { width: 6px; height: 6px; }
+nav::-webkit-scrollbar, .files::-webkit-scrollbar, .code::-webkit-scrollbar, .table::-webkit-scrollbar, .tabs::-webkit-scrollbar, #results::-webkit-scrollbar { width: 6px; height: 6px; }
 .code::-webkit-scrollbar-thumb { background: rgba(255, 138, 128, .5); }
 .code::-webkit-scrollbar-thumb:hover { background: var(--light); }
 
@@ -61,7 +61,7 @@ nav::-webkit-scrollbar, .code::-webkit-scrollbar, .table::-webkit-scrollbar, .ta
 .menu a:hover { text-decoration: underline; text-underline-offset: 5px; }
 .menu .brand { gap: 12px; margin-right: auto; font-size: 28px; }
 .menu .brand:hover { text-decoration: none; }
-.sun { flex: none; width: 32px; height: 32px; }
+.sun { flex: none; width: 36px; height: 36px; }
 
 /* the first screen: the words take what they need, and the beach the rest */
 .over { position: absolute; inset: 0 0 auto; z-index: 1; }
@@ -139,6 +139,8 @@ html:not(.js) .tabs { display: none; }
 .start .wide { grid-column: 1 / -1; }
 .start h3 { margin-bottom: 12px; font-size: 19px; }
 .start .code { padding: 18px 20px; }
+.start .steps p { margin-bottom: 14px; color: #FFE3DE; }
+.start .steps a { color: #FFF; }
 
 .footer { background: var(--ink); color: var(--pale); font-size: 15px; }
 .footer .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px; padding-top: 40px; padding-bottom: 40px; }
@@ -150,7 +152,7 @@ html:not(.js) .tabs { display: none; }
 .oops .lead { color: #FFE3DE; }
 
 @media (max-width: 560px) {
-    .menu .wide { display: none; }
+    .menu a:last-child { display: none; }    /* GitHub: it is in the footer too */
     .wrap { padding-top: 64px; padding-bottom: 64px; }
     .code { padding: 20px; font-size: 14px; }
     .panel .code { min-height: 0; }
@@ -189,6 +191,58 @@ html:not(.js) .tabs { display: none; }
 #results a:focus { outline: none; background: var(--red); color: #FFF; }
 #results a:focus small { color: #FFF; }
 #results p { margin: 0; padding: 16px 18px; }
+
+/* "New project": the form, and beside it the files */
+.new-page .docs-top .menu .brand { margin-right: auto; }
+.new { display: grid; grid-template-columns: minmax(0, 500px) minmax(0, 1fr); gap: 48px 64px; width: 100%; max-width: 1408px; margin: 0 auto; padding: 56px 24px 88px; }
+.new h1 { font-size: clamp(34px, 3.8vw, 48px); }
+.new fieldset { min-width: 0; margin: 36px 0 0; padding: 0; border: 0; }
+.new legend { padding: 0; font-size: 20px; font-weight: 700; }
+.names { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; }
+.names legend { margin-bottom: 12px; }
+.names label { min-width: 0; font-weight: 500; }
+.names input, .kind select { width: 100%; min-height: 46px; margin-top: 5px; padding: 0 12px; border: 1px solid #C79A9A; border-radius: 0; background: #FFF; color: var(--ink); font: 16px Figtree, system-ui, sans-serif; }
+.names input::placeholder { color: #7A5A5C; opacity: 1; }
+.names input:focus, .kind select:focus { outline: 3px solid var(--red); outline-offset: -1px; }
+.names .short input { width: 110px; display: block; }
+.parts label { display: flex; align-items: center; gap: 16px; padding: 13px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+.parts legend { margin-bottom: 4px; }
+.parts input { appearance: none; flex: none; display: grid; place-items: center; width: 24px; height: 24px; margin: 0; border: 2px solid var(--red-dark); background: #FFF; cursor: pointer; }
+.parts input:checked { background: var(--red-dark); }
+.parts input:checked::before { content: ""; width: 12px; height: 6px; margin-top: -4px; border: solid #FFF; border-width: 0 0 3px 3px; transform: rotate(-45deg); }
+.parts label > span { flex: 1; min-width: 0; }
+.parts b { font-size: 18px; }
+.parts small { display: block; font-size: 15.5px; line-height: 1.4; }
+.parts label:hover b { color: var(--red-dark); }
+.parts .kind { gap: 14px; padding-left: 40px; cursor: default; }
+.parts .kind select { flex: 1; min-width: 0; margin: 0; }
+.parts label:not(:has(:checked)) + .kind { display: none; }
+.js .without-js { display: none; }
+.new .button { flex: none; border: 0; cursor: pointer; }
+.new .without-js { margin-top: 32px; }
+.zip { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.new .after { margin: 14px 0 24px; text-wrap: pretty; }
+.new .files { min-width: 0; }
+.files h2 { font-family: inherit; font-size: 20px; font-weight: 700; line-height: 1.55; overflow-wrap: anywhere; }
+.files h2 small { display: inline-block; margin-left: 10px; font-size: 16px; font-weight: 400; }
+.files details { border-top: 1px solid var(--line); }
+.files details:last-child { border-bottom: 1px solid var(--line); }
+.files summary { padding: 9px 12px; font: 14.5px/1.5 var(--mono); overflow-wrap: anywhere; cursor: pointer; }
+.files summary::marker { color: var(--red); }
+.files summary:hover, .files [open] summary { background: var(--paper); }
+.files .code { max-height: 70vh; padding: 18px 20px; overflow-y: auto; font-size: 14px; line-height: 1.6; }
+.problems { padding: 18px 22px; background: #FFF3C9; border-left: 6px solid #E0A800; }
+.problems h2 { margin-bottom: 6px; }
+.problems p + p { margin-top: 6px; }
+@media (min-width: 1000px) {
+    .new .files { position: sticky; top: 24px; align-self: start; max-height: calc(100vh - 48px); padding-right: 18px; overflow-y: auto; scrollbar-gutter: stable; }
+}
+@media (max-width: 999px) {
+    .new { grid-template-columns: minmax(0, 1fr); padding-top: 40px; }
+}
+@media (max-width: 420px) {
+    .names { grid-template-columns: minmax(0, 1fr); }
+}
 
 .docs { display: grid; grid-template-columns: 230px minmax(0, 780px) 200px; justify-content: space-between; gap: 40px 56px; width: 100%; max-width: 1408px; margin: 0 auto; padding: 40px 24px 88px; }
 .docs h2 { font-family: inherit; }
@@ -240,10 +294,15 @@ html:not(.js) .tabs { display: none; }
 .alert.careful { background: #FFF3C9; border-color: #E0A800; }
 .alert p { margin-top: 4px; }
 
-.turn { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--line); }
-.turn a { font-size: 19px; font-weight: 700; }
-.turn a[rel=next] { margin-left: auto; text-align: right; }
-.turn small { display: block; font-size: 15px; font-weight: 400; color: var(--ink); }
+.turn { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 64px; }
+.turn a { display: flex; align-items: center; gap: 14px; min-width: 0; padding: 6px 0; color: var(--ink); text-decoration: none; }
+.turn a[rel=next] { grid-column: 2; flex-direction: row-reverse; text-align: right; }
+.turn .arrow { display: grid; flex-shrink: 0; place-items: center; width: 44px; height: 44px; border: 1px solid var(--line); color: var(--red-dark); transition: background .15s, border-color .15s, color .15s; }
+.turn .icon { width: 22px; height: 22px; fill: currentColor; }
+.turn small { display: block; font-size: 15px; line-height: 1.3; }
+.turn b { font-size: 17px; line-height: 1.3; transition: color .15s; }
+.turn a:hover .arrow { border-color: var(--red-dark); background: var(--red-dark); color: #FFF; }
+.turn a:hover b { color: var(--red-dark); }
 
 @media (max-width: 1240px) {
     .docs { grid-template-columns: 220px minmax(0, 1fr); justify-content: stretch; }
@@ -260,7 +319,12 @@ html:not(.js) .tabs { display: none; }
     .docs-fold summary { min-height: 52px; padding: 0 18px; font-size: 17px; font-weight: 700; line-height: 52px; cursor: pointer; }
     .docs-fold nav { padding: 4px 30px 4px; }
 }
+@media (max-width: 560px) {
+    .turn { grid-template-columns: 1fr; }
+    .turn a[rel=next] { grid-column: auto; }
+}
 @media (max-width: 360px) {
     .docs-top { column-gap: 12px; padding-inline: 16px; }
     .docs-top .menu .brand { gap: 8px; font-size: 24px; }
+    .docs-top .sun { width: 27px; height: 27px; }
 }

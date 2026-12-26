@@ -80,7 +80,7 @@ public class SummerController {
 
     @Get("/sitemap.xml")
     public Sitemap sitemap() {
-        Sitemap pages = new Sitemap().add("/");
+        Sitemap pages = new Sitemap().add("/").add("/new");
         for (DocPage doc : docs.now().all()) pages.add(doc.path());
         return pages;
     }

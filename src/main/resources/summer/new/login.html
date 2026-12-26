@@ -1,0 +1,13 @@
+<sm-layout title="Log in">
+    <h1>Log in</h1>
+    <p class="wrong" sm-if="wrong">Wrong name or password.</p>
+
+    <form method="post">
+        <label for="login">Name</label>
+        <input id="login" name="login" autocomplete="username" required autofocus>
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+        <label><input name="remember" type="checkbox"> Stay logged in</label>
+        <button>Log in</button>
+    </form>
+</sm-layout>
