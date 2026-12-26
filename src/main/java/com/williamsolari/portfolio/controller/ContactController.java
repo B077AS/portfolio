@@ -21,7 +21,8 @@ public class ContactController {
     private final ContactMail mail;
 
     /** What the form shows when it worked. An error carries its text in {@code detail}. */
-    public record Sent(String message) { }
+    public record Sent(String message) {
+    }
 
     @Post
     @Limit(value = 5, per = "1h")

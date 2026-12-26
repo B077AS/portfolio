@@ -13,6 +13,8 @@ public class HomeController {
 
     @Get("/")
     public HomePage home() {
-        return new HomePage(catalog.projects());
+        HomePage page = new HomePage();
+        page.setProjects(catalog.projects());
+        return page;
     }
 }

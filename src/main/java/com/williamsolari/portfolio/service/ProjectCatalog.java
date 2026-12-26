@@ -20,5 +20,7 @@ public class ProjectCatalog {
         log.info("Loaded {} projects", projects.size());
     }
 
-    public List<Project> projects() { return projects; }
+    public List<Project> projects() {
+        return projects;
+    }
 }

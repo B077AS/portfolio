@@ -7,5 +7,7 @@ import java.time.Year;
 /** The year in the footers. */
 @EveryPage("today")
 public class Today {
-    public int year() { return Year.now().getValue(); }
+    public int year() {
+        return Year.now().getValue();
+    }
 }

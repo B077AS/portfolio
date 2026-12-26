@@ -6,5 +6,6 @@ import java.util.List;
 public record Project(String slug, String name, String tagline, String description, List<String> tech, String icon,
                       boolean featured, Link primaryLink, List<Link> repos) {
 
-    public record Link(String label, String url) { }
+    public record Link(String label, String url) {
+    }
 }

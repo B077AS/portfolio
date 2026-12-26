@@ -12,7 +12,11 @@ import java.util.Optional;
 public class JoltSite {
     private final GitHub github;
 
-    public Optional<String> version() { return github.version("jolt"); }
+    public Optional<String> version() {
+        return github.version("jolt");
+    }
 
-    public Optional<String> jpackVersion() { return github.version("jpack"); }
+    public Optional<String> jpackVersion() {
+        return github.version("jpack");
+    }
 }

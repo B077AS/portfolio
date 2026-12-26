@@ -81,7 +81,8 @@ public class JoltDocs {
     private final Map<String, String> texts = new HashMap<>();
 
     /** The pages under one heading of the sidebar. */
-    public record Group(String name, List<Doc> docs) { }
+    public record Group(String name, List<Doc> docs) {
+    }
 
     public JoltDocs(JoltSite site) throws IOException {
         this.site = site;
@@ -100,16 +101,26 @@ public class JoltDocs {
         }
     }
 
-    public List<Doc> all() { return docs; }
+    public List<Doc> all() {
+        return docs;
+    }
 
-    public List<Group> groups() { return groups; }
+    public List<Group> groups() {
+        return groups;
+    }
 
-    public Optional<Doc> find(String slug) { return docs.stream().filter(d -> d.slug().equals(slug)).findFirst(); }
+    public Optional<Doc> find(String slug) {
+        return docs.stream().filter(d -> d.slug().equals(slug)).findFirst();
+    }
 
-    public List<Doc> some(String... slugs) { return Stream.of(slugs).map(s -> find(s).orElseThrow()).toList(); }
+    public List<Doc> some(String... slugs) {
+        return Stream.of(slugs).map(s -> find(s).orElseThrow()).toList();
+    }
 
     /** The text as HTML. */
-    public String text(Doc d) { return texts.get(d.slug()).replace("{{version}}", site.version().orElse("latest")); }
+    public String text(Doc d) {
+        return texts.get(d.slug()).replace("{{version}}", site.version().orElse("latest"));
+    }
 
     public Optional<Doc> previous(Doc d) {
         int i = docs.indexOf(d);

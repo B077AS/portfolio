@@ -13,11 +13,9 @@ import com.williamsolari.jolt.view.ProjectsPage;
 import io.github.b077as.summer.pages.Redirect;
 import io.github.b077as.summer.web.Controller;
 import io.github.b077as.summer.web.Get;
+import io.github.b077as.summer.web.NotFound;
 import io.github.b077as.summer.web.Sitemap;
 import lombok.RequiredArgsConstructor;
-
-import java.util.List;
-import java.util.Optional;
 
 /** The pages of jolt.williamsolari.com. */
 @Controller(site = "jolt")
@@ -40,7 +38,10 @@ public class JoltController {
 
     @Get("/")
     public HomePage home() {
-        return new HomePage(HOME, docs.some("getting-started", "messaging", "popout-windows"));
+        HomePage page = new HomePage();
+        page.setDescription(HOME);
+        page.setFirstDocs(docs.some("getting-started", "messaging", "popout-windows"));
+        return page;
     }
 
     /** There is no index of the docs: it goes straight to the first guide. */
@@ -50,13 +51,24 @@ public class JoltController {
     }
 
     @Get("/docs/{slug}")
-    public Optional<DocPage> doc(String slug) {
-        return docs.find(slug).map(d -> new DocPage(d, docs.text(d), docs.groups(), docs.previous(d), docs.next(d)));
+    public DocPage doc(String slug) {
+        Doc doc = docs.find(slug).orElseThrow(() -> new NotFound("there is no page " + slug));
+        DocPage page = new DocPage();
+        page.setDoc(doc);
+        page.setBody(docs.text(doc));
+        page.setGroups(docs.groups());
+        page.setPrevious(docs.previous(doc));
+        page.setNext(docs.next(doc));
+        return page;
     }
 
     @Get("/projects")
     public ProjectsPage projects() {
-        return new ProjectsPage(PROJECTS, projects.all(), projects.filters());
+        ProjectsPage page = new ProjectsPage();
+        page.setDescription(PROJECTS);
+        page.setProjects(projects.all());
+        page.setFilters(projects.filters());
+        return page;
     }
 
     /** The Parsel case study used to be here; other sites still link to it. */
@@ -67,7 +79,9 @@ public class JoltController {
 
     @Get("/jpack")
     public JpackPage jpack() {
-        return new JpackPage(JPACK);
+        JpackPage page = new JpackPage();
+        page.setDescription(JPACK);
+        return page;
     }
 
     @Get("/privacy")
@@ -77,7 +91,9 @@ public class JoltController {
 
     @Get("/changelog")
     public ChangelogPage changelog() {
-        return new ChangelogPage(changelog.releases());
+        ChangelogPage page = new ChangelogPage();
+        page.setReleases(changelog.releases());
+        return page;
     }
 
     @Get("/sitemap.xml")

@@ -39,12 +39,17 @@ public class GitHub {
     }
 
     /** The latest released version, such as {@code 0.5.0}. Empty until GitHub has answered once. */
-    public Optional<String> version(String project) { return Optional.ofNullable(versions.get(project)); }
+    public Optional<String> version(String project) {
+        return Optional.ofNullable(versions.get(project));
+    }
 
     /** A text file of a project as it is now. */
-    public String file(String project, String path) { return ok(files.get("/B077AS/" + project + "/HEAD/" + path).send()).text(); }
+    public String file(String project, String path) {
+        return ok(files.get("/B077AS/" + project + "/HEAD/" + path).send()).text();
+    }
 
-    @Every("1h") @Retry(times = 4, after = "2m")
+    @Every("1h")
+    @Retry(times = 4, after = "2m")
     public void readVersions() {
         List<String> failed = new ArrayList<>();
         for (String project : projects) {
@@ -65,5 +70,6 @@ public class GitHub {
         return reply;
     }
 
-    private record Release(String tag_name) { }
+    private record Release(String tag_name) {
+    }
 }

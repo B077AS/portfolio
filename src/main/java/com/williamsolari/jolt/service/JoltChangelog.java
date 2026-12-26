@@ -44,9 +44,12 @@ public class JoltChangelog {
     private volatile List<Release> releases = List.of();
 
     /** Newest first. Empty until GitHub has answered once. */
-    public List<Release> releases() { return releases; }
+    public List<Release> releases() {
+        return releases;
+    }
 
-    @Every("1h") @Retry(times = 4, after = "2m")
+    @Every("1h")
+    @Retry(times = 4, after = "2m")
     public void read() {
         List<Release> parsed = parse(github.file("jolt", "CHANGELOG.md"));
         if (parsed.isEmpty()) throw new IllegalStateException("the changelog of Jolt has no release");

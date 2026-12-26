@@ -15,4 +15,5 @@ import io.github.b077as.summer.starter.ServerModule;
         Mailer.class,
         Scheduler.class
 })
-public class Modules { }
+public class Modules {
+}
