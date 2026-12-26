@@ -50,10 +50,10 @@
         set('day', 1 - night);
         set('sky-ink', brightness(top) > 0.19 ? '#221012' : '#FFFFFF');
         set('sun-x', (22 + 54 * within(sun)).toFixed(2) + '%');
-        set('sun-y', 'calc(var(--u) * ' + sunY + ')');
+        set('sun-y', sunY);
         set('sun-glow', within((66 - sunY) / 12));
         set('moon-x', (25 + 45 * within(moon)).toFixed(2) + '%');
-        set('moon-y', 'calc(var(--u) * ' + moonY + ')');
+        set('moon-y', moonY);
         set('moon-glow', within((66 - moonY) / 12));
         set('boat', (48 + 22 * Math.cos(Math.PI * hour / 12)).toFixed(2) + '%');
     }

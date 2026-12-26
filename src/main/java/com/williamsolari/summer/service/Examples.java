@@ -1,5 +1,6 @@
 package com.williamsolari.summer.service;
 
+import com.williamsolari.docs.Highlight;
 import io.github.b077as.summer.core.Component;
 
 import java.io.IOException;

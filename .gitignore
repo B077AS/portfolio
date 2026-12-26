@@ -34,6 +34,7 @@ build/
 
 ### App-specific ###
 /logs/
+/data/
 /src/main/resources/application-local.properties
 /node/
 /node_modules/

@@ -1,11 +1,13 @@
 package com.williamsolari.jolt.controller;
 
-import com.williamsolari.jolt.model.Doc;
+import com.williamsolari.docs.DocPage;
+import com.williamsolari.docs.Docs;
 import com.williamsolari.jolt.service.JoltChangelog;
 import com.williamsolari.jolt.service.JoltDocs;
 import com.williamsolari.jolt.service.JoltProjects;
+import com.williamsolari.jolt.service.JoltSite;
 import com.williamsolari.jolt.view.ChangelogPage;
-import com.williamsolari.jolt.view.DocPage;
+import com.williamsolari.jolt.view.DocsPage;
 import com.williamsolari.jolt.view.HomePage;
 import com.williamsolari.jolt.view.JpackPage;
 import com.williamsolari.jolt.view.PrivacyPage;
@@ -16,6 +18,10 @@ import io.github.b077as.summer.web.Get;
 import io.github.b077as.summer.web.NotFound;
 import io.github.b077as.summer.web.Sitemap;
 import lombok.RequiredArgsConstructor;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.stream.Stream;
 
 /** The pages of jolt.williamsolari.com. */
 @Controller(site = "jolt")
@@ -32,6 +38,10 @@ public class JoltController {
             "Open source desktop applications built with Jolt: the Parsel mail client, the QueryExe database client, the "
                     + "Endpoint Studio API client and SmartJP for learning Japanese. Windows and Linux.";
 
+    /** The last change to the pages that are not docs. */
+    private static final LocalDate UPDATED = LocalDate.of(2026, 12, 8);
+
+    private final JoltSite site;
     private final JoltDocs docs;
     private final JoltChangelog changelog;
     private final JoltProjects projects;
@@ -40,7 +50,8 @@ public class JoltController {
     public HomePage home() {
         HomePage page = new HomePage();
         page.setDescription(HOME);
-        page.setFirstDocs(docs.some("getting-started", "messaging", "popout-windows"));
+        Docs now = docs.now();
+        page.setFirstDocs(Stream.of("getting-started", "messaging", "popout-windows").flatMap(slug -> now.find(slug).stream()).toList());
         return page;
     }
 
@@ -51,14 +62,15 @@ public class JoltController {
     }
 
     @Get("/docs/{slug}")
-    public DocPage doc(String slug) {
-        Doc doc = docs.find(slug).orElseThrow(() -> new NotFound("there is no page " + slug));
-        DocPage page = new DocPage();
+    public DocsPage doc(String slug) {
+        Docs now = docs.now().ready();
+        DocPage doc = now.find(slug).orElseThrow(() -> new NotFound("there is no page " + slug));
+        DocsPage page = new DocsPage();
         page.setDoc(doc);
-        page.setBody(docs.text(doc));
-        page.setGroups(docs.groups());
-        page.setPrevious(docs.previous(doc));
-        page.setNext(docs.next(doc));
+        page.setBody(doc.html().replace("{{version}}", site.version().orElse("latest")));
+        page.setGroups(now.groups());
+        page.setPrevious(now.previous(doc));
+        page.setNext(now.next(doc));
         return page;
     }
 
@@ -98,9 +110,9 @@ public class JoltController {
 
     @Get("/sitemap.xml")
     public Sitemap sitemap() {
-        var updated = docs.all().getFirst().updated();
-        Sitemap pages = new Sitemap().add("/", updated);
-        for (Doc d : docs.all()) pages.add(d.path(), d.updated());
-        return pages.add("/projects", updated).add("/jpack", updated).add("/changelog", updated).add("/privacy", updated);
+        Sitemap pages = new Sitemap();
+        for (String path : List.of("/", "/projects", "/jpack", "/changelog", "/privacy")) pages.add(path, UPDATED);
+        for (DocPage doc : docs.now().all()) pages.add(doc.path(), doc.updated().orElse(null));
+        return pages;
     }
 }

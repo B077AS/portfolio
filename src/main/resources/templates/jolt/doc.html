@@ -29,7 +29,7 @@
         <aside class="side" aria-label="Documentation">
             <block sm-each="g : groups">
                 <h4>{g.name}</h4>
-                <a sm-each="p : g.docs" href="{p.path}" sm-class.on="p.slug == doc.slug" aria-current="{p.slug == doc.slug}">{p.title}</a>
+                <a sm-each="p : g.pages" href="{p.path}" sm-class.on="p.slug == doc.slug" aria-current="{p.slug == doc.slug}">{p.title}</a>
             </block>
         </aside>
 

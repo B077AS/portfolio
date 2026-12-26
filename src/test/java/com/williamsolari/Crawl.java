@@ -27,6 +27,11 @@ public final class Crawl {
             String path = open.remove();
             if (pages.containsKey(path) || files.containsKey(path)) continue;
             var answer = site.get(path).header("Accept", "text/html").send();
+            if (answer.status() == 303) {
+                files.put(path, "");
+                open.add(answer.header("Location"));
+                continue;
+            }
             assertEquals(200, answer.status(), path);
             String type = answer.header("Content-Type");
             if (type == null || !type.startsWith("text/html")) {
