@@ -1,0 +1,14 @@
+<sm-layout title="{editor.project.artifact} - Summer" description="The files of a new project." kind="new-page">
+    <meta name="robots" content="noindex" sm-slot="head">
+    <script src="/js/page.js" defer sm-slot="head"></script>
+    <script src="/js/editor.js" defer sm-slot="head"></script>
+
+    <div class="docs-top" sm-slot="top"><sm-menu/></div>
+    <main id="main">
+        <section id="modal" class="inside" sm-fragment aria-label="The files of the project">
+            <sm-editor example="{editor}">
+                <button type="button" class="shut" aria-label="Close" sm-close>×</button>
+            </sm-editor>
+        </section>
+    </main>
+</sm-layout>

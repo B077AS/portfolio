@@ -14,6 +14,11 @@ public interface Look {
      */
     String code(String language, String file, String code);
 
+    /** What a link to another website has besides its address, with a space before it. */
+    default String outside() {
+        return "";
+    }
+
     String table();
 
     String tableEnd();

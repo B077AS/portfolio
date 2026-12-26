@@ -8,8 +8,9 @@ import java.util.Locale;
 @Getter
 @RequiredArgsConstructor
 public enum DatabaseKind {
-    H2("H2, needs no server", false),
-    SQLITE("SQLite, needs no server", false),
+    NONE("None", false),
+    H2("H2", false),
+    SQLITE("SQLite", false),
     POSTGRESQL("PostgreSQL", true),
     MYSQL("MySQL", true),
     MARIADB("MariaDB", true);

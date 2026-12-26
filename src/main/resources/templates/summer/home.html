@@ -1,5 +1,7 @@
 <sm-layout title="Summer - Web applications in plain Java"
            description="{description}">
+    <script src="/js/way.js" defer sm-slot="head"></script>
+    <script src="/js/editor.js" defer sm-slot="head"></script>
     <script type="application/ld+json" sm-slot="head">
     {
       "@context": "https://schema.org",
@@ -22,7 +24,7 @@
 
     <div class="over"><sm-menu/></div>
     <main id="main">
-        <div class="first">
+        <div class="first" data-way="">
             <sm-beach/>
             <section class="hero">
                 <div class="wrap">
@@ -31,34 +33,66 @@
                     <p>Small, fast and secure, at any hour of the day.</p>
                     <div class="buttons">
                         <a class="button red" href="#start">Get started</a>
-                        <a class="button" href="{links.summer}">See it on GitHub</a>
+                        <a class="button" href="{links.summer}" target="_blank" rel="noopener">See it on GitHub</a>
                     </div>
                 </div>
             </section>
             <div class="shore" aria-hidden="true"></div>
         </div>
 
-        <section class="examples" id="code">
+        <section class="examples" id="code" data-way="The code">
             <div class="wrap">
                 <h2>What the code looks like</h2>
-                <div class="tabs" role="tablist" aria-label="Examples">
-                    <button sm-each="e, i : examples" type="button" role="tab" id="tab-{e.id}" aria-controls="{e.id}"
-                            aria-selected="{i == 0}" tabindex="{e.tabIndex}">{e.name}</button>
-                </div>
-                <div sm-each="e, i : examples" class="panel" sm-class.on="i == 0" role="tabpanel" id="{e.id}" aria-labelledby="tab-{e.id}">
-                    <p>{e.text}</p>
-                    <pre class="code" tabindex="0"><code>{raw(e.code)}</code></pre>
-                </div>
+                <p class="lead">A small application with web pages, a database, a login and a daily job. These are all its files.</p>
+                <sm-editor example="{example}"/>
+                <p class="after">
+                    <span><svg class="class" aria-hidden="true"><use href="/icons.svg#language-java"></use></svg>class</span>
+                    <span><svg class="record" aria-hidden="true"><use href="/icons.svg#language-java"></use></svg>record</span>
+                    <span><svg class="interface" aria-hidden="true"><use href="/icons.svg#language-java"></use></svg>interface</span>
+                    <span><svg class="test" aria-hidden="true"><use href="/icons.svg#language-java"></use></svg>test</span>
+                    <span>Underlined names open their file.</span>
+                    <a href="{example.project.zipPath()}">Download this project</a>
+                </p>
             </div>
         </section>
 
-        <section class="modules" id="modules">
+        <!-- the numbers are those of /docs/performance: change both together -->
+        <section class="speed" id="speed" data-way="How fast it is">
+            <div class="wrap">
+                <h2>How fast it is</h2>
+                <p class="lead">The same small application, written for each framework and measured on the same computer. Compared with Spring Boot, Summer has:</p>
+                <ul class="times">
+                    <li><b>3.1×</b> the requests per second <small>JSON: 100,000 instead of 32,000</small></li>
+                    <li><b>16×</b> the requests per second over HTTP/2 <small>333,000 instead of 21,000</small></li>
+                    <li><b>4.7×</b> faster start <small>0.55 seconds instead of 2.6</small></li>
+                    <li><b>4×</b> less memory <small>with 10,000 open connections: 88 MB instead of 351 MB</small></li>
+                </ul>
+                <div class="table results" tabindex="0" role="region" aria-label="The measured values">
+                    <table>
+                        <thead>
+                            <tr><td></td><th scope="col" class="us">Summer</th><th scope="col">Quarkus</th><th scope="col">Go</th><th scope="col">Spring Boot</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><th scope="row">JSON <small>requests per second</small></th><td class="us">100,000</td><td>83,000</td><td>58,000</td><td>32,000</td></tr>
+                            <tr><th scope="row">HTTP/2 <small>requests per second</small></th><td class="us">333,000</td><td>146,000</td><td>45,000</td><td>21,000</td></tr>
+                            <tr><th scope="row">Database <small>requests per second</small></th><td class="us">20,000</td><td>23,000</td><td>21,000</td><td>15,000</td></tr>
+                            <tr><th scope="row">Start <small>to the first answer</small></th><td class="us">553 ms</td><td>1,152 ms</td><td>18 ms</td><td>2,619 ms</td></tr>
+                            <tr><th scope="row">Memory <small>10,000 connections</small></th><td class="us">88 MB</td><td>173 MB</td><td>202 MB</td><td>351 MB</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="honest">The JSON and HTTP/2 requests do almost nothing, so they show what the framework itself costs. With a database query in each request,
+                    the servers are much closer. <a href="/docs/performance">All results, also of Netty and Tomcat, and how they were measured</a></p>
+            </div>
+        </section>
+
+        <section class="modules" id="modules" data-way="Modules">
             <div class="wrap">
                 <h2>Modules</h2>
                 <p class="lead">Take what you need. What you do not use is not in your jar.</p>
                 <ul>
                     <li sm-each="m : modules">
-                        <a href="{links.summer}/tree/master/{m.artifact}">
+                        <a href="{links.summer}/tree/master/{m.artifact}" target="_blank" rel="noopener">
                             <sm-icon name="{m.icon}"/>
                             <span><b>{m.name}</b><code>{m.artifact}</code><small>{m.text}</small></span>
                         </a>
@@ -67,54 +101,65 @@
             </div>
         </section>
 
-        <section class="why">
+        <section class="why" data-way="Why Summer">
             <div class="wrap">
                 <h2>Why Summer</h2>
                 <div class="grid">
                     <div>
-                        <h3>The build finds mistakes</h3>
-                        <p>A missing component, a dependency cycle, two equal routes or a broken template does not compile. The error points at your line.</p>
+                        <h3>Typos stop the build</h3>
+                        <p>Misspell a field in a template, forget a component or write the same route twice, and <code>mvn package</code> fails with the file and the line.</p>
                     </div>
                     <div>
-                        <h3>No magic at run time</h3>
-                        <p>The wiring is plain Java that you can open, read and debug.</p>
+                        <h3>You can read what it generates</h3>
+                        <p>The code that connects your classes is in <code>target/generated-sources</code>. It is ordinary Java, and a breakpoint works there.</p>
                     </div>
                     <div>
-                        <h3>Simple code that scales</h3>
-                        <p>Every request runs on a virtual thread, so you write ordinary blocking code.</p>
+                        <h3>No reactive types</h3>
+                        <p>Each request has its own virtual thread. Ask the database, wait for the answer and return it.</p>
                     </div>
                     <div>
-                        <h3>Secure by default</h3>
-                        <p>Every limit and timeout is finite, malformed requests are refused, and passwords use argon2id.</p>
+                        <h3>A new route is closed</h3>
+                        <p>With the security module, every route needs a login until you open it. Forget that, and strangers still stay out.</p>
                     </div>
                     <div>
-                        <h3>Few dependencies</h3>
-                        <p>The HTTP server and the core need only the JDK.</p>
+                        <h3>Three libraries</h3>
+                        <p>The starter brings json77, SLF4J and Logback. The HTTP server, the connection pool and the scheduler are Summer's own.</p>
                     </div>
                     <div>
-                        <h3>One jar</h3>
-                        <p><code>mvn package</code> makes a single file for <code>java -jar</code>.</p>
+                        <h3>One small file</h3>
+                        <p>The smallest project is a jar of 2 MB, and this website is one of 8 MB. Copy it to a server with Java 25 and start it.</p>
                     </div>
                 </div>
             </div>
         </section>
 
-        <section class="start" id="start">
+        <section class="start" id="start" data-way="Start">
             <div class="wrap">
                 <h2>Start</h2>
-                <p class="lead">You need JDK 25 and Maven 3.9 or later. Summer is not on Maven Central yet, so build it once first.</p>
+                <p class="lead">You need JDK 25 and Maven 3.9 or later. Summer is on Maven Central.</p>
                 <div class="steps">
                     <div class="wide">
-                        <h3>Get Summer</h3>
-                        <pre class="code" tabindex="0"><code>git clone {links.summer}
-cd summer
-mvn install -DskipTests</code></pre>
-                    </div>
-                    <div class="wide">
-                        <h3>Create a project, in another folder</h3>
+                        <h3>Create a project</h3>
                         <p><a href="/new">Choose what it needs and download it</a>, or make a small one in the terminal:</p>
                         <pre class="code" tabindex="0"><code>mvn archetype:generate -B -DarchetypeGroupId=io.github.b077as.summer -DarchetypeArtifactId=summer-archetype \
-    -DarchetypeVersion=0.1.0-SNAPSHOT -DgroupId=com.example -DartifactId=my-app</code></pre>
+    -DarchetypeVersion={version} -DgroupId=com.example -DartifactId=my-app</code></pre>
+                    </div>
+                    <div class="wide">
+                        <h3>Or write the pom.xml yourself</h3>
+                        <p>The parent knows the versions of all modules. Add the ones you need as you add <code>summer-starter</code>.</p>
+                        <pre class="code" tabindex="0"><code>&lt;parent&gt;
+    &lt;groupId&gt;io.github.b077as.summer&lt;/groupId&gt;
+    &lt;artifactId&gt;summer-app&lt;/artifactId&gt;
+    &lt;version&gt;{version}&lt;/version&gt;
+    &lt;relativePath/&gt;
+&lt;/parent&gt;
+
+&lt;dependencies&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;io.github.b077as.summer&lt;/groupId&gt;
+        &lt;artifactId&gt;summer-starter&lt;/artifactId&gt;
+    &lt;/dependency&gt;
+&lt;/dependencies&gt;</code></pre>
                     </div>
                     <div>
                         <h3>Run it, with live reload</h3>
@@ -128,4 +173,5 @@ mvn install -DskipTests</code></pre>
             </div>
         </section>
     </main>
+    <div class="way" aria-hidden="true"><sm-sun/><span></span></div>
 </sm-layout>

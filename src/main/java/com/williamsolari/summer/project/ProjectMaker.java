@@ -2,6 +2,7 @@ package com.williamsolari.summer.project;
 
 import io.github.b077as.summer.core.Component;
 import io.github.b077as.summer.core.Config;
+import lombok.Getter;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -33,6 +34,7 @@ public class ProjectMaker {
             "Report.java", "Welcome.java", "Projects.java", "application.properties", "local.properties", "layout.html", "home.html", "login.html",
             "app.css", "ApplicationTest.java");
 
+    @Getter
     private final String version;
     private final Map<String, String> sources = new HashMap<>();
 
@@ -117,7 +119,6 @@ public class ProjectMaker {
                 conditions.add(project.getDatabase().id());
                 if (project.getDatabase().isServer()) conditions.add("dbserver");
             }
-            if (version.endsWith("-SNAPSHOT")) conditions.add("snapshot");
             places = Map.of("summer", version, "group", project.getGroup(), "artifact", project.getArtifact(), "package", project.packageName(),
                     "Name", project.className(), "title", project.shownTitle(), "port", project.getPort(), "database", project.getArtifact().replace('-', '_'));
         }

@@ -23,9 +23,9 @@
 
         <h2>Spam protection</h2>
         <p>
-            To limit abuse, the form is rate limited per IP address and has a hidden field that catches bots. The
-            rate limiter keeps IP addresses in the server's memory only, for up to an hour, and never writes them to
-            a database. If the hidden field is triggered, the IP address may appear in a server log.
+            To limit abuse, the form is rate limited per IP address and has a hidden field that catches bots. For the
+            limit, the server remembers the IP address of whoever sends the form. It keeps it in memory only, until it
+            restarts, and never writes it to a database. If the hidden field is filled in, the message is thrown away.
         </p>
 
         <h2>Cookies and local storage</h2>
@@ -44,7 +44,7 @@
         <h2>Contact</h2>
         <p>
             Questions about this notice: <a href="mailto:contact@williamsolari.com">contact@williamsolari.com</a>.
-            Last updated: 25 December 2026.
+            Last updated: 26 December 2026.
         </p>
     </article>
 </sm-layout>

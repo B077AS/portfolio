@@ -2,6 +2,8 @@ package com.williamsolari.summer.project;
 
 import lombok.Getter;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.Collection;
 import java.util.EnumSet;
 import java.util.LinkedHashMap;
@@ -37,6 +39,7 @@ public final class NewProject {
     private final String ownPackage;
     private final String port;
     private final Set<Part> parts = EnumSet.noneOf(Part.class);
+    /** {@link Part#DATA} is there when this is not {@link DatabaseKind#NONE}. */
     private final DatabaseKind database;
     /** By field. */
     private final Map<String, String> problems = new LinkedHashMap<>();
@@ -50,17 +53,19 @@ public final class NewProject {
         for (Part part : Part.values()) {
             if (parts.contains(part.id())) this.parts.add(part);
         }
-        DatabaseKind kind = DatabaseKind.H2;
+        DatabaseKind kind = this.parts.contains(Part.DATA) ? DatabaseKind.H2 : DatabaseKind.NONE;
         for (DatabaseKind k : DatabaseKind.values()) {
             if (k.id().equals(database)) kind = k;
         }
         this.database = kind;
+        if (kind == DatabaseKind.NONE) this.parts.remove(Part.DATA);
+        else this.parts.add(Part.DATA);
         check();
     }
 
     /** What the page begins with. */
     public static NewProject first() {
-        return new NewProject("com.example", "my-app", "", "", "8080", List.of("pages", "data", "examples"), "h2");
+        return new NewProject("com.example", "my-app", "", "", "8080", List.of("pages", "data"), "h2");
     }
 
     private void check() {
@@ -91,6 +96,23 @@ public final class NewProject {
         }
         // Java does not load classes of these, and Summer's own would get mixed up with yours
         return !name.equals("java") && !name.startsWith("java.") && !(name + ".").startsWith("io.github.b077as.summer.");
+    }
+
+    /** Where this project can be downloaded. */
+    public String zipPath() {
+        return "/new/project.zip?" + choices();
+    }
+
+    /** Where one can look at its files. */
+    public String filesPath() {
+        return "/new/files?" + choices();
+    }
+
+    private String choices() {
+        StringBuilder out = new StringBuilder("artifact=" + artifact + "&group=" + group + "&title=" + URLEncoder.encode(title, StandardCharsets.UTF_8)
+                + "&packageName=" + ownPackage + "&port=" + port + "&database=" + database.id());
+        for (Part part : parts) out.append("&with=").append(part.id());
+        return out.toString();
     }
 
     public boolean has(Part part) {

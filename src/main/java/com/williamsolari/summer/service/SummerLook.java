@@ -30,6 +30,11 @@ public final class SummerLook implements Look {
     }
 
     @Override
+    public String outside() {
+        return " target=\"_blank\" rel=\"noopener\"";
+    }
+
+    @Override
     public String table() {
         return "<div class=\"table\" tabindex=\"0\"><table>";
     }

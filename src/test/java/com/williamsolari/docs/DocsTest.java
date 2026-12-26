@@ -31,11 +31,11 @@ class DocsTest {
     @Test
     void pagesAreInOrder() throws IOException {
         Docs docs = docs();
-        assertEquals(List.of("Start", "Reference"), docs.groups().stream().map(Docs.Group::name).toList());
-        DocPage first = docs.all().getFirst(), last = docs.all().getLast();
+        assertEquals(List.of("Start", "Going live", "Reference"), docs.groups().stream().map(Docs.Group::name).toList());
+        DocPage first = docs.all().getFirst(), middle = docs.all().get(1), last = docs.all().getLast();
         assertEquals("/docs/first-steps", first.path());
-        assertEquals(last, docs.next(first).orElseThrow());
-        assertEquals(first, docs.previous(last).orElseThrow());
+        assertEquals(middle, docs.next(first).orElseThrow());
+        assertEquals(middle, docs.previous(last).orElseThrow());
         assertTrue(docs.previous(first).isEmpty() && docs.next(last).isEmpty());
         assertEquals(List.of("code--more", "a-table"), first.headings().stream().map(DocPage.Section::id).toList());
     }
@@ -48,6 +48,13 @@ class DocsTest {
         assertTrue(html.contains("<figcaption><span>Hello.java</span>") && html.contains("<span class=\"an\">@App</span>"), html);
         assertTrue(html.contains("<aside class=\"alert note\"><b>Note</b>\n<p>Good to know.</p>"), html);
         assertTrue(html.contains("<div class=\"table\" tabindex=\"0\"><table>") && html.contains("<code>a</code>"), html);
+    }
+
+    @Test
+    void onlyLinksToOtherWebsitesOpenANewTab() {
+        String html = html("[a](https://example.com) [b](settings.md) [c](#d) [e](/new)");
+        assertTrue(html.contains("<a href=\"https://example.com\" target=\"_blank\" rel=\"noopener\">a</a>"), html);
+        assertEquals(1, html.split("_blank", -1).length - 1, html);
     }
 
     @Test

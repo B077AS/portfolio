@@ -1,8 +1,13 @@
 <header>
     <nav class="menu" aria-label="Main">
-        <a class="brand pixel" href="/"><sm-sun/><span>summer</span></a>
-        <a href="/docs">Docs</a>
-        <a href="/new">New project</a>
-        <a href="{links.summer}">GitHub</a>
+        <a class="brand pixel" href="/" aria-label="Summer"><sm-sun/><span>summer</span></a>
+        <button type="button" class="burger" popovertarget="side" aria-label="Open the menu"><i></i><i></i><i></i></button>
+        <div class="side" id="side" popover>
+            <button type="button" class="shut" popovertarget="side" popovertargetaction="hide" aria-label="Close the menu">×</button>
+            <a href="/docs">Docs</a>
+            <a href="/new">New project</a>
+            <a href="{links.summer}" target="_blank" rel="noopener">GitHub</a>
+            <slot/>
+        </div>
     </nav>
 </header>

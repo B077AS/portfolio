@@ -1,0 +1,24 @@
+<params example/>
+<div class="editor">
+    <div class="bar"><button type="button" class="show" aria-expanded="false">Files</button><sm-sun/><b>{example.project.artifact}</b><slot/></div>
+    <nav aria-label="The files of the example">
+        <ul>
+            <li sm-each="r : example.tree" class="in{r.depth}" data-in="{r.folder}">
+                <button type="button" sm-if="r.isFolder()" data-folder="{r.path}" aria-expanded="{r.open}"><svg class="arrow" viewBox="0 0 5 7" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h2v1h1v1h1v1h1v1h-1v1h-1v1h-1v1h-2z"></path></svg>{r.name}</button>
+                <a sm-else href="#{r.path}"><svg class="{r.kind}" aria-hidden="true"><use href="/icons.svg#{r.icon}"></use></svg>{r.name}</a>
+            </li>
+        </ul>
+    </nav>
+    <div class="room">
+        <div class="open"></div>
+        <div sm-each="s : example.sources" class="code" sm-class.on="s.tab == 0" id="{s.id}" data-tab="{s.tab}" tabindex="0" role="region" aria-label="{s.path}">
+            <block sm-each="p : s.pieces">
+                <details sm-if="p.imports">
+                    <summary aria-label="Imports"><i>{p.firstNumber()}</i><code><span class="kw">import</span> <b>...</b></code></summary>
+                    <div class="lines"><i>{p.numbers}</i><code>{raw(p.code)}</code></div>
+                </details>
+                <div sm-else class="lines"><i>{p.numbers}</i><code>{raw(p.code)}</code></div>
+            </block>
+        </div>
+    </div>
+</div>

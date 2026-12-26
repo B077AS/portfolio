@@ -2,9 +2,12 @@
     <meta name="robots" content="noindex" sm-slot="head">
     <script src="/summer/htmx.js" defer sm-slot="head"></script>
     <script src="/summer/pages.js" defer sm-slot="head"></script>
-    <script src="/js/docs.js" defer sm-slot="head"></script>
+    <script src="/js/page.js" defer sm-slot="head"></script>
+    <script src="/js/docs.js" defer blocking="render" sm-slot="head"></script>
 
-    <sm-docs-top sm-slot="top" words="{words}"/>
+    <sm-docs-top sm-slot="top" words="{words}">
+        <sm-docs-nav groups="{groups}" sm-slot="pages"/>
+    </sm-docs-top>
     <div class="docs">
         <aside class="docs-side"><sm-docs-nav groups="{groups}"/></aside>
         <main id="main" class="doc">
