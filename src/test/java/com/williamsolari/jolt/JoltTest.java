@@ -1,5 +1,6 @@
 package com.williamsolari.jolt;
 
+import com.williamsolari.Crawl;
 import com.williamsolari.WilliamSolariApplication;
 import com.williamsolari.jolt.service.JoltDocs;
 import io.github.b077as.json.Json77;
@@ -15,8 +16,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
-import java.util.ArrayDeque;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
@@ -32,7 +31,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** The Jolt site, with a GitHub of its own that answers what a test tells it to. */
 class JoltTest {
     private static final String CHANGELOG = "/B077AS/jolt/HEAD/CHANGELOG.md";
-    private static final Pattern LINK = Pattern.compile("(?:href|src)=\"(/[^\"]*|#[^\"]*)\"");
     private static final Pattern DATA = Pattern.compile("<script type=\"application/ld\\+json\">(.*?)</script>", Pattern.DOTALL);
 
     private final Map<String, String> github = new ConcurrentHashMap<>();
@@ -40,7 +38,8 @@ class JoltTest {
     private Container app;
     private TestClient jolt;
 
-    @BeforeEach void start() throws Exception {
+    @BeforeEach
+    void start() throws Exception {
         githubServer = HttpServer.start(ServerConfig.builder().port(0).host("127.0.0.1").build(), exchange -> {
             String answer = github.get(exchange.request().rawPath());
             if (answer == null) exchange.response().status(500);
@@ -52,44 +51,33 @@ class JoltTest {
         jolt = TestClient.to(app, "jolt");
     }
 
-    @AfterEach void stop() {
+    @AfterEach
+    void stop() {
         app.close();
         githubServer.close();
     }
 
-    private String page(String path) { return jolt.get(path).header("Accept", "text/html").send().expect(200).text(); }
-
-    private void release(String project, String tag) { github.put("/repos/B077AS/" + project + "/releases/latest", "{\"tag_name\": \"" + tag + "\", \"draft\": false}"); }
-
-    private void hourLater() { app.get(Jobs.class).advance(Duration.ofHours(1)); }
-
-    /** Every page is found from the home page, and no link or anchor in any of them leads nowhere. */
-    @Test void everyLinkLeadsSomewhere() {
-        Map<String, String> pages = new HashMap<>();
-        Set<String> files = new HashSet<>();
-        var open = new ArrayDeque<String>();
-        open.add("/");
-        while (!open.isEmpty()) {
-            String path = open.remove();
-            if (pages.containsKey(path) || files.contains(path)) continue;
-            var answer = jolt.get(path).header("Accept", "text/html").send();
-            assertEquals(200, answer.status(), path);
-            String type = answer.header("Content-Type");
-            if (type == null || !type.startsWith("text/html")) {
-                files.add(path);
-                continue;
-            }
-            pages.put(path, answer.text());
-            LINK.matcher(answer.text()).results().map(m -> m.group(1).replaceFirst("[#?].*", "")).filter(p -> !p.isEmpty()).forEach(open::add);
-        }
-        for (var d : app.get(JoltDocs.class).all()) assertTrue(pages.containsKey(d.path()), d.path());
-        pages.forEach((path, html) -> LINK.matcher(html).results().map(m -> m.group(1)).filter(l -> l.contains("#")).forEach(link -> {
-            String to = link.substring(0, link.indexOf('#')), anchor = link.substring(link.indexOf('#') + 1);
-            assertTrue(pages.get(to.isEmpty() ? path : to).contains("id=\"" + anchor + "\""), path + " links to " + link);
-        }));
+    private String page(String path) {
+        return jolt.get(path).header("Accept", "text/html").send().expect(200).text();
     }
 
-    @Test void searchEnginesAreToldAboutEveryPageOnce() {
+    private void release(String project, String tag) {
+        github.put("/repos/B077AS/" + project + "/releases/latest", "{\"tag_name\": \"" + tag + "\", \"draft\": false}");
+    }
+
+    private void hourLater() {
+        app.get(Jobs.class).advance(Duration.ofHours(1));
+    }
+
+    /** Every page is found from the home page, and no link or anchor in any of them leads nowhere. */
+    @Test
+    void everyLinkLeadsSomewhere() {
+        Map<String, String> pages = Crawl.of(jolt);
+        for (var d : app.get(JoltDocs.class).all()) assertTrue(pages.containsKey(d.path()), d.path());
+    }
+
+    @Test
+    void searchEnginesAreToldAboutEveryPageOnce() {
         String sitemap = jolt.get("/sitemap.xml").send().expect(200).text();
         assertTrue(jolt.get("/robots.txt").send().expect(200).text().contains("Sitemap: https://jolt.williamsolari.com/sitemap.xml"));
         var addresses = Pattern.compile("<loc>https://jolt\\.williamsolari\\.com(/[^<]*)</loc><lastmod>\\d{4}-\\d\\d-\\d\\d</lastmod>").matcher(sitemap)
@@ -105,12 +93,14 @@ class JoltTest {
         }
     }
 
-    @Test void pagesThatMovedSayWhereTo() {
+    @Test
+    void pagesThatMovedSayWhereTo() {
         Map.of("/docs", "/docs/getting-started", "/parsel", "/projects#parsel", "/docs/tray/", "/docs/tray").forEach((from, to) ->
                 assertEquals(to, jolt.get(from).header("Accept", "text/html").send().expect(308).header("Location"), from));
     }
 
-    @Test void anUnknownPageIsA404ThatIsNotIndexed() {
+    @Test
+    void anUnknownPageIsA404ThatIsNotIndexed() {
         for (String path : new String[] {"/nothing", "/docs/nothing", "//evil.example/", "/jolt/docs/tray.html", "/docs/%2e%2e"}) {
             var answer = jolt.get(path).header("Accept", "text/html").send();
             assertTrue(answer.status() == 404 || answer.status() == 400, path + " " + answer.status());
@@ -119,12 +109,14 @@ class JoltTest {
         }
     }
 
-    @Test void theOtherSiteHasNoneOfIt() {
+    @Test
+    void theOtherSiteHasNoneOfIt() {
         TestClient.to(app).get("/docs/tray").header("Accept", "text/html").send().expect(303);
         assertTrue(TestClient.to(app).get("/").send().expect(200).text().contains("https://williamsolari.com/images/og-image.png"));
     }
 
-    @Test void versionsComeFromTheReleases() {
+    @Test
+    void versionsComeFromTheReleases() {
         String before = page("/");
         assertFalse(before.contains("class=\"chip\"") || before.contains("softwareVersion"), "none is known yet");
         assertTrue(page("/docs/getting-started").contains("jolt-core:<span>latest</span>"));
@@ -143,7 +135,8 @@ class JoltTest {
         assertTrue(page("/").contains("v1.2.3"));
     }
 
-    @Test void theChangelogComesFromTheRepository() {
+    @Test
+    void theChangelogComesFromTheRepository() {
         assertTrue(page("/changelog").contains("could not be loaded right now"));
         github.put(CHANGELOG, """
                 # Changelog

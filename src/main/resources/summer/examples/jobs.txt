@@ -1,0 +1,16 @@
+@Component
+@RequiredArgsConstructor
+public class Housekeeping {
+    private final Feeds feeds;
+    private final Logs logs;
+
+    @Every("10m")
+    public void refresh() {
+        feeds.refresh();
+    }
+
+    @Daily("03:00")
+    public void purge() {
+        logs.deleteOld();
+    }
+}

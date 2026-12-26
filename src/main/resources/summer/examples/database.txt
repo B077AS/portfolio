@@ -1,0 +1,12 @@
+@Table("messages")
+public record Message(@Id long id, long roomId, String body) {
+}
+
+public interface Messages extends Repo<Message, Long> {
+
+    @Query("select * from messages where room_id = :roomId order by id")
+    List<Message> inRoom(long roomId);
+
+    @Query("select * from messages where body like :like order by id")
+    Page<Message> search(String like, PageRequest page);
+}

@@ -4,7 +4,7 @@
 </h1>
 
 <p align="center">
-  <b>William Solari's websites</b> - the portfolio and the Jolt site, in one <a href="https://github.com/B077AS/summer">Summer</a> application.
+  <b>William Solari's websites</b> - the portfolio, the Jolt site and the Summer site, in one <a href="https://github.com/B077AS/summer">Summer</a> application.
 </p>
 
 <p align="center">
@@ -22,13 +22,15 @@
 |------|------------------------------|-----------|--------------|
 | [williamsolari.com](https://williamsolari.com) | `portfolio` | `templates/portfolio/` | `static/` |
 | [jolt.williamsolari.com](https://jolt.williamsolari.com) | `jolt` | `templates/jolt/` | `static/jolt/` |
+| summer.williamsolari.com | `summer` | `templates/summer/` | `static/summer/` |
 
-Both use `config` (modules, links, what every page shows) and `github` (released versions, read every hour). The host name of a
+All use `config` (modules, links, what every page shows) and `github` (released versions, read every hour). The host name of a
 request decides which site answers.
 
 - The projects of the portfolio are in `portfolio/projects.json`.
 - The Jolt documentation is one HTML file per page in `jolt/docs/`, with `{{version}}` for the latest release. The list, the titles and the
   descriptions are in `JoltDocs`; a page added there is in the menu and in the sitemap.
+- The code on the Summer home page is in `summer/examples/`. `js/sky.js` gives its beach the hour of the visitor.
 - The Jolt changelog is read from the `CHANGELOG.md` of the [Jolt repository](https://github.com/B077AS/jolt).
 
 ## Running locally
@@ -42,7 +44,7 @@ Copy `src/main/resources/application-local.properties.example` to `application-l
 ./mvnw package && java -jar target/portfolio.jar           # the one jar that is deployed
 ```
 
-Open `http://localhost:8080` and `http://jolt.localhost:8080`.
+Open `http://localhost:8080`, `http://jolt.localhost:8080` and `http://summer.localhost:8080`.
 
 The reverse proxy in front has to pass on the `Host` header, `X-Forwarded-For` and `X-Forwarded-Proto`.
 

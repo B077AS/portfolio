@@ -8,7 +8,10 @@
   "dependencies": {
     "@mdi/font": "^7.4.47",
     "@fontsource/ibm-plex-sans": "^5.2.5",
-    "@fontsource/ibm-plex-mono": "^5.2.5"
+    "@fontsource/ibm-plex-mono": "^5.2.5",
+    "@fontsource/pixelify-sans": "^5.2.5",
+    "@fontsource/figtree": "^5.2.5",
+    "@fontsource/jetbrains-mono": "^5.2.5"
   },
   "devDependencies": {
     "purgecss": "^7.0.2"
