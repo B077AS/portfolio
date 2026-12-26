@@ -74,6 +74,36 @@ class SummerSiteTest {
     }
 
     @Test
+    void aNewProjectIsShownAndDownloaded(Container app) throws Exception {
+        TestClient site = TestClient.to(app, "summer");
+        String page = site.get("/new").header("Accept", "text/html").send().expect(200).text();
+        assertTrue(page.contains("my-app.zip") && page.contains("src/main/java/com/example/myapp/config/Modules.java"), page);
+        assertTrue(page.contains("<link rel=\"canonical\" href=\"https://summer.williamsolari.com/new\">"), page);
+
+        String choice = "artifact=beach-shop&group=org.beach&title=&packageName=&port=9000&with=login&with=data&database=postgresql";
+        String files = site.get("/new?" + choice).header("Accept", "text/html").header("HX-Request", "true").header("HX-Target", "files").send().expect(200).text();
+        assertTrue(files.strip().startsWith("<div id=\"files\"") && !files.contains("</html>") && files.contains("beach-shop.zip"), files);
+
+        var zip = site.get("/new/project.zip?" + choice).send().expect(200);
+        assertEquals("application/zip", zip.header("Content-Type"));
+        assertEquals("attachment; filename=\"beach-shop.zip\"", zip.header("Content-Disposition"));
+        try (var in = new java.util.zip.ZipInputStream(new java.io.ByteArrayInputStream(zip.body()))) {
+            assertEquals("beach-shop/src/main/java/org/beach/beachshop/BeachShopApp.java", in.getNextEntry().getName());
+        }
+    }
+
+    @Test
+    void aProjectWithAWrongNameIsNotMade(Container app) {
+        TestClient site = TestClient.to(app, "summer");
+        String bad = "artifact=%3Cscript%3Ealert(1)%3C/script%3E&title=%22%3E%3Cb%3E";
+        String page = site.get("/new?" + bad).header("Accept", "text/html").send().expect(200).text();
+        assertTrue(page.contains("Something is not right yet") && !page.contains("<script>alert") && !page.contains("\"><b>"), page);
+        site.get("/new/project.zip?" + bad).header("Accept", "application/json").send().expect(400);
+        site.get("/new/project.zip?artifact=../../x").send().expect(400);
+        site.get("/new/project.zip?artifact=x%0d%0aSet-Cookie:a=b").send().expect(400);
+    }
+
+    @Test
     void anUnknownPageIsA404(Container app) {
         String html = TestClient.to(app, "summer").get("/nothing").header("Accept", "text/html").send().expect(404).text();
         assertTrue(html.contains("This page does not exist.") && html.contains("noindex"), html);

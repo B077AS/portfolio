@@ -1,0 +1,11 @@
+target/
+.idea/
+*.iml
+.vscode/
+~if h2
+/data/
+~end
+~if sqlite
+*.db
+*.db-*
+~end

@@ -1,0 +1,71 @@
+<sm-layout title="New project - Summer" description="Choose what your web application needs, look at the files, and download a Maven project in Java 25 that runs."
+           kind="new-page">
+    <script src="/summer/htmx.js" defer sm-slot="head"></script>
+    <script src="/summer/pages.js" defer sm-slot="head"></script>
+    <script src="/js/new.js" defer sm-slot="head"></script>
+
+    <div class="docs-top"><sm-menu/></div>
+    <main id="main" class="new">
+        <form id="choices" action="/new/project.zip" hx-get="/new" hx-trigger="input delay:200ms, change" hx-target="#files" hx-replace-url="true">
+            <h1 class="pixel">New project</h1>
+            <p class="lead">Choose what you need. You get a small application that runs, with its test.</p>
+
+            <fieldset class="names">
+                <legend>Project</legend>
+                <label>Name <input name="artifact" value="{project.artifact}" required maxlength="50" spellcheck="false" autocomplete="off" autocapitalize="off"></label>
+                <label>Group <input name="group" value="{project.group}" required maxlength="100" spellcheck="false" autocomplete="off" autocapitalize="off"></label>
+                <label>Title <input name="title" value="{project.title}" placeholder="{project.shownTitle()}" maxlength="60" autocomplete="off"></label>
+                <label>Package <input name="packageName" value="{project.ownPackage}" placeholder="{project.packageName()}" maxlength="100" spellcheck="false" autocomplete="off" autocapitalize="off"></label>
+                <label class="short">Port <input name="port" value="{project.port}" required maxlength="5" inputmode="numeric" autocomplete="off"></label>
+            </fieldset>
+
+            <fieldset class="parts">
+                <legend>What it can do</legend>
+                <block sm-each="p : modules">
+                    <label>
+                        <input type="checkbox" name="with" value="{p.id()}" checked="{project.has(p)}">
+                        <span><b>{p.title}</b><small>{p.text}</small></span>
+                        <sm-icon name="{p.icon}"/>
+                    </label>
+                    <label class="kind" sm-if="p.id() == 'data'">Which one?
+                        <select name="database">
+                            <option sm-each="d : databases" value="{d.id()}" selected="{project.database == d}">{d.title}</option>
+                        </select>
+                    </label>
+                </block>
+            </fieldset>
+
+            <fieldset class="parts">
+                <legend>Also</legend>
+                <label sm-each="p : extras">
+                    <input type="checkbox" name="with" value="{p.id()}" checked="{project.has(p)}">
+                    <span><b>{p.title}</b><small>{p.text}</small></span>
+                    <sm-icon name="{p.icon}"/>
+                </label>
+            </fieldset>
+
+            <button class="button without-js" formaction="/new">Show the files</button>
+        </form>
+
+        <section class="files" aria-label="The files of the project">
+            <div id="files" sm-fragment data-title="{project.shownTitle()}" data-package="{project.packageName()}" data-name="{project.className()}">
+                <block sm-if="files.size() > 0">
+                    <div class="zip">
+                        <h2>{project.artifact}.zip <small>{files.size()} files</small></h2>
+                        <button class="button red" form="choices">Download</button>
+                    </div>
+                    <p class="after">Unpack it, and start with its <code>README.md</code>. You need JDK 25 and Maven 3.9 or later. Summer is not on Maven Central
+                        yet, so <a href="/#start">build it once</a> first.</p>
+                    <details sm-each="f : files" data-path="{f.path}">
+                        <summary>{f.path}</summary>
+                        <pre class="code" tabindex="0"><code>{raw(f.code())}</code></pre>
+                    </details>
+                </block>
+                <div class="problems" sm-else role="alert">
+                    <h2>Something is not right yet</h2>
+                    <p sm-each="p : problems">{p}.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+</sm-layout>

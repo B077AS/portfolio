@@ -39,8 +39,14 @@
             <p class="intro">{doc.description}</p>
             {raw(doc.html)}
             <nav class="turn" aria-label="Next pages">
-                <a sm-if="previous" href="{previous.path}" rel="prev"><small>Previous</small>{previous.title}</a>
-                <a sm-if="next" href="{next.path}" rel="next"><small>Next</small>{next.title}</a>
+                <a sm-if="previous" href="{previous.path}" rel="prev">
+                    <span class="arrow"><sm-icon name="arrow-left"/></span>
+                    <span><small>Previous</small><b>{previous.title}</b></span>
+                </a>
+                <a sm-if="next" href="{next.path}" rel="next">
+                    <span class="arrow"><sm-icon name="arrow-right"/></span>
+                    <span><small>Next</small><b>{next.title}</b></span>
+                </a>
             </nav>
         </main>
 

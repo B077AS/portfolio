@@ -1,0 +1,41 @@
+# The database for your computer: docker compose up -d
+services:
+  database:
+~if postgresql
+    image: postgres:17
+    environment:
+      POSTGRES_DB: [[database]]
+      POSTGRES_USER: [[database]]
+      POSTGRES_PASSWORD: [[database]]
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - database:/var/lib/postgresql/data
+~end
+~if mysql
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: [[database]]
+      MYSQL_USER: [[database]]
+      MYSQL_PASSWORD: [[database]]
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    ports:
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - database:/var/lib/mysql
+~end
+~if mariadb
+    image: mariadb:11.4
+    environment:
+      MARIADB_DATABASE: [[database]]
+      MARIADB_USER: [[database]]
+      MARIADB_PASSWORD: [[database]]
+      MARIADB_RANDOM_ROOT_PASSWORD: "yes"
+    ports:
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - database:/var/lib/mysql
+~end
+
+volumes:
+  database:
