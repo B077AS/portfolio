@@ -1,0 +1,12 @@
+<sm-layout title="{title} - Jolt" description="This page of the Jolt site could not be shown.">
+    <section class="err">
+        <div class="wrap">
+            <div class="kicker">{status}</div>
+            <h1 sm-if="status == 404">This page does not exist.</h1>
+            <h1 sm-else>Something went wrong.</h1>
+            <p>The address may have changed. The documentation and the official projects are good places to continue.</p>
+            <a class="btn primary" href="/docs/getting-started">Open the docs</a>
+            <a class="textlink" style="margin:0 0 0 18px" href="/">Back to Jolt</a>
+        </div>
+    </section>
+</sm-layout>

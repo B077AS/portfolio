@@ -1,0 +1,23 @@
+public record NewNote(@Length(min = 1, max = 500) String text) {
+}
+
+@Controller("/notes")
+@RequiredArgsConstructor
+public class NotesController {
+    private final Notes notes;
+
+    @Get
+    public List<Note> all() {
+        return notes.all();
+    }
+
+    @Get("/{id}")
+    public Note one(long id) {
+        return notes.find(id).orElseThrow(() -> new NotFound("no note " + id));
+    }
+
+    @Post
+    public Note add(NewNote body) {
+        return notes.save(new Note(0, body.text()));
+    }
+}

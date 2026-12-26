@@ -1,24 +1,20 @@
 package com.williamsolari.portfolio.controller;
 
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-
 import com.williamsolari.portfolio.service.ProjectCatalog;
+import com.williamsolari.portfolio.view.HomePage;
+import io.github.b077as.summer.web.Controller;
+import io.github.b077as.summer.web.Get;
+import lombok.RequiredArgsConstructor;
 
-/** Mapped under /portfolio; SiteRoutingFilter makes it answer at the root of the portfolio host. */
 @Controller
-@RequestMapping("/portfolio")
 @RequiredArgsConstructor
 public class HomeController {
+    private final ProjectCatalog catalog;
 
-    private final ProjectCatalog projectCatalog;
-
-    @GetMapping
-    public String home(Model model) {
-        model.addAttribute("projects", projectCatalog.getProjects());
-        return "portfolio/index";
+    @Get("/")
+    public HomePage home() {
+        HomePage page = new HomePage();
+        page.setProjects(catalog.projects());
+        return page;
     }
 }

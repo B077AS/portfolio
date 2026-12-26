@@ -1,0 +1,70 @@
+<params title description css home=""/>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <sm-seo title="{title}" description="{description}" image="/images/og-image.png" site="William Solari"/>
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+
+    <link rel="stylesheet" href="/css/fonts.css">
+    <link rel="stylesheet" href="/css/icons.css">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/components.css">
+    <link rel="stylesheet" href="/css/{css}.css">
+</head>
+<body>
+<nav class="navbar">
+    <div class="navbar-inner">
+        <a class="navbar-logo" href="/">
+            <span class="navbar-logo-mark">WS</span>
+            <span class="navbar-logo-text">William Solari</span>
+        </a>
+
+        <button type="button" class="navbar-toggle" id="navbar-toggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="navbar-links">
+            <span></span><span></span><span></span>
+        </button>
+
+        <div class="navbar-links" id="navbar-links">
+            <a href="{home}#about">About</a>
+            <a href="{home}#experience">Experience</a>
+            <a href="{home}#projects">Projects</a>
+            <a href="{home}#contact" class="navbar-cta">Contact</a>
+        </div>
+
+        <div class="navbar-backdrop" id="navbar-backdrop"></div>
+    </div>
+</nav>
+
+<main>
+    <slot/>
+    <footer class="footer">
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <span class="navbar-logo-mark">WS</span>
+                <span>William Solari</span>
+            </div>
+
+            <div class="footer-links">
+                <a href="mailto:contact@williamsolari.com" title="Email">
+                    <i class="mdi mdi-email-outline"></i>
+                </a>
+                <a href="https://www.linkedin.com/in/william-solari/" target="_blank" rel="noopener noreferrer" title="LinkedIn">
+                    <i class="mdi mdi-linkedin"></i>
+                </a>
+                <a href="https://github.com/B077AS" target="_blank" rel="noopener noreferrer" title="GitHub">
+                    <i class="mdi mdi-github"></i>
+                </a>
+            </div>
+
+            <p class="footer-copy"><span>© {today.year} William Solari</span> · <a href="/privacy">Privacy</a></p>
+        </div>
+    </footer>
+</main>
+
+<script src="/js/main.js" defer></script>
+</body>
+</html>

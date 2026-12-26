@@ -1,0 +1,23 @@
+@Controller("/account")
+@RequiredArgsConstructor
+public class AccountController {
+    private final Profiles profiles;
+
+    @Get
+    @Allow
+    public Profile mine() {
+        return profiles.of(Auth.id());
+    }
+
+    @Delete("/{id}")
+    @Allow("ADMIN")
+    public void remove(String id) {
+        profiles.remove(id);
+    }
+
+    @Get("/terms")
+    @Public
+    public Terms terms() {
+        return Terms.CURRENT;
+    }
+}

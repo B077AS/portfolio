@@ -1,35 +1,23 @@
 package com.williamsolari.jolt.service;
 
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-import java.time.Duration;
-import java.time.Instant;
+import com.williamsolari.github.GitHub;
+import io.github.b077as.summer.core.Component;
+import io.github.b077as.summer.scheduler.Every;
+import io.github.b077as.summer.scheduler.Retry;
+import lombok.RequiredArgsConstructor;
+
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Component;
-
 /**
- * The release history shown on the changelog page. It is read from the CHANGELOG.md in the Jolt repository on GitHub
- * (so a release only needs the file updated), parsed, and cached. The cache is refreshed in the background at most
- * once an hour; if GitHub cannot be reached the last good copy stays.
+ * The releases on the changelog page, from the CHANGELOG.md in the Jolt repository, so that a release only needs that file.
+ * It is read once an hour; if GitHub does not answer, the last good copy stays.
  */
 @Component
+@RequiredArgsConstructor
 public class JoltChangelog {
-
-    private static final Logger log = LoggerFactory.getLogger(JoltChangelog.class);
-    private static final Duration REFRESH_EVERY = Duration.ofHours(1);
-    private static final Duration RETRY_EVERY = Duration.ofMinutes(2);
-    private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
-
     private static final Pattern RELEASE = Pattern.compile("^##\\s+v?(\\d+\\.\\d+\\.\\d+)(?:\\s*[-–]\\s*(\\d{4}-\\d{2}-\\d{2}))?\\s*$");
     private static final Pattern LINK = Pattern.compile("\\[([^\\]]+)]\\((https://[^\\s)]+)\\)");
     private static final Pattern BOLD = Pattern.compile("\\*\\*(.+?)\\*\\*");
@@ -52,60 +40,20 @@ public class JoltChangelog {
         }
     }
 
-    private final String url;
+    private final GitHub github;
     private volatile List<Release> releases = List.of();
-    private volatile Instant lastAttempt = Instant.EPOCH;
-    private volatile Instant lastSuccess = Instant.EPOCH;
-    private final AtomicBoolean refreshing = new AtomicBoolean();
 
-    public JoltChangelog(@Value("${site.jolt.changelog-url:}") String url) {
-        this.url = url;
-        releases(); // start the first download right away
-    }
-
-    /** The parsed releases, newest first. Empty only if GitHub has never answered. */
+    /** Newest first. Empty until GitHub has answered once. */
     public List<Release> releases() {
-        if (!url.isBlank()) {
-            Duration age = Duration.between(lastSuccess, Instant.now());
-            Duration sinceTry = Duration.between(lastAttempt, Instant.now());
-            boolean due = releases.isEmpty() ? sinceTry.compareTo(RETRY_EVERY) > 0 : age.compareTo(REFRESH_EVERY) > 0 && sinceTry.compareTo(RETRY_EVERY) > 0;
-            if (due && refreshing.compareAndSet(false, true)) {
-                lastAttempt = Instant.now();
-                HttpRequest request = HttpRequest.newBuilder(URI.create(url))
-                        .header("User-Agent", "williamsolari.com")
-                        .timeout(Duration.ofSeconds(8))
-                        .build();
-                var future = HTTP.sendAsync(request, HttpResponse.BodyHandlers.ofString())
-                        .thenAccept(this::apply)
-                        .whenComplete((ok, error) -> {
-                            if (error != null) {
-                                log.warn("Could not read the Jolt changelog from {}: {}", url, error.toString());
-                            }
-                            refreshing.set(false);
-                        });
-                if (releases.isEmpty()) {
-                    // nothing to show yet: wait briefly for the first copy instead of rendering an empty page
-                    try {
-                        future.get(9, java.util.concurrent.TimeUnit.SECONDS);
-                    } catch (Exception ignored) {
-                        // logged above, or still running; the page falls back to a link to GitHub
-                    }
-                }
-            }
-        }
         return releases;
     }
 
-    private void apply(HttpResponse<String> response) {
-        if (response.statusCode() != 200) {
-            log.warn("GitHub answered {} for the Jolt changelog", response.statusCode());
-            return;
-        }
-        List<Release> parsed = parse(response.body());
-        if (!parsed.isEmpty()) {
-            releases = parsed;
-            lastSuccess = Instant.now();
-        }
+    @Every("1h")
+    @Retry(times = 4, after = "2m")
+    public void read() {
+        List<Release> parsed = parse(github.file("jolt", "CHANGELOG.md"));
+        if (parsed.isEmpty()) throw new IllegalStateException("the changelog of Jolt has no release");
+        releases = parsed;
     }
 
     /** Parses the Keep-a-Changelog style file. Sections that only list what has not been checked are left out. */

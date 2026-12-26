@@ -1,0 +1,23 @@
+<sm-layout title="Search - Summer docs" description="Search the documentation of Summer." kind="docs-page">
+    <meta name="robots" content="noindex" sm-slot="head">
+    <script src="/summer/htmx.js" defer sm-slot="head"></script>
+    <script src="/summer/pages.js" defer sm-slot="head"></script>
+    <script src="/js/page.js" defer sm-slot="head"></script>
+    <script src="/js/docs.js" defer blocking="render" sm-slot="head"></script>
+
+    <sm-docs-top sm-slot="top" words="{words}">
+        <sm-docs-nav groups="{groups}" sm-slot="pages"/>
+    </sm-docs-top>
+    <div class="docs">
+        <aside class="docs-side"><sm-docs-nav groups="{groups}"/></aside>
+        <main id="main" class="doc">
+            <h1>Search</h1>
+            <div id="results" sm-fragment>
+                <ul sm-if="hits.size() > 0">
+                    <li sm-each="h : hits"><a href="{h.path}"><b>{raw(h.title)}</b><small sm-if="h.page != ''">{h.page}</small><span>{raw(h.text)}</span></a></li>
+                </ul>
+                <p sm-else sm-if="words != ''">Nothing found for "{words}".</p>
+            </div>
+        </main>
+    </div>
+</sm-layout>

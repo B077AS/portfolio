@@ -1,0 +1,22 @@
+<sm-layout title="Notes">
+    <h1>Notes</h1>
+    <p class="good" sm-if="once('saved')">{once('saved')}</p>
+
+    <form method="post" action="/">
+        <label for="text">What should not be forgotten?</label>
+        <input id="text" name="text" value="{form.text('text')}" maxlength="500">
+        <p class="wrong" sm-if="error(form, 'text')">{error(form, 'text')}</p>
+        <button>Add</button>
+    </form>
+
+    <ul>
+        <li sm-each="note : notes">{note.text} <small>{note.createdAt | ago}</small></li>
+        <li sm-empty>There are no notes yet.</li>
+    </ul>
+~if login
+
+    <form method="post" action="/logout">
+        <button>Log out</button>
+    </form>
+~end
+</sm-layout>
