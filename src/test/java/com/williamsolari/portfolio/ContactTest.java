@@ -25,7 +25,8 @@ class ContactTest {
         return changed;
     }
 
-    @Test void aMessageReachesTheMailbox(TestClient client, Mailer mailer) {
+    @Test
+    void aMessageReachesTheMailbox(TestClient client, Mailer mailer) {
         assertTrue(client.post("/contact").form(MESSAGE).send().expect(200).text().contains("Message sent"));
         var mail = mailer.sent().getFirst();
         assertEquals("Portfolio contact from Ada", mail.subject());
@@ -33,7 +34,8 @@ class ContactTest {
         assertTrue(mail.raw().contains("Reply-To: ada@example.com"), mail.raw());
     }
 
-    @Test void aBotIsToldThatItWorked(TestClient client, Mailer mailer) {
+    @Test
+    void aBotIsToldThatItWorked(TestClient client, Mailer mailer) {
         client.post("/contact").form(with("website", "https://spam.example")).send().expect(200);
         assertTrue(mailer.sent().isEmpty());
     }
@@ -45,17 +47,20 @@ class ContactTest {
         assertTrue(mailer.sent().isEmpty());
     }
 
-    @Test void aMessageThatIsTooLongIsRefused(TestClient client, Mailer mailer) {
+    @Test
+    void aMessageThatIsTooLongIsRefused(TestClient client, Mailer mailer) {
         client.post("/contact").form(with("message", "x".repeat(2001))).send().expect(400);
         assertTrue(mailer.sent().isEmpty());
     }
 
-    @Test void anotherSiteCannotSendTheForm(TestClient client, Mailer mailer) {
+    @Test
+    void anotherSiteCannotSendTheForm(TestClient client, Mailer mailer) {
         client.post("/contact").header("Origin", "https://evil.example").header("Sec-Fetch-Site", "cross-site").form(MESSAGE).send().expect(403);
         assertTrue(mailer.sent().isEmpty());
     }
 
-    @Test void theSixthMessageInAnHourIsRefused(TestClient client, Mailer mailer) {
+    @Test
+    void theSixthMessageInAnHourIsRefused(TestClient client, Mailer mailer) {
         for (int i = 0; i < 5; i++) client.post("/contact").form(MESSAGE).send().expect(200);
         var answer = client.post("/contact").form(MESSAGE).send().expect(429);
         assertTrue(answer.text().contains("Too many messages"), answer.text());

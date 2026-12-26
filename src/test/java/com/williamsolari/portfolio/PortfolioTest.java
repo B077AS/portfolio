@@ -15,19 +15,22 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SummerTest(value = WilliamSolariApplication.class, properties = {"mail.capture=true", "scheduler.manual=true"})
 class PortfolioTest {
-    @Test void theHomePageShowsEveryProject(TestClient client, ProjectCatalog catalog) {
+    @Test
+    void theHomePageShowsEveryProject(TestClient client, ProjectCatalog catalog) {
         String html = client.get("/").send().expect(200).text();
         assertTrue(html.contains("<title>William Solari - Full-Stack Developer</title>"), html);
         assertFalse(catalog.projects().isEmpty());
         catalog.projects().forEach(p -> assertTrue(html.contains("<h3>" + p.name() + "</h3>") && html.contains(p.primaryLink().url()), p.name()));
     }
 
-    @Test void thePrivacyPageLinksBackToTheHomePage(TestClient client) {
+    @Test
+    void thePrivacyPageLinksBackToTheHomePage(TestClient client) {
         String html = client.get("/privacy").send().expect(200).text();
         assertTrue(html.contains("href=\"/#about\"") && html.contains("https://williamsolari.com/privacy"), html);
     }
 
-    @Test void noPageSetsACookie(TestClient client) {
+    @Test
+    void noPageSetsACookie(TestClient client) {
         assertNull(client.get("/").send().header("Set-Cookie"));
     }
 

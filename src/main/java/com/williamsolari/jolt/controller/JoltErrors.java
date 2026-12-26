@@ -17,17 +17,24 @@ public class JoltErrors {
     public ErrorPage unknownPage(NotFound e, Request request) {
         String path = request.rawPath();
         if (path.matches("(/[^/]+)+/")) throw Redirect.permanent(path.substring(0, path.length() - 1));      // one address per page
-        return new ErrorPage(404, "Page not found");
+        return page(404, "Page not found");
     }
 
     @Catch
     public ErrorPage refused(HttpError e) {
-        return new ErrorPage(e.status().code(), "Something went wrong");
+        return page(e.status().code(), "Something went wrong");
     }
 
     @Catch
     public ErrorPage broken(Exception e) {
         log.error("A page of the Jolt site failed", e);
-        return new ErrorPage(500, "Something went wrong");
+        return page(500, "Something went wrong");
+    }
+
+    private static ErrorPage page(int status, String title) {
+        ErrorPage page = new ErrorPage();
+        page.setStatus(status);
+        page.setTitle(title);
+        return page;
     }
 }

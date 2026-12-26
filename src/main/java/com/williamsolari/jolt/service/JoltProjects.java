@@ -21,11 +21,14 @@ public class JoltProjects {
      * A button above the list: a Jolt feature and the projects using it (repo names, with a space between them). This was read
      * from the source code of the projects; check there again before changing it.
      */
-    public record Filter(String label, String repos) { }
+    public record Filter(String label, String repos) {
+    }
 
     /** @param version the latest released one; empty until GitHub has answered */
     public record Project(String repo, String name, String file, String summary, String stack, Optional<String> version) {
-        public String github() { return "https://github.com/B077AS/" + repo; }
+        public String github() {
+            return "https://github.com/B077AS/" + repo;
+        }
 
         /** Parsel keeps its icon directly in {@code .github}, the others one level down. */
         public String icon() {
@@ -33,9 +36,13 @@ public class JoltProjects {
                     + (repo.equals("parsel") ? "" : "assets/") + "icon.png";
         }
 
-        public String windowsDownload() { return github() + "/releases/latest/download/" + file + "-Setup.exe"; }
+        public String windowsDownload() {
+            return github() + "/releases/latest/download/" + file + "-Setup.exe";
+        }
 
-        public String linuxDownload() { return github() + "/releases/latest/download/" + file + ".AppImage"; }
+        public String linuxDownload() {
+            return github() + "/releases/latest/download/" + file + ".AppImage";
+        }
     }
 
     private static final List<Project> PROJECTS = List.of(
@@ -67,11 +74,15 @@ public class JoltProjects {
         return PROJECTS.stream().map(p -> new Project(p.repo(), p.name(), p.file(), p.summary(), p.stack(), github.version(p.repo()))).toList();
     }
 
-    public List<Filter> filters() { return FILTERS; }
+    public List<Filter> filters() {
+        return FILTERS;
+    }
 
     private static Project project(String repo, String name, String file, String summary, String stack) {
         return new Project(repo, name, file, summary, stack, Optional.empty());
     }
 
-    private static Filter filter(String label, String... repos) { return new Filter(label, String.join(" ", repos)); }
+    private static Filter filter(String label, String... repos) {
+        return new Filter(label, String.join(" ", repos));
+    }
 }
