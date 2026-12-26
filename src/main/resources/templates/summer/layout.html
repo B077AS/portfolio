@@ -1,4 +1,4 @@
-<params title description/>
+<params title description kind=""/>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -17,8 +17,10 @@
     <script src="/js/sky.js"></script>
     <slot name="head"/>
 </head>
-<body>
+<body class="{kind}">
 <a class="skip" href="#main">Skip to content</a>
+<slot name="top"/>
+<div class="page">
 <slot/>
 <footer class="footer">
     <div class="wrap">
@@ -29,6 +31,7 @@
         <a href="{links.portfolio}">William Solari</a>
     </div>
 </footer>
+</div>
 <script src="/js/summer.js" defer></script>
 </body>
 </html>

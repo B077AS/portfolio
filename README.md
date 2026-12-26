@@ -28,8 +28,10 @@ All use `config` (modules, links, what every page shows) and `github` (released 
 request decides which site answers.
 
 - The projects of the portfolio are in `portfolio/projects.json`.
-- The Jolt documentation is one HTML file per page in `jolt/docs/`, with `{{version}}` for the latest release. The list, the titles and the
-  descriptions are in `JoltDocs`; a page added there is in the menu and in the sitemap.
+- The documentation of Summer and of Jolt is written in their own repositories, as Markdown in `summer-docs/pages/` and
+  `jolt-docs/pages/`. The website reads both from GitHub every 15 minutes and keeps a copy in `data/docs/`. While writing, name
+  the folders in `application-local.properties` (`docs.summer.folder`, `docs.jolt.folder`): a saved page is there on the next
+  reload. `docs` does the work, `SummerLook` and `JoltLook` give it the HTML of each site.
 - The code on the Summer home page is in `summer/examples/`. `js/sky.js` gives its beach the hour of the visitor.
 - The Jolt changelog is read from the `CHANGELOG.md` of the [Jolt repository](https://github.com/B077AS/jolt).
 

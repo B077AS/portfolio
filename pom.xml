@@ -21,6 +21,8 @@
         <dependency><groupId>io.github.b077as.summer</groupId><artifactId>summer-mail</artifactId></dependency>
         <dependency><groupId>io.github.b077as.summer</groupId><artifactId>summer-scheduler</artifactId></dependency>
         <dependency><groupId>io.github.b077as.summer</groupId><artifactId>summer-client</artifactId></dependency>
+        <dependency><groupId>org.commonmark</groupId><artifactId>commonmark</artifactId><version>0.30.0</version></dependency>
+        <dependency><groupId>org.commonmark</groupId><artifactId>commonmark-ext-gfm-tables</artifactId><version>0.30.0</version></dependency>
         <dependency><groupId>org.projectlombok</groupId><artifactId>lombok</artifactId></dependency>
         <dependency><groupId>io.github.b077as.summer</groupId><artifactId>summer-test</artifactId><scope>test</scope></dependency>
         <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId></dependency>

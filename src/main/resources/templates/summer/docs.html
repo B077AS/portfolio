@@ -1,0 +1,54 @@
+<sm-layout title="{doc.title} - Summer docs" description="{doc.description}" kind="docs-page">
+    <script src="/summer/htmx.js" defer sm-slot="head"></script>
+    <script src="/summer/pages.js" defer sm-slot="head"></script>
+    <script src="/js/docs.js" defer sm-slot="head"></script>
+    <script type="application/ld+json" sm-slot="head">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "TechArticle",
+          "headline": "{doc.title}",
+          "description": "{doc.description}",
+          "url": "{url(doc.path)}",
+          "inLanguage": "en",
+          "author": { "@type": "Person", "name": "William Solari", "url": "{links.portfolio}" },
+          "about": { "@type": "SoftwareSourceCode", "name": "Summer", "codeRepository": "{links.summer}" }
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Summer", "item": "{url('/')}" },
+            { "@type": "ListItem", "position": 2, "name": "{doc.title}", "item": "{url(doc.path)}" }
+          ]
+        }
+      ]
+    }
+    </script>
+
+    <sm-docs-top sm-slot="top"><div id="results"></div></sm-docs-top>
+    <div class="docs">
+        <aside class="docs-side"><sm-docs-nav groups="{groups}" current="{doc.slug}"/></aside>
+        <details class="docs-fold">
+            <summary>All pages</summary>
+            <sm-docs-nav groups="{groups}" current="{doc.slug}"/>
+        </details>
+
+        <main id="main" class="doc">
+            <h1>{doc.title}</h1>
+            <p class="intro">{doc.description}</p>
+            {raw(doc.html)}
+            <nav class="turn" aria-label="Next pages">
+                <a sm-if="previous" href="{previous.path}" rel="prev"><small>Previous</small>{previous.title}</a>
+                <a sm-if="next" href="{next.path}" rel="next"><small>Next</small>{next.title}</a>
+            </nav>
+        </main>
+
+        <aside class="toc">
+            <nav aria-label="On this page">
+                <h2>On this page</h2>
+                <a sm-each="s : doc.headings" href="#{s.id}">{s.title}</a>
+            </nav>
+        </aside>
+    </div>
+</sm-layout>

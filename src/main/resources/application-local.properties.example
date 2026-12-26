@@ -5,3 +5,10 @@ mail.from=Portfolio <noreply@example.com>
 
 # or, without a mail server: each message becomes a file
 # mail.folder=target/mail
+
+# The docs from folders on this computer: a saved page is there on the next reload. Without them, or where they do not exist, GitHub is asked
+# docs.summer.folder=C:/projects/summer/summer-docs/pages
+# docs.jolt.folder=C:/projects/jolt/jolt-docs/pages
+
+# 5000 questions an hour to GitHub instead of 60. A fine-grained token that may only read public repositories is enough
+# github.token=

@@ -1,0 +1,9 @@
+<params groups current=""/>
+<nav aria-label="Docs">
+    <block sm-each="g : groups">
+        <h2>{g.name}</h2>
+        <ul>
+            <li sm-each="p : g.pages"><a href="{p.path}" aria-current="{p.slug == current}">{p.title}</a></li>
+        </ul>
+    </block>
+</nav>

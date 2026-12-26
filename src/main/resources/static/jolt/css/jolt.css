@@ -808,6 +808,10 @@ code.i {
   color: var(--callout-ink);
   font-size: 15px;
 }
+.doc .callout p {
+  margin: 0;
+  color: inherit;
+}
 
 /* parsel */
 

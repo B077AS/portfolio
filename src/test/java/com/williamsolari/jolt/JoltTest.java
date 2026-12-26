@@ -14,12 +14,16 @@ import io.github.b077as.summer.test.TestClient;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
+import java.nio.file.Path;
 import java.time.Duration;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -34,6 +38,11 @@ class JoltTest {
     private static final Pattern DATA = Pattern.compile("<script type=\"application/ld\\+json\">(.*?)</script>", Pattern.DOTALL);
 
     private final Map<String, String> github = new ConcurrentHashMap<>();
+    private final Map<String, String> tokens = new ConcurrentHashMap<>();
+    private final AtomicInteger questions = new AtomicInteger();
+    private volatile int refusal = 500;
+    @TempDir
+    private Path data;
     private HttpServer githubServer;
     private Container app;
     private TestClient jolt;
@@ -42,12 +51,19 @@ class JoltTest {
     void start() throws Exception {
         githubServer = HttpServer.start(ServerConfig.builder().port(0).host("127.0.0.1").build(), exchange -> {
             String answer = github.get(exchange.request().rawPath());
-            if (answer == null) exchange.response().status(500);
+            if (exchange.request().rawPath().startsWith("/repos/")) questions.incrementAndGet();
+            tokens.put(exchange.request().rawPath(), String.valueOf(exchange.request().headers().first("Authorization")));
+            if (answer == null) exchange.response().status(refusal);
             else exchange.response().body(answer);
         });
+        open();
+    }
+
+    private void open() {
         String address = "http://127.0.0.1:" + githubServer.port();
         app = Summer.builder(WilliamSolariApplication.class).property("server.enabled", "false").property("mail.capture", "true")
-                .property("scheduler.manual", "true").property("github.api", address).property("github.files", address).start();
+                .property("scheduler.manual", "true").property("github.api", address).property("github.files", address).property("github.token", "secret").property("github.copy", data.resolve("versions.properties").toString())
+                .property("github.zips", address).property("docs.summer.folder", "src/test/docs").property("docs.jolt.folder", "src/test/jolt-docs").start();
         jolt = TestClient.to(app, "jolt");
     }
 
@@ -73,7 +89,7 @@ class JoltTest {
     @Test
     void everyLinkLeadsSomewhere() {
         Map<String, String> pages = Crawl.of(jolt);
-        for (var d : app.get(JoltDocs.class).all()) assertTrue(pages.containsKey(d.path()), d.path());
+        for (var d : app.get(JoltDocs.class).now().all()) assertTrue(pages.containsKey(d.path()), d.path());
     }
 
     @Test
@@ -82,7 +98,7 @@ class JoltTest {
         assertTrue(jolt.get("/robots.txt").send().expect(200).text().contains("Sitemap: https://jolt.williamsolari.com/sitemap.xml"));
         var addresses = Pattern.compile("<loc>https://jolt\\.williamsolari\\.com(/[^<]*)</loc><lastmod>\\d{4}-\\d\\d-\\d\\d</lastmod>").matcher(sitemap)
                 .results().map(m -> m.group(1)).toList();
-        assertEquals(app.get(JoltDocs.class).all().size() + 5, addresses.size());
+        assertEquals(app.get(JoltDocs.class).now().all().size() + 5, addresses.size());
         Set<String> titles = new HashSet<>();
         for (String path : addresses) {
             String html = page(path);
@@ -110,6 +126,14 @@ class JoltTest {
     }
 
     @Test
+    void theDocsComeFromMarkdown() {
+        String html = page("/docs/messaging");
+        assertTrue(html.contains("<h2 id=\"json\">2. Structured data</h2>") && html.contains("<div class=\"callout\">\n<p>Press <kbd>F5</kbd>.</p>"), html);
+        assertTrue(html.contains("<code>a</code><br><code>b</code>") && html.contains("\"dateModified\":\"2026-12-08\""), html);
+        assertTrue(page("/docs/getting-started").contains("data-lang=\"java\" data-file=\"build.gradle.kts\"") && page("/docs/getting-started").contains("href=\"/docs/messaging#json\""));
+    }
+
+    @Test
     void theOtherSiteHasNoneOfIt() {
         TestClient.to(app).get("/docs/tray").header("Accept", "text/html").send().expect(303);
         assertTrue(TestClient.to(app).get("/").send().expect(200).text().contains("https://williamsolari.com/images/og-image.png"));
@@ -119,20 +143,50 @@ class JoltTest {
     void versionsComeFromTheReleases() {
         String before = page("/");
         assertFalse(before.contains("class=\"chip\"") || before.contains("softwareVersion"), "none is known yet");
-        assertTrue(page("/docs/getting-started").contains("jolt-core:<span>latest</span>"));
+        assertTrue(page("/docs/getting-started").contains("jolt-core:latest"));
 
         release("jolt", "v1.2.3");
         release("jpack", "0.9.0");
         release("parsel", "<b>1</b>");                    // not a version
         hourLater();
         assertTrue(page("/").contains("<span class=\"chip\">v1.2.3</span>") && page("/").contains("\"softwareVersion\":\"1.2.3\""), page("/"));
-        assertTrue(page("/docs/getting-started").contains("jolt-core:<span>1.2.3</span>"));
+        assertTrue(page("/docs/getting-started").contains("jolt-core:1.2.3"));
         assertTrue(page("/jpack").contains("&lt;version&gt;<span>0.9.0</span>"));
         assertFalse(page("/projects").contains("<small>v&lt;") || page("/projects").contains("<b>1</b>"));
 
         github.clear();                                    // GitHub is away: what was known stays
         hourLater();
         assertTrue(page("/").contains("v1.2.3"));
+    }
+
+    @Test
+    void aRestartAsksForNoVersions() {
+        for (String project : List.of("jolt", "jpack", "parsel", "query-exe", "endpoint-studio", "smartjp")) release(project, "v1.2.3");
+        hourLater();
+        assertTrue(page("/").contains("v1.2.3"));
+        app.close();
+        int before = questions.get();
+        release("jolt", "v1.2.4");
+        open();
+        assertTrue(page("/").contains("v1.2.3"), "known from the start");
+        app.get(Jobs.class).advance(Duration.ofMinutes(1));
+        assertEquals(before, questions.get());
+        hourLater();
+        assertTrue(page("/").contains("v1.2.4"));
+    }
+
+    @Test
+    void theTokenGoesOnlyWhereItIsNeeded() {
+        hourLater();
+        assertEquals("Bearer secret", tokens.get("/repos/B077AS/jolt/releases/latest"));
+        assertEquals("null", tokens.get(CHANGELOG));
+    }
+
+    @Test
+    void whenGitHubRefusesNothingMoreIsAsked() {
+        refusal = 403;
+        app.get(Jobs.class).advance(Duration.ofMinutes(50));
+        assertEquals(1, questions.get());
     }
 
     @Test
