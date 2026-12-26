@@ -7,34 +7,32 @@ const { PurgeCSS } = require("purgecss");
 const resources = "src/main/resources";
 const out = "target/web/static";
 
-const sites = [
-  { folder: "", uses: [`${resources}/templates/portfolio/**/*.html`, `${resources}/static/js/*.js`, `${resources}/portfolio/projects.json`] },
-  { folder: "jolt", uses: [`${resources}/templates/jolt/**/*.html`, `${resources}/jolt/docs/*.html`, `${resources}/static/jolt/js/*.js`] },
-];
+const plex = { "ibm-plex-sans": [400, 500, 600, 700], "ibm-plex-mono": [400, 500, 600] };
 
-const fonts = [
-  { family: "ibm-plex-sans", weights: [400, 500, 600, 700] },
-  { family: "ibm-plex-mono", weights: [400, 500, 600] },
+// icons: where a site uses the icon font, to keep only the icons it needs. The Summer site has its own few in icons.svg
+const sites = [
+  { folder: "", fonts: plex, icons: [`${resources}/templates/portfolio/**/*.html`, `${resources}/static/js/*.js`, `${resources}/portfolio/projects.json`] },
+  { folder: "jolt", fonts: plex, icons: [`${resources}/templates/jolt/**/*.html`, `${resources}/jolt/docs/*.html`, `${resources}/static/jolt/js/*.js`] },
+  { folder: "summer", fonts: { "pixelify-sans": [600], "figtree": [400, 500, 700], "jetbrains-mono": [400, 500] } },
 ];
 
 async function build() {
-  for (const { folder, uses } of sites) {
+  for (const { folder, fonts, icons } of sites) {
     const fontDir = path.join(out, folder, "fonts");
-    const cssDir = path.join(out, folder, "css");
     fs.mkdirSync(fontDir, { recursive: true });
-    fs.mkdirSync(cssDir, { recursive: true });
-
-    for (const { family, weights } of fonts) {
+    for (const [family, weights] of Object.entries(fonts)) {
       for (const weight of weights) {
         const file = `${family}-latin-${weight}-normal.woff2`;
         fs.copyFileSync(path.join("node_modules/@fontsource", family, "files", file), path.join(fontDir, file));
       }
     }
-    fs.cpSync("node_modules/@mdi/font/fonts", fontDir, { recursive: true });
+    if (!icons) continue;
 
-    // only the icons that the site uses
-    const [icons] = await new PurgeCSS().purge({ content: uses, css: ["node_modules/@mdi/font/css/materialdesignicons.css"] });
-    fs.writeFileSync(path.join(cssDir, "icons.css"), icons.css);
+    const cssDir = path.join(out, folder, "css");
+    fs.mkdirSync(cssDir, { recursive: true });
+    fs.cpSync("node_modules/@mdi/font/fonts", fontDir, { recursive: true });
+    const [used] = await new PurgeCSS().purge({ content: icons, css: ["node_modules/@mdi/font/css/materialdesignicons.css"] });
+    fs.writeFileSync(path.join(cssDir, "icons.css"), used.css);
   }
 }
 

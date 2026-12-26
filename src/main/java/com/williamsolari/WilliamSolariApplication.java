@@ -10,6 +10,7 @@ import io.github.b077as.summer.web.Site;
 @App
 @Use(Modules.class)
 @Site("jolt")
+@Site("summer")
 public class WilliamSolariApplication {
     void main(String[] args) {
         Summer.run(args);

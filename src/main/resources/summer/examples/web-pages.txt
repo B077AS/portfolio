@@ -1,0 +1,21 @@
+@View("orders")
+@Getter
+@Setter
+public class OrdersPage {
+    private List<Order> orders;
+    private String currency;
+}
+
+@Get("/orders")
+public OrdersPage orders() {
+    OrdersPage page = new OrdersPage();
+    page.setOrders(orders.all());
+    page.setCurrency("CHF");
+    return page;
+}
+
+// orders.html
+<ul>
+    <li sm-each="o : orders">{o.number}: {o.total | number} {currency}</li>
+    <li sm-empty>No orders yet</li>
+</ul>
