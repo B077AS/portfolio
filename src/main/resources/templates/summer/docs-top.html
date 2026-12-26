@@ -1,6 +1,6 @@
 <params words=""/>
 <div class="docs-top">
-    <sm-menu/>
+    <sm-menu><slot name="pages"/></sm-menu>
     <form class="doc-search" role="search" action="/docs/search">
         <sm-icon name="magnify"/>
         <input type="search" name="q" value="{words}" aria-label="Search the docs" placeholder="Search the docs" autocomplete="off" maxlength="100"

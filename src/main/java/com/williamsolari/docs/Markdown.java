@@ -188,7 +188,7 @@ final class Markdown {
                     var page = OTHER_PAGE.matcher(link.getDestination());
                     String to = page.matches() ? "/docs/" + page.group(1) + (page.group(2) == null ? "" : page.group(2)) : link.getDestination();
                     if (!to.matches("(?:https?://|mailto:|/|#).*")) to = "";
-                    out.raw("<a href=\"" + Highlight.escape(to) + "\">");
+                    out.raw("<a href=\"" + Highlight.escape(to) + "\"" + (to.matches("(?:https?:)?//.*") ? look.outside() : "") + ">");
                     children(link);
                     out.raw("</a>");
                 }

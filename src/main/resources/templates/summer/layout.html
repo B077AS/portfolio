@@ -12,9 +12,11 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/pixelify-sans-latin-600-normal.woff2">
     <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/figtree-latin-400-normal.woff2">
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/figtree-latin-500-normal.woff2">
     <link rel="stylesheet" href="/css/fonts.css">
     <link rel="stylesheet" href="/css/summer.css">
     <script src="/js/sky.js"></script>
+    <script src="/js/menu.js" defer></script>
     <slot name="head"/>
 </head>
 <body class="{kind}">
@@ -26,12 +28,10 @@
     <div class="wrap">
         <sm-sun/>
         <p>Summer is open source, under the Apache License 2.0. © {today.year} William Solari</p>
-        <a href="{links.summer}">GitHub</a>
-        <a href="{links.joltSite}">Jolt</a>
-        <a href="{links.portfolio}">William Solari</a>
+        <a href="{links.summer}" target="_blank" rel="noopener">GitHub</a>
+        <a href="/privacy">Privacy</a>
     </div>
 </footer>
 </div>
-<script src="/js/summer.js" defer></script>
 </body>
 </html>

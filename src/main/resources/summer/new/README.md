@@ -5,15 +5,6 @@ A web application in Java 25, made with [Summer](https://summer.williamsolari.co
 ## Before the first start
 
 You need JDK 25 and Maven 3.9 or later.
-~if snapshot
-Summer is not on Maven Central yet, so build it once, in another folder:
-
-```sh
-git clone https://github.com/B077AS/summer
-cd summer
-mvn install -DskipTests
-```
-~end
 ~if dbserver
 
 Start the database. This needs Docker; with a database of your own, change `db.url` and `db.user` in

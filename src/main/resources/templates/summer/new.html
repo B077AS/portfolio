@@ -2,70 +2,86 @@
            kind="new-page">
     <script src="/summer/htmx.js" defer sm-slot="head"></script>
     <script src="/summer/pages.js" defer sm-slot="head"></script>
+    <script src="/js/page.js" defer sm-slot="head"></script>
+    <script src="/js/editor.js" defer sm-slot="head"></script>
     <script src="/js/new.js" defer sm-slot="head"></script>
 
-    <div class="docs-top"><sm-menu/></div>
-    <main id="main" class="new">
-        <form id="choices" action="/new/project.zip" hx-get="/new" hx-trigger="input delay:200ms, change" hx-target="#files" hx-replace-url="true">
-            <h1 class="pixel">New project</h1>
-            <p class="lead">Choose what you need. You get a small application that runs, with its test.</p>
+    <div class="docs-top" sm-slot="top"><sm-menu/></div>
+    <main id="main">
+        <form id="choices" class="new" action="/new/project.zip" hx-get="/new" hx-trigger="input delay:200ms, change" hx-target="#result" hx-replace-url="true">
+            <div class="half">
+                <h1 class="pixel">New project</h1>
 
-            <fieldset class="names">
-                <legend>Project</legend>
-                <label>Name <input name="artifact" value="{project.artifact}" required maxlength="50" spellcheck="false" autocomplete="off" autocapitalize="off"></label>
-                <label>Group <input name="group" value="{project.group}" required maxlength="100" spellcheck="false" autocomplete="off" autocapitalize="off"></label>
-                <label>Title <input name="title" value="{project.title}" placeholder="{project.shownTitle()}" maxlength="60" autocomplete="off"></label>
-                <label>Package <input name="packageName" value="{project.ownPackage}" placeholder="{project.packageName()}" maxlength="100" spellcheck="false" autocomplete="off" autocapitalize="off"></label>
-                <label class="short">Port <input name="port" value="{project.port}" required maxlength="5" inputmode="numeric" autocomplete="off"></label>
-            </fieldset>
-
-            <fieldset class="parts">
-                <legend>What it can do</legend>
-                <block sm-each="p : modules">
-                    <label>
-                        <input type="checkbox" name="with" value="{p.id()}" checked="{project.has(p)}">
-                        <span><b>{p.title}</b><small>{p.text}</small></span>
-                        <sm-icon name="{p.icon}"/>
-                    </label>
-                    <label class="kind" sm-if="p.id() == 'data'">Which one?
-                        <select name="database">
-                            <option sm-each="d : databases" value="{d.id()}" selected="{project.database == d}">{d.title}</option>
-                        </select>
-                    </label>
-                </block>
-            </fieldset>
-
-            <fieldset class="parts">
-                <legend>Also</legend>
-                <label sm-each="p : extras">
-                    <input type="checkbox" name="with" value="{p.id()}" checked="{project.has(p)}">
-                    <span><b>{p.title}</b><small>{p.text}</small></span>
-                    <sm-icon name="{p.icon}"/>
-                </label>
-            </fieldset>
-
-            <button class="button without-js" formaction="/new">Show the files</button>
-        </form>
-
-        <section class="files" aria-label="The files of the project">
-            <div id="files" sm-fragment data-title="{project.shownTitle()}" data-package="{project.packageName()}" data-name="{project.className()}">
-                <block sm-if="files.size() > 0">
-                    <div class="zip">
-                        <h2>{project.artifact}.zip <small>{files.size()} files</small></h2>
-                        <button class="button red" form="choices">Download</button>
+                <fieldset>
+                    <legend>Database</legend>
+                    <div class="row">
+                        <label sm-each="d : databases"><input type="radio" name="database" value="{d.id()}" checked="{project.database == d}">{d.title}</label>
                     </div>
-                    <p class="after">Unpack it, and start with its <code>README.md</code>. You need JDK 25 and Maven 3.9 or later. Summer is not on Maven Central
-                        yet, so <a href="/#start">build it once</a> first.</p>
-                    <details sm-each="f : files" data-path="{f.path}">
-                        <summary>{f.path}</summary>
-                        <pre class="code" tabindex="0"><code>{raw(f.code())}</code></pre>
-                    </details>
+                    <p class="hint">H2 and SQLite need no server.</p>
+                </fieldset>
+
+                <fieldset class="names">
+                    <legend>Project</legend>
+                    <label><span>Name</span><input name="artifact" value="{project.artifact}" required maxlength="50" spellcheck="false" autocomplete="off" autocapitalize="off"></label>
+                    <label><span>Group</span><input name="group" value="{project.group}" required maxlength="100" spellcheck="false" autocomplete="off" autocapitalize="off"></label>
+                    <label><span>Title</span><input name="title" value="{project.title}" placeholder="{project.shownTitle()}" maxlength="60" autocomplete="off"></label>
+                    <label><span>Package</span><input name="packageName" value="{project.ownPackage}" placeholder="{project.packageName()}" maxlength="100" spellcheck="false" autocomplete="off" autocapitalize="off"></label>
+                    <label><span>Port</span><input name="port" value="{project.port}" required maxlength="5" inputmode="numeric" autocomplete="off"></label>
+                </fieldset>
+
+                <fieldset>
+                    <legend>Also</legend>
+                    <div class="row">
+                        <label sm-each="p : extras" title="{p.text}"><input type="checkbox" name="with" value="{p.id()}" checked="{project.has(p)}">{p.title}</label>
+                    </div>
+                </fieldset>
+                <p class="hint">A Maven project for Java 25 and Maven 3.9 or later.</p>
+            </div>
+
+            <section class="half" aria-labelledby="modules">
+                <div class="over-list">
+                    <h2 id="modules">Modules</h2>
+                    <button type="button" class="button soft with-js" id="add" title="Ctrl + B">Add modules</button>
+                </div>
+                <ul class="chosen with-js">
+                    <li sm-each="p : modules" sm-show="project.has(p)" data-part="{p.id()}">
+                        <sm-icon name="{p.icon}"/>
+                        <span><b>{p.title}</b><small>{p.text}</small></span>
+                        <button type="button" aria-label="Remove {p.title}">×</button>
+                    </li>
+                </ul>
+                <p class="none with-js" hidden>No modules yet. The project has a server and one route.</p>
+
+                <!-- inside the form, so that it sends what is chosen here -->
+                <dialog class="picker" aria-label="Add modules">
+                    <div class="find with-js">
+                        <sm-icon name="magnify"/>
+                        <input type="search" aria-label="Search the modules" placeholder="Search the modules" autocomplete="off">
+                        <button type="button" class="done">Done</button>
+                    </div>
+                    <div class="parts">
+                        <label sm-each="p : modules">
+                            <input type="checkbox" name="with" value="{p.id()}" checked="{project.has(p)}">
+                            <span><b>{p.title}</b><small>{p.text}</small></span>
+                            <sm-icon name="{p.icon}"/>
+                        </label>
+                        <p hidden>There is no module like that.</p>
+                    </div>
+                </dialog>
+                <button class="button soft without-js" formaction="/new">Use these</button>
+            </section>
+
+            <div class="result" id="result" sm-fragment data-title="{project.shownTitle()}" data-package="{project.packageName()}">
+                <block sm-if="files.size() > 0">
+                    <p role="status">{project.artifact}.zip, {files.size()} files</p>
+                    <a id="look" sm-modal href="{project.filesPath()}" title="Ctrl + Space">Look inside</a>
+                    <button type="button" class="with-js" id="share">Share</button>
+                    <button class="button red" id="download" title="Ctrl + Enter">Download</button>
                 </block>
-                <div class="problems" sm-else role="alert">
-                    <h2>Something is not right yet</h2>
+                <div class="wrong" sm-else role="alert">
                     <p sm-each="p : problems">{p}.</p>
                 </div>
             </div>
-        </section>
+        </form>
     </main>
 </sm-layout>

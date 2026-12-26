@@ -41,11 +41,23 @@ class ProjectMakerTest {
     private static final List<Part> CODE = List.of(Part.PAGES, Part.DATA, Part.LOGIN, Part.JOBS, Part.MAIL, Part.OPENAPI, Part.CLIENT, Part.EXAMPLES);
 
     private static ProjectMaker maker() throws IOException {
-        return new ProjectMaker("0.1.0-SNAPSHOT");
+        return new ProjectMaker("0.1.0");
     }
 
     private static NewProject project(String artifact, String database, String... parts) {
-        return new NewProject("com.example", artifact, "", "", "8080", List.of(parts), database);
+        return new NewProject("com.example", artifact, "", "", "8080", List.of(parts), List.of(parts).contains("data") ? database : "none");
+    }
+
+    @Test
+    void theDatabaseSaysWhetherThereIsOne() {
+        assertTrue(chosen(List.of(), "postgresql").has(Part.DATA));
+        assertEquals(DatabaseKind.H2, chosen(List.of("data"), "").getDatabase());
+        assertFalse(chosen(List.of("data"), "none").has(Part.DATA));
+        assertFalse(chosen(List.of(), "").has(Part.DATA));
+    }
+
+    private static NewProject chosen(List<String> parts, String database) {
+        return new NewProject("com.example", "my-app", "", "", "8080", parts, database);
     }
 
     private static NewProject wrong(String group, String artifact, String title, String ownPackage, String port) {
@@ -69,7 +81,7 @@ class ProjectMakerTest {
             }
         }
         else {
-            for (String line : List.of("", "examples", "pages data examples", "pages login", "data login", "login openapi examples", "client mail jobs",
+            for (String line : List.of("", "examples", "pages data", "pages data examples", "pages login", "data login", "login openapi examples", "client mail jobs",
                     "pages data login jobs mail openapi client examples docker", "data jobs examples", "pages login examples")) {
                 choices.add(line.isEmpty() ? new String[0] : line.split(" "));
             }
@@ -155,6 +167,7 @@ class ProjectMakerTest {
     @Test
     void everyDatabaseHasItsDriverAndItsAddress() throws IOException {
         for (DatabaseKind kind : DatabaseKind.values()) {
+            if (kind == DatabaseKind.NONE) continue;
             List<ProjectFile> files = maker().files(project("beach-shop", kind.id(), "data", "docker"));
             String properties = text(files, "src/main/resources/application.properties");
             assertTrue(properties.contains("db.url=jdbc:" + kind.id() + ":"), properties);
@@ -167,7 +180,7 @@ class ProjectMakerTest {
             }
             String pom = text(files, "pom.xml");
             assertTrue(pom.contains("<artifactId>h2</artifactId>"), "the test uses it");
-            assertEquals(kind == DatabaseKind.H2 ? 1 : 2, pom.split("<version>[\\d.]+</version>", -1).length - 2, pom);
+            assertEquals(kind == DatabaseKind.H2 ? 1 : 2, pom.split("<version>[\\d.]+</version>", -1).length - 3, pom);
             assertFalse(properties.contains("password"), "a password belongs into the other file");
         }
     }

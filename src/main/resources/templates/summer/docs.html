@@ -1,7 +1,8 @@
 <sm-layout title="{doc.title} - Summer docs" description="{doc.description}" kind="docs-page">
     <script src="/summer/htmx.js" defer sm-slot="head"></script>
     <script src="/summer/pages.js" defer sm-slot="head"></script>
-    <script src="/js/docs.js" defer sm-slot="head"></script>
+    <script src="/js/page.js" defer sm-slot="head"></script>
+    <script src="/js/docs.js" defer blocking="render" sm-slot="head"></script>
     <script type="application/ld+json" sm-slot="head">
     {
       "@context": "https://schema.org",
@@ -26,13 +27,12 @@
     }
     </script>
 
-    <sm-docs-top sm-slot="top"><div id="results"></div></sm-docs-top>
+    <sm-docs-top sm-slot="top">
+        <sm-docs-nav groups="{groups}" current="{doc.slug}" sm-slot="pages"/>
+        <div id="results"></div>
+    </sm-docs-top>
     <div class="docs">
         <aside class="docs-side"><sm-docs-nav groups="{groups}" current="{doc.slug}"/></aside>
-        <details class="docs-fold">
-            <summary>All pages</summary>
-            <sm-docs-nav groups="{groups}" current="{doc.slug}"/>
-        </details>
 
         <main id="main" class="doc">
             <h1>{doc.title}</h1>

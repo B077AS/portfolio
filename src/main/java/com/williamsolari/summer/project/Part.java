@@ -20,9 +20,10 @@ public enum Part {
     EXAMPLES("Example code", "test-tube", "A small list of notes that uses what you chose"),
     DOCKER("Dockerfile", "server-network", "The application as a container");
 
-    /** The last ones are not modules of Summer. */
-    public static final List<Part> MODULES = List.of(values()).subList(0, 7);
-    public static final List<Part> EXTRAS = List.of(values()).subList(7, 9);
+    /** {@link #DATA} is not among them: on the page one chooses a {@link DatabaseKind}. */
+    public static final List<Part> MODULES = List.of(PAGES, LOGIN, JOBS, MAIL, OPENAPI, CLIENT);
+    /** They are not modules of Summer. */
+    public static final List<Part> EXTRAS = List.of(EXAMPLES, DOCKER);
 
     private final String title;
     private final String icon;

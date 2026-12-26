@@ -35,12 +35,14 @@ request decides which site answers.
 - "New project" on the Summer site makes its zip from the files in `summer/new/`: `ProjectMaker` says which project gets which file. The tests
   build a few of them; after a change there, run all with `mvn test -Dtest=ProjectMakerTest -Dprojects.all=true`. `projects.summer` is the
   version of Summer in their `pom.xml`.
-- The code on the Summer home page is in `summer/examples/`. `js/sky.js` gives its beach the hour of the visitor.
+- The editor on the Summer home page shows a project that `ProjectMaker` makes (`ExampleProject`), and "Look inside" on "New project" the one that
+  is chosen (`ProjectEditor`). `js/sky.js` gives its beach the hour of the visitor,
+  and `js/way.js` shows in place of the scrollbar how far down the page is.
 - The Jolt changelog is read from the `CHANGELOG.md` of the [Jolt repository](https://github.com/B077AS/jolt).
 
 ## Running locally
 
-Requirements: **Java 25**. Summer is not on Maven Central yet: clone it and run `mvn install` there first.
+Requirements: **Java 25**.
 
 Copy `src/main/resources/application-local.properties.example` to `application-local.properties` next to it and fill in the mail server, then:
 
