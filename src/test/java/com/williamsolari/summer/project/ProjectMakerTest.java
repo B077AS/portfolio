@@ -1,5 +1,6 @@
 package com.williamsolari.summer.project;
 
+import com.williamsolari.github.GitHub;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestFactory;
@@ -38,10 +39,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** What somebody downloads from "New project" compiles, and its own test passes. */
 class ProjectMakerTest {
+    /** Without {@link Part#REDIS}: its test needs a server, and the Summer of this website does not have it yet. */
     private static final List<Part> CODE = List.of(Part.PAGES, Part.DATA, Part.LOGIN, Part.JOBS, Part.MAIL, Part.OPENAPI, Part.CLIENT, Part.EXAMPLES);
 
     private static ProjectMaker maker() throws IOException {
-        return new ProjectMaker("0.1.0");
+        return maker(Path.of("target/no-versions"));
+    }
+
+    /** @param versions the copy of what GitHub said */
+    private static ProjectMaker maker(Path versions) throws IOException {
+        String nobody = "http://127.0.0.1:1";
+        return new ProjectMaker(new GitHub(nobody, nobody, nobody, List.of("summer"), versions.toString(), ""));
     }
 
     private static NewProject project(String artifact, String database, String... parts) {
@@ -232,10 +240,26 @@ class ProjectMakerTest {
     }
 
     @Test
-    void newProjectsUseTheSummerOfThisWebsite() throws IOException {
+    void newProjectsUseTheLatestSummer(@TempDir Path folder) throws IOException {
+        Path versions = Files.writeString(folder.resolve("versions.properties"), "summer=12.3.4\n");
+        assertEquals("12.3.4", maker(versions).version());
+        assertTrue(text(maker(versions).files(project("my-app", "h2")), "pom.xml").contains("<artifactId>summer-app</artifactId>\n        <version>12.3.4</version>"));
+
         String pom = Files.readString(Path.of("pom.xml"));
-        String settings = Files.readString(Path.of("src/main/resources/application.properties"));
-        String version = pom.substring(pom.indexOf("<version>") + 9, pom.indexOf("</version>"));
-        assertTrue(settings.contains("projects.summer=" + version + "\n") || settings.contains("projects.summer=" + version + "\r\n"), version);
+        assertEquals(pom.substring(pom.indexOf("<version>") + 9, pom.indexOf("</version>")), maker().version(), "GitHub has not answered yet");
+    }
+
+    @Test
+    void redisHasItsAddressAndItsServer() throws IOException {
+        ProjectMaker maker = maker();
+        List<ProjectFile> files = maker.files(project("my-app", "h2", "redis", "examples"));
+        assertTrue(text(files, "pom.xml").contains("<artifactId>summer-redis</artifactId>"));
+        assertTrue(text(files, "src/main/resources/application.properties").contains("\nredis.url=redis://localhost:6379\n"));
+        assertTrue(text(files, "src/main/java/com/example/myapp/config/Modules.java").contains("        Redis.class,\n"));
+        assertTrue(text(files, "src/main/java/com/example/myapp/service/Views.java").contains("redis.counters("));
+        String compose = text(files, "compose.yaml");
+        assertTrue(compose.contains("127.0.0.1:6379") && !compose.contains("database"), compose);
+        compose = text(maker.files(project("my-app", "mysql", "redis", "data")), "compose.yaml");
+        assertTrue(compose.contains("127.0.0.1:6379") && compose.contains("127.0.0.1:3306") && compose.endsWith("\nvolumes:\n  database:\n"), compose);
     }
 }

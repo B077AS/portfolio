@@ -1,8 +1,8 @@
 package com.williamsolari.summer.project;
 
+import com.williamsolari.github.GitHub;
 import io.github.b077as.summer.core.Component;
-import io.github.b077as.summer.core.Config;
-import lombok.Getter;
+import io.github.b077as.summer.core.Summer;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -15,6 +15,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Properties;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -31,16 +32,20 @@ public class ProjectMaker {
     private static final List<String> SOURCES = List.of("pom.xml", "lombok.config", "gitignore", "README.md", "Dockerfile", "compose.yaml",
             "Application.java", "Modules.java", "AccessRules.java", "Services.java", "Note.java", "NewNote.java", "Notes.java", "NotesController.java", "HelloController.java",
             "HomeController.java", "HomePage.java", "LoginController.java", "LoginPage.java", "Account.java", "Accounts.java", "Users.java",
-            "Report.java", "Welcome.java", "Projects.java", "application.properties", "local.properties", "layout.html", "home.html", "login.html",
+            "Report.java", "Views.java", "Welcome.java", "Projects.java", "application.properties", "local.properties", "layout.html", "home.html", "login.html",
             "app.css", "ApplicationTest.java");
 
-    @Getter
-    private final String version;
+    private final GitHub github;
+    private final String own;
     private final Map<String, String> sources = new HashMap<>();
 
-    /** @param version the Summer that new projects use */
-    public ProjectMaker(@Config("projects.summer") String version) throws IOException {
-        this.version = version;
+    public ProjectMaker(GitHub github) throws IOException {
+        this.github = github;
+        try (var file = Summer.class.getResourceAsStream("version.properties")) {
+            Properties summer = new Properties();
+            summer.load(file);
+            own = summer.getProperty("version");
+        }
         for (String name : SOURCES) {
             try (var file = ProjectMaker.class.getResourceAsStream("/summer/new/" + name)) {
                 if (file == null) throw new IllegalStateException("there is no file summer/new/" + name);
@@ -49,12 +54,19 @@ public class ProjectMaker {
         }
     }
 
+    /** The Summer that new projects use: the latest release, or the one of this website until GitHub has answered once. */
+    public String version() {
+        return github.version("summer").orElse(own);
+    }
+
     /** The files of a project that has no problems, in the order in which one would like to read them. */
     public List<ProjectFile> files(NewProject project) {
         if (!project.getProblems().isEmpty()) throw new IllegalArgumentException(project.getProblems().toString());
         boolean pages = project.has(Part.PAGES), login = project.has(Part.LOGIN), examples = project.has(Part.EXAMPLES);
         boolean server = project.has(Part.DATA) && project.getDatabase().isServer();
         String java = "src/main/java/" + project.packageName().replace('.', '/') + "/", resources = "src/main/resources/";
+
+        boolean redis = project.has(Part.REDIS);
 
         Files files = new Files(project);
         files.add(true, java + project.className() + ".java", "Application.java");
@@ -74,6 +86,7 @@ public class ProjectMaker {
         files.add(examples && project.has(Part.CLIENT), java + "service/Projects.java", "Projects.java");
         files.add(examples && project.has(Part.JOBS), java + "service/Report.java", "Report.java");
         files.add(login, java + "service/Users.java", "Users.java");
+        files.add(examples && redis, java + "service/Views.java", "Views.java");
         files.add(examples && project.has(Part.MAIL), java + "service/Welcome.java", "Welcome.java");
         files.add(examples && pages, java + "view/HomePage.java", "HomePage.java");
         files.add(login && pages, java + "view/LoginPage.java", "LoginPage.java");
@@ -86,7 +99,7 @@ public class ProjectMaker {
         files.add(server || login || project.has(Part.MAIL), "config/application.properties", "local.properties");
         files.add(true, "pom.xml", "pom.xml");
         files.add(true, "README.md", "README.md");
-        files.add(server, "compose.yaml", "compose.yaml");
+        files.add(server || redis, "compose.yaml", "compose.yaml");
         files.add(project.has(Part.DOCKER), "Dockerfile", "Dockerfile");
         files.add(true, "lombok.config", "lombok.config");
         files.add(true, ".gitignore", "gitignore");
@@ -119,7 +132,8 @@ public class ProjectMaker {
                 conditions.add(project.getDatabase().id());
                 if (project.getDatabase().isServer()) conditions.add("dbserver");
             }
-            places = Map.of("summer", version, "group", project.getGroup(), "artifact", project.getArtifact(), "package", project.packageName(),
+            if (conditions.contains("dbserver") || project.has(Part.REDIS)) conditions.add("compose");
+            places = Map.of("summer", version(), "group", project.getGroup(), "artifact", project.getArtifact(), "package", project.packageName(),
                     "Name", project.className(), "title", project.shownTitle(), "port", project.getPort(), "database", project.getArtifact().replace('-', '_'));
         }
 

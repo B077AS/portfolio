@@ -1,6 +1,14 @@
-# The database for your computer: docker compose up -d
+# What the application needs on your computer: docker compose up -d
 services:
+~if redis
+  redis:
+    image: redis:8
+    ports:
+      - "127.0.0.1:6379:6379"
+~end
+~if dbserver
   database:
+~end
 ~if postgresql
     image: postgres:17
     environment:
@@ -36,6 +44,8 @@ services:
     volumes:
       - database:/var/lib/mysql
 ~end
+~if dbserver
 
 volumes:
   database:
+~end

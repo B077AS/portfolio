@@ -161,7 +161,7 @@ class JoltTest {
 
     @Test
     void aRestartAsksForNoVersions() {
-        for (String project : List.of("jolt", "jpack", "parsel", "query-exe", "endpoint-studio", "smartjp")) release(project, "v1.2.3");
+        for (String project : List.of("summer", "jolt", "jpack", "parsel", "query-exe", "endpoint-studio", "smartjp")) release(project, "v1.2.3");
         hourLater();
         assertTrue(page("/").contains("v1.2.3"));
         app.close();
@@ -173,6 +173,19 @@ class JoltTest {
         assertEquals(before, questions.get());
         hourLater();
         assertTrue(page("/").contains("v1.2.4"));
+    }
+
+    @Test
+    void newProjectsFollowTheReleasesOfSummer() {
+        TestClient summer = TestClient.to(app, "summer");
+        release("summer", "0.1.0");
+        hourLater();
+        assertTrue(summer.get("/").send().text().contains("-DarchetypeVersion=0.1.0 "));
+
+        release("summer", "0.2.0");
+        hourLater();
+        String home = summer.get("/").send().text();
+        assertEquals(3, home.split("0\\.2\\.0", -1).length - 1, "the command, the pom.xml below it and the one in the editor");
     }
 
     @Test
