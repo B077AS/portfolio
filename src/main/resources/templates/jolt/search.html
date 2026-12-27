@@ -1,0 +1,18 @@
+<sm-layout title="Search - Jolt documentation" description="Search the documentation of Jolt." nav="docs">
+    <meta name="robots" content="noindex" sm-slot="head">
+
+    <div class="wrap docs two">
+        <sm-doc-side groups="{groups}"/>
+
+        <article class="doc">
+            <h1>Search</h1>
+            <sm-search-form words="{words}"/>
+            <div id="results" class="hits" sm-fragment>
+                <ul sm-if="hits.size() > 0">
+                    <li sm-each="h : hits"><a href="{h.path}"><b>{raw(h.title)}</b><small sm-if="h.page != ''">{h.page}</small><span>{raw(h.text)}</span></a></li>
+                </ul>
+                <p sm-else sm-if="words != ''">Nothing found for "{words}".</p>
+            </div>
+        </article>
+    </div>
+</sm-layout>

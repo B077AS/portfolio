@@ -134,6 +134,18 @@ class JoltTest {
     }
 
     @Test
+    void theSearchAnswersWithAPageOrOnlyTheList() {
+        String page = page("/docs/search?q=structured");
+        assertTrue(page.contains("</html>") && page.contains("value=\"structured\"") && page.contains("href=\"/docs/messaging#json\"") && page.contains("content=\"noindex\""), page);
+        String list = jolt.get("/docs/search?q=structured").header("Accept", "text/html").header("HX-Request", "true").header("HX-Target", "results").send().expect(200).text();
+        assertTrue(list.strip().startsWith("<div id=\"results\"") && !list.contains("</html>") && list.contains("href=\"/docs/messaging#json\""), list);
+        String nothing = page("/docs/search?q=%3Cscript%3E");
+        assertTrue(nothing.contains("Nothing found for \"&lt;script&gt;\""), nothing);
+        assertFalse(page("/docs/search").contains("Nothing found"));
+        assertTrue(page("/docs/messaging").contains("<a class=\"find\" href=\"/docs/search\">"));
+    }
+
+    @Test
     void theOtherSiteHasNoneOfIt() {
         TestClient.to(app).get("/docs/tray").header("Accept", "text/html").send().expect(303);
         assertTrue(TestClient.to(app).get("/").send().expect(200).text().contains("https://williamsolari.com/images/og-image.png"));

@@ -86,6 +86,7 @@ p {
   .log,
   .side,
   .toc,
+  .hits,
   table {
     scrollbar-width: thin;
     scrollbar-color: rgba(224, 138, 60, 0.6) transparent;
@@ -98,6 +99,7 @@ pre::-webkit-scrollbar,
 .log::-webkit-scrollbar,
 .side::-webkit-scrollbar,
 .toc::-webkit-scrollbar,
+.hits::-webkit-scrollbar,
 table::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -107,6 +109,7 @@ pre::-webkit-scrollbar-track,
 .log::-webkit-scrollbar-track,
 .side::-webkit-scrollbar-track,
 .toc::-webkit-scrollbar-track,
+.hits::-webkit-scrollbar-track,
 table::-webkit-scrollbar-track {
   background: transparent;
 }
@@ -115,6 +118,7 @@ pre::-webkit-scrollbar-thumb,
 .log::-webkit-scrollbar-thumb,
 .side::-webkit-scrollbar-thumb,
 .toc::-webkit-scrollbar-thumb,
+.hits::-webkit-scrollbar-thumb,
 table::-webkit-scrollbar-thumb {
   background: rgba(224, 138, 60, 0.6);
 }
@@ -123,6 +127,7 @@ pre::-webkit-scrollbar-thumb:hover,
 .log::-webkit-scrollbar-thumb:hover,
 .side::-webkit-scrollbar-thumb:hover,
 .toc::-webkit-scrollbar-thumb:hover,
+.hits::-webkit-scrollbar-thumb:hover,
 table::-webkit-scrollbar-thumb:hover {
   background: var(--a);
 }
@@ -1849,31 +1854,188 @@ tbody th {
   }
 }
 
-/* ---------- page-to-page navigation ---------- */
-/* Same-site links crossfade instead of flashing white (Chromium and Safari; other browsers navigate as before).
-   The navbar is its own transition group, so it stays still while only the page content fades. */
-@view-transition {
-  navigation: auto;
+/* docs search: the field above the list of pages, and the window it opens */
+.side-col {
+  position: sticky;
+  top: 24px;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
+  max-height: calc(100vh - 110px);
 }
-/* Not on small screens: a named element becomes the containing block of fixed descendants, which would trap the
-   sidebar menu inside the 60px bar. */
-@media (min-width: 1001px) {
-  nav {
-    view-transition-name: site-nav;
+.side-col .side {
+  position: static;
+  min-height: 0;
+  max-height: none;
+}
+.find,
+.find-form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  height: 40px;
+  padding: 0 12px;
+  background: var(--panel);
+  border: 1px solid var(--border-strong);
+  color: var(--dim);
+  font-size: 15px;
+}
+.find span {
+  flex: 1;
+}
+.find .mdi,
+.find-form .mdi {
+  font-size: 19px;
+}
+.find kbd {
+  display: none;
+  font: 500 12px var(--mono);
+}
+.js .find kbd {
+  display: block;
+}
+.find:hover {
+  border-color: var(--b);
+  color: var(--text);
+}
+.find-form {
+  height: 54px;
+  padding: 0 14px;
+}
+.find-form:focus-within {
+  border-color: var(--b);
+}
+.find-form input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: 400 17px var(--sans);
+  appearance: none;
+}
+.find-form input:focus {
+  outline: none; /* the border of the whole field shows it */
+}
+.find-form input::placeholder {
+  color: var(--dim);
+  opacity: 1;
+}
+.find-form input::-webkit-search-cancel-button {
+  display: none;
+}
+.find-form button {
+  display: none; /* small screens only: elsewhere Esc or a click beside the window closes it */
+  width: 44px;
+  height: 44px;
+  margin-right: -12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--dim);
+  cursor: pointer;
+}
+.finder {
+  --top: 110px;
+  width: min(680px, calc(100vw - 32px));
+  max-width: none;
+  max-height: none;
+  margin: var(--top) auto 0;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  background: none;
+  color: var(--text);
+}
+.finder::backdrop {
+  background: rgba(0, 0, 0, 0.62);
+}
+.finder .hits {
+  max-height: calc(100vh - var(--top) - 94px);
+  max-height: calc(100dvh - var(--top) - 94px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--raised);
+  border: 1px solid var(--border-strong);
+  border-top: 0;
+}
+.hits:empty {
+  display: none;
+}
+.doc .hits {
+  margin-top: 24px;
+}
+.hits ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hits li {
+  margin: 0;
+}
+.hits li + li {
+  border-top: 1px solid var(--line);
+}
+.hits a {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1px 16px;
+  padding: 11px 16px;
+  border: 0;
+  color: var(--text);
+}
+.hits a[aria-selected="true"],
+.doc .hits a:hover {
+  background: var(--plate-on);
+}
+.hits b {
+  font-size: 15.5px;
+  font-weight: 600;
+}
+.hits small {
+  font-size: 13px;
+  color: var(--dim);
+}
+.hits span {
+  flex: 1 1 100%;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--dim);
+  overflow-wrap: anywhere;
+}
+.hits mark {
+  background: none;
+  color: var(--b);
+}
+.hits p {
+  margin: 0;
+  padding: 14px 16px;
+  color: var(--dim);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1000px) {
+  .side-col {
+    position: static;
+    max-height: none;
+    margin-bottom: -18px; /* the gap of the grid is meant for columns */
   }
-}
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 0.14s;
-}
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none;
+  .find {
+    height: 46px;
   }
-}
-/* the layer behind the old and new page while they crossfade: dark, never the browser's white */
-::view-transition {
-  background: var(--bg);
+  .js .find kbd {
+    display: none;
+  }
+  .find-form button {
+    display: block;
+  }
+  .finder {
+    --top: 16px;
+  }
 }

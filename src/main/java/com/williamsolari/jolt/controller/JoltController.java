@@ -12,6 +12,7 @@ import com.williamsolari.jolt.view.HomePage;
 import com.williamsolari.jolt.view.JpackPage;
 import com.williamsolari.jolt.view.PrivacyPage;
 import com.williamsolari.jolt.view.ProjectsPage;
+import com.williamsolari.jolt.view.SearchPage;
 import io.github.b077as.summer.pages.Redirect;
 import io.github.b077as.summer.web.Controller;
 import io.github.b077as.summer.web.Get;
@@ -21,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 /** The pages of jolt.williamsolari.com. */
@@ -71,6 +73,17 @@ public class JoltController {
         page.setGroups(now.groups());
         page.setPrevious(now.previous(doc));
         page.setNext(now.next(doc));
+        return page;
+    }
+
+    /** The whole page, or only what was found when the search window asks while somebody types. */
+    @Get("/docs/search")
+    public SearchPage search(Optional<String> q) {
+        Docs now = docs.now();
+        SearchPage page = new SearchPage();
+        page.setWords(q.orElse("").strip());
+        page.setHits(now.search(page.getWords()));
+        page.setGroups(now.groups());
         return page;
     }
 
