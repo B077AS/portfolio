@@ -28,9 +28,7 @@
   --plate-top: #15171c;
   --plate-l: #101216;
   --plate-r: #0c0d10;
-  --plate-hover: #1a1d23;
   --plate-on: #1c1711;
-  --mark: #14161a;
   --sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
 }
@@ -174,13 +172,8 @@ html[data-theme="light"] {
   --plate-top: #ffffff;
   --plate-l: #ece8e2;
   --plate-r: #e2ddd6;
-  --plate-hover: #fff7ef;
   --plate-on: #fff1e2;
-  --mark: #ece7e0;
   color-scheme: light;
-}
-.hero-mark path {
-  stroke: var(--mark);
 }
 .theme-toggle {
   width: 36px;
@@ -386,8 +379,8 @@ h2.t {
   border-top: 1px solid var(--soft);
 }
 
-/* hero: section fills the first fold (viewport minus navbar) and centers its content, like komm-hub.
-   Text left, an exploded stack of the three layers right, a dot grid and a dim J mark behind. */
+/* hero: section fills the first fold (viewport minus navbar): the name, the three blocks in a row with a line under each,
+   and a grid of dots behind that jolt.js draws. Without scripts the dots are the image of .hero::before. */
 .hero-group {
   display: flex;
   flex-direction: column;
@@ -397,8 +390,9 @@ h2.t {
 .hero {
   flex: 1;
   display: flex;
-  align-items: center;
-  padding: 48px 0;
+  flex-direction: column;
+  padding: clamp(56px, 12vh, 132px) 28px 32px;
+  text-align: center;
   position: relative;
   overflow: hidden;
   border-bottom: 1px solid var(--soft);
@@ -420,132 +414,239 @@ h2.t {
 html[data-theme="light"] .hero::before {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Ccircle cx='1' cy='1' r='1' fill='%23d9d3ca'/%3E%3C/svg%3E");
 }
-/* the J watermark sits behind the stack on wide screens; once the stack grows over it, drop it (also hidden in the one-column hero) */
-@media (max-width: 1279px) {
-  .hero-mark {
-    display: none;
-  }
+.hero.live::before {
+  display: none;
 }
-.hero-mark {
+.hero-dots {
   position: absolute;
-  right: -90px;
-  bottom: -110px;
-  width: 520px;
-  height: 520px;
-  pointer-events: none;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
-.hero > .wrap {
+.hero-head,
+.hero-blocks {
   position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-  gap: 48px;
-  align-items: center;
 }
 .hero-head {
-  max-width: 560px;
+  width: fit-content;
+  margin: 0 auto;
+}
+.hero-name {
+  display: block;
+  width: auto;
+  height: 104px;
+  margin: 0 auto;
+  fill: var(--b);
 }
 .hero h1 {
+  margin-top: 26px;
+  font-size: 25px;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  font-weight: 500;
   text-wrap: balance;
-  font-size: 46px;
-  line-height: 1.08;
-  letter-spacing: -0.03em;
-  font-weight: 700;
 }
-.hero h1 em {
-  font-style: normal;
+.hero-go {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 26px;
+}
+.hero-go .btn {
+  min-height: 44px;
+  padding: 0 20px;
+}
+.coords {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  align-content: center;
+  justify-content: center;
+  gap: 0 18px;
+  min-height: 44px;
+  padding: 6px 16px;
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+}
+.coords:hover {
+  border-color: var(--a);
+}
+.coords code {
+  font: 400 13.5px var(--mono);
+}
+.coords b {
+  font-size: 13px;
+  font-weight: 500;
   color: var(--b);
 }
-.hero .sub {
-  color: var(--dim);
-  font-size: 17px;
-  margin-top: 18px;
+.hero-blocks {
+  width: 100%;
+  max-width: 1242px;
+  margin: auto;
+  padding-top: 40px;
 }
-.layer-info {
-  margin-top: 30px;
-  border-left: 2px solid var(--b);
-  padding: 2px 0 2px 18px;
-  min-height: 112px;
-}
-.layer-info b {
-  font-size: 17px;
-}
-.layer-info p {
-  color: var(--dim);
-  font-size: 14.5px;
-  margin: 4px 0 8px;
-}
-.layer-info code {
-  font: 400 12.5px var(--mono);
-  color: var(--code-ink);
-}
-#stack {
+.blocks {
+  display: block;
   width: 100%;
   height: auto;
-  max-height: calc(100vh - 170px);
-  display: block;
   overflow: visible;
 }
-#stack .plate {
+.blocks.small {
+  display: none;
+}
+.blocks .plate {
   cursor: pointer;
   outline: none;
 }
-#stack .lift {
-  transition: transform 0.25s ease;
+.blocks polygon {
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  transition: fill 0.2s, stroke 0.2s;
 }
-#stack .plate.on .lift {
-  transform: translateY(-14px);
-}
-#stack .top {
+.blocks .top {
   fill: var(--plate-top);
-  stroke: var(--border-strong);
-  stroke-width: 1.5;
 }
-#stack .sl {
+.blocks .sl {
   fill: var(--plate-l);
-  stroke: var(--border-strong);
-  stroke-width: 1.5;
 }
-#stack .sr {
+.blocks .sr {
   fill: var(--plate-r);
-  stroke: var(--border-strong);
-  stroke-width: 1.5;
 }
-#stack .plate:hover .top,
-#stack .plate:focus-visible .top {
-  fill: var(--plate-hover);
-}
-#stack .plate.on .top {
+.blocks .on .top {
   fill: var(--plate-on);
+}
+.blocks .on polygon {
   stroke: var(--b);
 }
-#stack .plate.on .sl,
-#stack .plate.on .sr {
-  stroke: var(--b);
+.blocks .plate:focus-visible polygon {
+  stroke-width: 3;
 }
-#stack .tag {
-  font: 500 11px "IBM Plex Mono", monospace;
+.blocks .tag {
+  font: 500 11px var(--mono);
   letter-spacing: 0.12em;
-  fill: var(--faint);
+  fill: var(--dim);
 }
-#stack .ttl {
-  font: 600 19px "IBM Plex Sans", sans-serif;
+.blocks .ttl {
+  font: 600 19px var(--sans);
   fill: var(--text);
 }
-#stack .plate.on .tag {
+.blocks .name {
+  font: 600 14px var(--sans);
+  fill: var(--dim);
+}
+.blocks .on .tag,
+.blocks .on .name {
   fill: var(--b);
 }
-#stack .wire {
-  stroke: var(--border-strong);
-  stroke-width: 1.2;
-  stroke-dasharray: 3 4;
+.blocks .wl {
+  font: 400 12px var(--mono);
+  fill: var(--dim);
+}
+.blocks .wire {
   fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 1.4;
+  stroke-dasharray: 3 4;
 }
-#stack .wl {
-  font: 400 11px "IBM Plex Mono", monospace;
-  fill: var(--faint);
+/* a message on its way: from the page through Jolt to Java, and the answer back */
+.blocks .pulse {
+  fill: none;
+  stroke: var(--b);
+  stroke-width: 2.5;
+  stroke-dasharray: 14 116;
+  stroke-dashoffset: 15;
+  animation: pulse 4.2s linear infinite;
 }
-/* the dotted wires stay still. Their ends reach 2px into the plates (the plates are drawn on top), so the plate that lifts
-   14px keeps touching them and no gap opens */
+.blocks .p2 {
+  animation-delay: 0.9s;
+}
+.blocks .p3 {
+  animation-delay: 1.9s;
+}
+.blocks .p4 {
+  animation-delay: 2.8s;
+}
+@keyframes pulse {
+  16%,
+  100% {
+    stroke-dashoffset: -101;
+  }
+}
+/* the columns are as wide as the blocks and the gaps between them */
+.layers {
+  display: grid;
+  grid-template-columns: 302fr 167fr 302fr 167fr 302fr;
+  margin-top: 32px;
+}
+.layers p {
+  grid-column: 1;
+  max-width: 250px;
+  margin: 0 auto;
+  font-size: 16px;
+  color: var(--dim);
+  text-wrap: balance;
+  transition: color 0.2s;
+}
+.layers p + p {
+  grid-column: 3;
+}
+.layers p + p + p {
+  grid-column: 5;
+}
+.layers .on {
+  color: var(--text);
+}
+@media (max-width: 1100px) {
+  .blocks .wl {
+    display: none;
+  }
+}
+@media (max-width: 720px) {
+  .hero {
+    padding-inline: 18px;
+  }
+  .hero-name {
+    height: 76px;
+  }
+  .hero h1 {
+    margin-top: 20px;
+    font-size: 20px;
+  }
+  .coords code {
+    font-size: 12px;
+  }
+  .blocks.wide {
+    display: none;
+  }
+  .blocks.small {
+    display: block;
+    max-width: 440px;
+    margin: 0 auto;
+  }
+  /* no room for three texts side by side: the one of the chosen block */
+  .layers {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 16px;
+  }
+  .layers p,
+  .layers p + p,
+  .layers p + p + p {
+    grid-area: 1 / 1;
+    max-width: 320px;
+    visibility: hidden;
+    transition: none;
+  }
+  .layers .on.on {
+    visibility: visible;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .blocks .pulse {
+    animation: none;
+  }
+}
 .cap {
   display: flex;
   justify-content: space-between;
@@ -864,12 +965,6 @@ nav .links a[aria-current="page"] {
   flex-wrap: wrap;
   gap: 6px 22px;
   margin-top: 22px;
-}
-.layer-info {
-  display: none;
-}
-.layer-info.on {
-  display: block;
 }
 .noscript-note {
   display: none;
@@ -1379,22 +1474,6 @@ nav .links a[aria-current="page"] {
       transition: none;
     }
   }
-  .hero > .wrap {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  /* one column: text and drawing share the same centred 560px column, so their left edges line up */
-  .hero-head {
-    width: 100%;
-    margin: 0 auto;
-  }
-  #stack {
-    max-height: none;
-    max-width: 560px;
-    margin: 0 auto;
-  }
-  .hero h1 {
-    font-size: 38px;
-  }
   .show,
   .pair,
   .explorer,
@@ -1797,18 +1876,4 @@ tbody th {
 /* the layer behind the old and new page while they crossfade: dark, never the browser's white */
 ::view-transition {
   background: var(--bg);
-}
-
-/* hero on phones: the drawing is cropped to the three plates, so they fill the width and the text on them stays
-   readable (just scaling the whole drawing made it tiny). The labels beside the plates would be cut off by the crop, so
-   they are hidden. */
-@media (max-width: 600px) {
-  #stack {
-    width: 150%;
-    max-width: none;
-    margin: 0 -25%;
-  }
-  #stack .wl {
-    display: none;
-  }
 }

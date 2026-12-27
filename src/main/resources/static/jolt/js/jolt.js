@@ -15,6 +15,73 @@
     if (m) m.setAttribute('content', next === 'light' ? '#faf8f5' : '#0c0d10');
   });
 
+  /* ---------- hero: a grid of dots, with a band of light passing through it that has the bend of the J ---------- */
+  function dots(hero) {
+    var canvas = $('.hero-dots', hero), c = canvas.getContext('2d'), still = matchMedia('(prefers-reduced-motion: reduce)');
+    var GAP = 24, w, h, texts, rest, lit, mouse = null, frame = 0, last = 0, seen = true;
+    if (!c || !window.ResizeObserver || !window.IntersectionObserver) return;
+    hero.classList.add('live');
+
+    function within(v) { return Math.max(0, Math.min(1, v)); }
+    function measure() {
+      var box = hero.getBoundingClientRect(), scale = Math.min(2, window.devicePixelRatio || 1), css = getComputedStyle(hero);
+      w = hero.clientWidth; h = hero.clientHeight;
+      canvas.width = w * scale; canvas.height = h * scale;
+      c.setTransform(scale, 0, 0, scale, 0, 0);
+      rest = css.getPropertyValue('--border-strong'); lit = css.getPropertyValue('--b');
+      texts = $$('.hero-head, .layers p', hero).map(function (n) {
+        var r = n.getBoundingClientRect();
+        return { left: r.left - box.left, right: r.right - box.left, top: r.top - box.top, bottom: r.bottom - box.top };
+      });
+    }
+    // 0 on a text and 1 a little away from it, so that the dots leave room for the words
+    function room(x, y) {
+      return texts.reduce(function (least, b) {
+        return Math.min(least, within(Math.hypot(Math.max(b.left - x, 0, x - b.right), Math.max(b.top - y, 0, y - b.bottom)) / 60));
+      }, 1);
+    }
+    function dot(x, y, r, color, alpha) {
+      c.globalAlpha = alpha; c.fillStyle = color;
+      c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+    }
+    function draw(time) {
+      var band = still.matches ? w * 0.12 : (time / 8000 % 1) * (w + 500) - 250;
+      c.clearRect(0, 0, w, h);
+      for (var y = (h % GAP) / 2; y < h; y += GAP) {
+        var bend = 70 - 140 * within((y / h - 0.36) / 0.28);
+        for (var x = (w % GAP) / 2; x < w; x += GAP) {
+          var free = room(x, y), light = within(1 - Math.abs(x - band - bend) / 78);
+          if (!free) continue;
+          if (mouse) light = Math.max(light, 1 - Math.hypot(x - mouse.x, y - mouse.y) / 100);
+          dot(x, y, 1.2, rest, free * 0.8);
+          if (light > 0.02) dot(x, y, 1.2 + 2 * light, lit, free * light * 0.9);
+        }
+      }
+    }
+    function tick(time) {
+      frame = requestAnimationFrame(tick);
+      if (time - last > 30) { last = time; draw(time); }
+    }
+    function update() {
+      cancelAnimationFrame(frame);
+      if (!hero.isConnected) { size.disconnect(); view.disconnect(); theme.disconnect(); still.removeEventListener('change', update); return; } // another page took its place
+      measure(); draw(performance.now());
+      if (seen && !still.matches) frame = requestAnimationFrame(tick);
+    }
+    var size = new ResizeObserver(update), theme = new MutationObserver(update);
+    var view = new IntersectionObserver(function (e) { seen = e[e.length - 1].isIntersecting; update(); });
+    size.observe(hero); view.observe(hero);
+    theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    still.addEventListener('change', update);
+    if (document.fonts) document.fonts.ready.then(update);
+    hero.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse' || still.matches) return;
+      var box = hero.getBoundingClientRect();
+      mouse = { x: e.clientX - box.left, y: e.clientY - box.top };
+    });
+    hero.addEventListener('pointerleave', function () { mouse = null; });
+  }
+
   /* ---------- tiny syntax highlighter (java, js, html, bash) ---------- */
   var KW = /^(abstract|assert|async|await|boolean|break|byte|case|catch|char|class|const|continue|default|do|double|else|enum|extends|final|finally|float|for|function|if|implements|import|instanceof|int|interface|let|long|new|null|of|package|private|protected|public|record|return|short|static|super|switch|this|throw|throws|try|typeof|var|void|while|yield|true|false)$/;
   function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
@@ -143,19 +210,24 @@
     });
 
     /* ---------- hero: the three layers ---------- */
-    var stack = $('#stack');
-    if (stack) {
-      var plates = $$('.plate', stack), infos = $$('.layer-info');
+    var hero = $('.hero');
+    if (hero) {
+      var layers = $$('[data-i]', hero);
       var pick = function (i) {
-        plates.forEach(function (p) { p.classList.toggle('on', +p.getAttribute('data-i') === i); });
-        infos.forEach(function (n) { n.classList.toggle('on', +n.getAttribute('data-i') === i); });
+        layers.forEach(function (n) {
+          var on = n.getAttribute('data-i') === i;
+          n.classList.toggle('on', on);
+          if (n.classList.contains('plate')) n.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
       };
-      plates.forEach(function (p) {
-        var i = +p.getAttribute('data-i');
-        p.addEventListener('mouseenter', function () { pick(i); });
-        p.addEventListener('focus', function () { pick(i); });
-        p.addEventListener('click', function () { pick(i); });
+      layers.forEach(function (n) {
+        var choose = function () { pick(n.getAttribute('data-i')); };
+        n.addEventListener('mouseenter', choose);
+        n.addEventListener('focus', choose);
+        n.addEventListener('click', choose);
       });
+      pick('1');
+      dots(hero);
     }
 
     /* ---------- projects page: show only the projects that use a feature ---------- */
