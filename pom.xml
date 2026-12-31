@@ -6,7 +6,7 @@
     <parent>
         <groupId>io.github.b077as.summer</groupId>
         <artifactId>summer-app</artifactId>
-        <version>0.1.0</version>
+        <version>0.2.0</version>
         <relativePath/>
     </parent>
 
@@ -77,6 +77,11 @@
         <dependency>
             <groupId>io.github.b077as.summer</groupId>
             <artifactId>summer-openapi</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.github.b077as.summer</groupId>
+            <artifactId>summer-redis</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>

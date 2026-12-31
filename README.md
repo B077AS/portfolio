@@ -9,7 +9,7 @@
 
 <p align="center">
   <img alt="Java 25" src="https://img.shields.io/badge/Java-25-orange?logo=openjdk&logoColor=white">
-  <img alt="Summer" src="https://img.shields.io/badge/Summer-0.1.0-E3242B">
+  <img alt="Summer" src="https://img.shields.io/badge/Summer-0.2.0-E3242B">
   <img alt="Maven" src="https://img.shields.io/badge/Maven-C71A36?logo=apachemaven&logoColor=white">
   <img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-blue">
 </p>
@@ -33,7 +33,8 @@ request decides which site answers.
   the folders in `application-local.properties` (`docs.summer.folder`, `docs.jolt.folder`): a saved page is there on the next
   reload. `docs` does the work, `SummerLook` and `JoltLook` give it the HTML of each site.
 - "New project" on the Summer site makes its zip from the files in `summer/new/`: `ProjectMaker` says which project gets which file. The tests
-  build a few of them; after a change there, run all with `mvn test -Dtest=ProjectMakerTest -Dprojects.all=true`. Their `pom.xml` has
+  build a few of them; after a change there, run all with `mvn test -Dtest=ProjectMakerTest -Dprojects.all=true`.
+  Projects with Redis are only compiled, unless `-Dsummer.test.redis=redis://localhost:6379` names a server that their tests may use. Their `pom.xml` has
   the latest release of Summer, which `github` reads.
 - The editor on the Summer home page shows a project that `ProjectMaker` makes (`ExampleProject`), and "Look inside" on "New project" the one that
   is chosen (`ProjectEditor`). `js/sky.js` gives its beach the hour of the visitor,

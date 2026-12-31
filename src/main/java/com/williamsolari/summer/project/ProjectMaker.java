@@ -7,6 +7,7 @@ import io.github.b077as.summer.core.Summer;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.lang.module.ModuleDescriptor.Version;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -54,9 +55,12 @@ public class ProjectMaker {
         }
     }
 
-    /** The Summer that new projects use: the latest release, or the one of this website until GitHub has answered once. */
+    /**
+     * The Summer that new projects use: the latest release, and never one before that of this website. The files in {@code summer/new}
+     * are written for that one, and what GitHub said may be from before the last update.
+     */
     public String version() {
-        return github.version("summer").orElse(own);
+        return github.version("summer").filter(latest -> Version.parse(latest).compareTo(Version.parse(own)) > 0).orElse(own);
     }
 
     /** The files of a project that has no problems, in the order in which one would like to read them. */

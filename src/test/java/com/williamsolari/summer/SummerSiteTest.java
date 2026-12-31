@@ -130,7 +130,7 @@ class SummerSiteTest {
         TestClient site = TestClient.to(app, "summer");
         String page = site.get("/docs/search?q=pool").header("Accept", "text/html").send().expect(200).text();
         assertTrue(page.contains("</html>") && page.contains("value=\"pool\"") && page.contains("/docs/settings#dbpoolsize"), page);
-        String list = site.get("/docs/search?q=pool").header("Accept", "text/html").header("HX-Request", "true").header("HX-Target", "results").send().expect(200).text();
+        String list = site.get("/docs/search?q=pool").header("Accept", "text/html").header("HX-Request", "true").header("HX-Target", "div#results").send().expect(200).text();
         assertTrue(list.strip().startsWith("<div id=\"results\"") && !list.contains("</html>") && list.contains("/docs/settings#dbpoolsize"), list);
         String nothing = site.get("/docs/search?q=%3Cscript%3E").header("Accept", "text/html").send().expect(200).text();
         assertTrue(nothing.contains("Nothing found for \"&lt;script&gt;\""), nothing);
@@ -148,7 +148,7 @@ class SummerSiteTest {
         assertTrue(first.contains("HelloController.java") && !first.contains("NotesController.java"), first);
 
         String choice = "artifact=beach-shop&group=org.beach&title=&packageName=&port=9000&with=login&with=data&database=postgresql";
-        String files = site.get("/new?" + choice).header("Accept", "text/html").header("HX-Request", "true").header("HX-Target", "result").send().expect(200).text();
+        String files = site.get("/new?" + choice).header("Accept", "text/html").header("HX-Request", "true").header("HX-Target", "div#result").send().expect(200).text();
         assertTrue(files.strip().startsWith("<div class=\"result\" id=\"result\"") && !files.contains("</html>") && files.contains("beach-shop.zip"), files);
         String link = files.substring(files.indexOf("/new/files?")).split("\"", 2)[0].replace("&amp;", "&");
         String inside = site.get(link).header("Accept", "text/html").header("Summer-Modal", "1").send().expect(200).text();

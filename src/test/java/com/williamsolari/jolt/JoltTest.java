@@ -137,7 +137,7 @@ class JoltTest {
     void theSearchAnswersWithAPageOrOnlyTheList() {
         String page = page("/docs/search?q=structured");
         assertTrue(page.contains("</html>") && page.contains("value=\"structured\"") && page.contains("href=\"/docs/messaging#json\"") && page.contains("content=\"noindex\""), page);
-        String list = jolt.get("/docs/search?q=structured").header("Accept", "text/html").header("HX-Request", "true").header("HX-Target", "results").send().expect(200).text();
+        String list = jolt.get("/docs/search?q=structured").header("Accept", "text/html").header("HX-Request", "true").header("HX-Target", "div#results").send().expect(200).text();
         assertTrue(list.strip().startsWith("<div id=\"results\"") && !list.contains("</html>") && list.contains("href=\"/docs/messaging#json\""), list);
         String nothing = page("/docs/search?q=%3Cscript%3E");
         assertTrue(nothing.contains("Nothing found for \"&lt;script&gt;\""), nothing);
@@ -190,14 +190,14 @@ class JoltTest {
     @Test
     void newProjectsFollowTheReleasesOfSummer() {
         TestClient summer = TestClient.to(app, "summer");
-        release("summer", "0.1.0");
+        release("summer", "12.0.0");
         hourLater();
-        assertTrue(summer.get("/").send().text().contains("-DarchetypeVersion=0.1.0 "));
+        assertTrue(summer.get("/").send().text().contains("-DarchetypeVersion=12.0.0 "));
 
-        release("summer", "0.2.0");
+        release("summer", "12.1.0");
         hourLater();
         String home = summer.get("/").send().text();
-        assertEquals(3, home.split("0\\.2\\.0", -1).length - 1, "the command, the pom.xml below it and the one in the editor");
+        assertEquals(3, home.split("12\\.1\\.0", -1).length - 1, "the command, the pom.xml below it and the one in the editor");
     }
 
     @Test

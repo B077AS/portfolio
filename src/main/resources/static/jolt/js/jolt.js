@@ -189,7 +189,7 @@
       if (!words) { show([], ''); return; }
       var mine = asking = new AbortController();
       // these headers ask for the list alone, without the page around it
-      fetch('/docs/search?q=' + encodeURIComponent(words), { headers: { 'HX-Request': 'true', 'HX-Target': 'results' }, signal: mine.signal })
+      fetch('/docs/search?q=' + encodeURIComponent(words), { headers: { 'HX-Request': 'true', 'HX-Target': 'div#results' }, signal: mine.signal })
         .then(function (res) { if (!res.ok) throw new Error('no answer'); return res.text(); })
         .then(function (html) {
           if (mine !== asking) return; // typed on

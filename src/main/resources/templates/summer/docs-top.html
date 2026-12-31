@@ -4,7 +4,7 @@
     <form class="doc-search" role="search" action="/docs/search">
         <sm-icon name="magnify"/>
         <input type="search" name="q" value="{words}" aria-label="Search the docs" placeholder="Search the docs" autocomplete="off" maxlength="100"
-               hx-get="/docs/search" hx-trigger="input changed delay:150ms" hx-target="#results">
+               hx-get="/docs/search" hx-trigger="input changed delay:150ms" hx-sync="this:replace" hx-target="#results">
         <slot/>
     </form>
 </div>

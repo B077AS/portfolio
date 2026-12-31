@@ -4,7 +4,7 @@ import [[package]].model.Account;
 import [[package]].repository.Accounts;
 import io.github.b077as.summer.core.Component;
 import io.github.b077as.summer.core.Config;
-import io.github.b077as.summer.core.Start;
+import io.github.b077as.summer.core.Setup;
 import io.github.b077as.summer.security.Passwords;
 import io.github.b077as.summer.security.UserStore;
 import lombok.RequiredArgsConstructor;
@@ -38,7 +38,7 @@ public class Users implements UserStore {
     }
 
     /** Somebody has to be the first. */
-    @Start
+    @Setup
     public void addTheFirst() {
         if (accounts.count() > 0) {
             return;
