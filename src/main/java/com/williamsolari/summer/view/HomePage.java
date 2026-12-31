@@ -1,7 +1,7 @@
 package com.williamsolari.summer.view;
 
 import com.williamsolari.summer.model.Module;
-import com.williamsolari.summer.service.ExampleProject;
+import com.williamsolari.summer.project.ProjectEditor;
 import io.github.b077as.summer.pages.View;
 import lombok.Getter;
 import lombok.Setter;
@@ -13,7 +13,7 @@ import java.util.List;
 @Setter
 public class HomePage {
     private String description;
-    private ExampleProject example;
+    private ProjectEditor example;
     private List<Module> modules;
     /** The Summer that a new project takes from Maven Central. */
     private String version;

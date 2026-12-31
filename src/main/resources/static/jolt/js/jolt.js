@@ -15,6 +15,66 @@
     if (m) m.setAttribute('content', next === 'light' ? '#faf8f5' : '#0c0d10');
   });
 
+  /* ---------- hero: a grid of dots that light up around the mouse ---------- */
+  function dots(hero) {
+    var canvas = $('.hero-dots', hero), c = canvas.getContext('2d'), still = matchMedia('(prefers-reduced-motion: reduce)');
+    var GAP = 24, w, h, texts, rest, lit, mouse = null, frame = 0;
+    if (!c || !window.ResizeObserver) return;
+    hero.classList.add('live');
+
+    function within(v) { return Math.max(0, Math.min(1, v)); }
+    function measure() {
+      var box = hero.getBoundingClientRect(), scale = Math.min(2, window.devicePixelRatio || 1), css = getComputedStyle(hero);
+      w = hero.clientWidth; h = hero.clientHeight;
+      canvas.width = w * scale; canvas.height = h * scale;
+      c.setTransform(scale, 0, 0, scale, 0, 0);
+      rest = css.getPropertyValue('--border-strong'); lit = css.getPropertyValue('--b');
+      texts = $$('.hero-head, .layers p', hero).map(function (n) {
+        var r = n.getBoundingClientRect();
+        return { left: r.left - box.left, right: r.right - box.left, top: r.top - box.top, bottom: r.bottom - box.top };
+      });
+    }
+    // 0 on a text and 1 a little away from it, so that the dots leave room for the words
+    function room(x, y) {
+      return texts.reduce(function (least, b) {
+        return Math.min(least, within(Math.hypot(Math.max(b.left - x, 0, x - b.right), Math.max(b.top - y, 0, y - b.bottom)) / 60));
+      }, 1);
+    }
+    function dot(x, y, r, color, alpha) {
+      c.globalAlpha = alpha; c.fillStyle = color;
+      c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+    }
+    function draw() {
+      frame = 0;
+      c.clearRect(0, 0, w, h);
+      for (var y = (h % GAP) / 2; y < h; y += GAP) {
+        for (var x = (w % GAP) / 2; x < w; x += GAP) {
+          var free = room(x, y), light = mouse ? within(1 - Math.hypot(x - mouse.x, y - mouse.y) / 100) : 0;
+          if (!free) continue;
+          dot(x, y, 1.2, rest, free * 0.8);
+          if (light > 0.02) dot(x, y, 1.2 + 2 * light, lit, free * light * 0.9);
+        }
+      }
+    }
+    function redraw() { if (!frame) frame = requestAnimationFrame(draw); }
+    function update() {
+      cancelAnimationFrame(frame);
+      if (!hero.isConnected) { size.disconnect(); theme.disconnect(); return; } // another page took its place
+      measure(); draw();
+    }
+    var size = new ResizeObserver(update), theme = new MutationObserver(update);
+    size.observe(hero);
+    theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    if (document.fonts) document.fonts.ready.then(update);
+    hero.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse' || still.matches) return;
+      var box = hero.getBoundingClientRect();
+      mouse = { x: e.clientX - box.left, y: e.clientY - box.top };
+      redraw();
+    });
+    hero.addEventListener('pointerleave', function () { mouse = null; redraw(); });
+  }
+
   /* ---------- tiny syntax highlighter (java, js, html, bash) ---------- */
   var KW = /^(abstract|assert|async|await|boolean|break|byte|case|catch|char|class|const|continue|default|do|double|else|enum|extends|final|finally|float|for|function|if|implements|import|instanceof|int|interface|let|long|new|null|of|package|private|protected|public|record|return|short|static|super|switch|this|throw|throws|try|typeof|var|void|while|yield|true|false)$/;
   function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
@@ -96,6 +156,104 @@
     window.addEventListener('resize', function () { if (window.innerWidth > 1000) setMenuOpen(false); });
   }
 
+  /* ---------- docs search: the field opens a window that lists what fits while you type ---------- */
+  function finder(box) {
+    var input = $('input', box), list = $('.hits', box), status = $('[role="status"]', box);
+    var asked = '', timer = 0, asking = null, options = [], at = -1, pressed = null;
+
+    function pick(i) {
+      if (options[at]) options[at].setAttribute('aria-selected', 'false');
+      at = i;
+      if (options[at]) { options[at].setAttribute('aria-selected', 'true'); input.setAttribute('aria-activedescendant', options[at].id); }
+      else input.removeAttribute('aria-activedescendant');
+    }
+    function show(content, words) {
+      asked = words;
+      list.replaceChildren.apply(list, content);
+      list.scrollTop = 0;
+      var ul = $('ul', list);
+      options = $$('a', list);
+      if (ul) { ul.id = 'found'; ul.setAttribute('role', 'listbox'); ul.setAttribute('aria-label', 'Found in the docs'); }
+      $$('li', list).forEach(function (li) { li.setAttribute('role', 'presentation'); });
+      options.forEach(function (a, i) { a.id = 'found-' + i; a.tabIndex = -1; a.setAttribute('role', 'option'); a.setAttribute('aria-selected', 'false'); });
+      input.setAttribute('aria-expanded', ul ? 'true' : 'false');
+      at = -1;
+      pick(0);
+      status.textContent = !words ? '' : options.length ? options.length + (options.length === 1 ? ' result' : ' results') : list.textContent.trim();
+    }
+    function ask() {
+      var words = input.value.trim();
+      if (asking) asking.abort();
+      asking = null;
+      if (words === asked) return;
+      if (!words) { show([], ''); return; }
+      var mine = asking = new AbortController();
+      // these headers ask for the list alone, without the page around it
+      fetch('/docs/search?q=' + encodeURIComponent(words), { headers: { 'HX-Request': 'true', 'HX-Target': 'div#results' }, signal: mine.signal })
+        .then(function (res) { if (!res.ok) throw new Error('no answer'); return res.text(); })
+        .then(function (html) {
+          if (mine !== asking) return; // typed on
+          show(Array.from($('#results', new DOMParser().parseFromString(html, 'text/html')).childNodes), words);
+        })
+        .catch(function () {
+          if (mine !== asking) return;
+          var p = document.createElement('p');
+          p.textContent = 'The search does not answer right now. Please try again in a moment.';
+          show([p], words);
+          asked = ''; // so that the same words can be asked again
+        });
+    }
+
+    input.setAttribute('role', 'combobox');
+    input.setAttribute('aria-autocomplete', 'list');
+    input.setAttribute('aria-controls', 'found');
+    input.setAttribute('aria-expanded', 'false');
+    input.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(ask, 120); });
+    input.addEventListener('keydown', function (e) {
+      if (e.isComposing) return;
+      if (e.key === 'Escape') { e.preventDefault(); box.close(); } // a search field would only empty itself
+      if (!options.length) return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        pick((at + (e.key === 'ArrowDown' ? 1 : -1) + options.length) % options.length);
+        options[at].scrollIntoView({ block: 'nearest' });
+      }
+      // if the list is not up to date yet, Enter opens the search page with the words instead
+      if (e.key === 'Enter' && options[at] && input.value.trim() === asked) { e.preventDefault(); options[at].click(); }
+    });
+    list.addEventListener('mousemove', function (e) {
+      var i = options.indexOf(e.target.closest('a'));
+      if (i >= 0 && i !== at) pick(i);
+    });
+    list.addEventListener('click', function (e) {
+      var a = e.target.closest('a');
+      if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      box.close();
+      if (a.pathname !== location.pathname || a.hash) return;
+      e.preventDefault(); // this very page: the browser would load it again
+      if (location.hash) history.pushState(null, '', a.pathname);
+      scroller.scrollTop = 0;
+    });
+    $('button', box).addEventListener('click', function () { box.close(); });
+    // a click beside the window closes it, but not the end of a selection that was dragged out of the field
+    box.addEventListener('mousedown', function (e) { pressed = e.target; });
+    box.addEventListener('click', function (e) { if (e.target === box && pressed === box) box.close(); });
+  }
+  function openFinder() {
+    var box = $('.finder');
+    if (!box || !box.showModal) return false;
+    if (!box.open) box.showModal();
+    $('input', box).focus();
+    $('input', box).select();
+    return true;
+  }
+  document.addEventListener('keydown', function (e) {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || e.key.toLowerCase() !== 'k') return;
+    var field = $('.find-form input'); // the one on the search page, which has no window
+    if (openFinder()) e.preventDefault();
+    else if (field && !field.closest('dialog')) { e.preventDefault(); field.focus(); field.select(); }
+  });
+
   /* ---------- everything that belongs to the page content: run again after each swap ---------- */
   function initPage() {
     $$('.code[data-lang]').forEach(function (box) {
@@ -142,20 +300,35 @@
       box.appendChild(table);
     });
 
-    /* ---------- hero: the three layers ---------- */
-    var stack = $('#stack');
-    if (stack) {
-      var plates = $$('.plate', stack), infos = $$('.layer-info');
-      var pick = function (i) {
-        plates.forEach(function (p) { p.classList.toggle('on', +p.getAttribute('data-i') === i); });
-        infos.forEach(function (n) { n.classList.toggle('on', +n.getAttribute('data-i') === i); });
-      };
-      plates.forEach(function (p) {
-        var i = +p.getAttribute('data-i');
-        p.addEventListener('mouseenter', function () { pick(i); });
-        p.addEventListener('focus', function () { pick(i); });
-        p.addEventListener('click', function () { pick(i); });
+    /* ---------- docs search ---------- */
+    var find = $('.find');
+    if (find && $('.finder').showModal) {
+      finder($('.finder'));
+      if (/Mac|iP(hone|ad)/.test(navigator.platform)) $('kbd', find).textContent = '\u2318 K';
+      find.addEventListener('click', function (e) {
+        if (!e.ctrlKey && !e.metaKey && !e.shiftKey && openFinder()) e.preventDefault();
       });
+    }
+
+    /* ---------- hero: the three layers ---------- */
+    var hero = $('.hero');
+    if (hero) {
+      var layers = $$('[data-i]', hero);
+      var pick = function (i) {
+        layers.forEach(function (n) {
+          var on = n.getAttribute('data-i') === i;
+          n.classList.toggle('on', on);
+          if (n.classList.contains('plate')) n.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+      };
+      layers.forEach(function (n) {
+        var choose = function () { pick(n.getAttribute('data-i')); };
+        n.addEventListener('mouseenter', choose);
+        n.addEventListener('focus', choose);
+        n.addEventListener('click', choose);
+      });
+      pick('1');
+      dots(hero);
     }
 
     /* ---------- projects page: show only the projects that use a feature ---------- */
@@ -277,8 +450,7 @@
         if (!$('#scroller', doc)) throw new Error('not a Jolt page');
         var finalUrl = new URL(r.url);
         var target = finalUrl.pathname + finalUrl.search + (finalUrl.hash || new URL(url, location.href).hash);
-        var apply = function () { swapPage(doc, target, push); };
-        if (document.startViewTransition) document.startViewTransition(apply); else apply();
+        swapPage(doc, target, push);
       })
       .catch(function () { location.href = url; }); // errors, 404s and odd responses get a real page load
   }

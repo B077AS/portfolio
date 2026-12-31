@@ -12,6 +12,7 @@ import java.util.Locale;
 public enum Part {
     PAGES("Web pages", "file-code", "HTML pages, checked by the build"),
     DATA("Database", "database", "Tables, queries and transactions"),
+    REDIS("Redis", "memory", "Values, counters, rankings and locks that all your servers share, and the place for logins and caches"),
     LOGIN("Login", "shield-lock", "Every route needs a login. With web pages it is a form, without them a token"),
     JOBS("Jobs", "clock-outline", "What runs every night or every ten minutes"),
     MAIL("Mail", "email-outline", "Sends mails over SMTP"),
@@ -21,7 +22,7 @@ public enum Part {
     DOCKER("Dockerfile", "server-network", "The application as a container");
 
     /** {@link #DATA} is not among them: on the page one chooses a {@link DatabaseKind}. */
-    public static final List<Part> MODULES = List.of(PAGES, LOGIN, JOBS, MAIL, OPENAPI, CLIENT);
+    public static final List<Part> MODULES = List.of(PAGES, REDIS, LOGIN, JOBS, MAIL, OPENAPI, CLIENT);
     /** They are not modules of Summer. */
     public static final List<Part> EXTRAS = List.of(EXAMPLES, DOCKER);
 

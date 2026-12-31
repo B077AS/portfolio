@@ -153,23 +153,3 @@ h3 {
     color: var(--color-accent);
     margin-bottom: 0.75rem;
 }
-
-/* From page to page: a short, soft fade, and the navbar stands still. Not on small screens, where a name of its own would
-   trap the menu inside the navbar. */
-@media (prefers-reduced-motion: no-preference) {
-    @view-transition {
-        navigation: auto;
-    }
-
-    ::view-transition-group(*),
-    ::view-transition-old(*),
-    ::view-transition-new(*) {
-        animation-duration: 0.15s;
-    }
-}
-
-@media (min-width: 761px) {
-    .navbar {
-        view-transition-name: navbar;
-    }
-}

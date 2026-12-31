@@ -13,6 +13,9 @@ import io.github.b077as.summer.openapi.OpenApi;
 ~if pages
 import io.github.b077as.summer.pages.Pages;
 ~end
+~if redis
+import io.github.b077as.summer.redis.Redis;
+~end
 ~if jobs
 import io.github.b077as.summer.scheduler.Scheduler;
 ~end
@@ -32,6 +35,9 @@ import io.github.b077as.summer.starter.ServerModule;
 ~end
 ~if data
         Database.class,
+~end
+~if redis
+        Redis.class,
 ~end
 ~if login
 ~if pages

@@ -30,6 +30,7 @@ public class SummerController {
     private static final List<Module> MODULES = List.of(
             new Module("Starter", "server-network", "Server, routes, JSON and logging: where an application begins"),
             new Module("Data", "database", "SQL repositories, transactions, schema changes, connection pool"),
+            new Module("Redis", "memory", "Values, counters, rankings and locks that all your servers share, also for sessions and caches"),
             new Module("Security", "shield-lock", "Form login, sessions, JWT, OpenID Connect, API keys, second factor, rate limits"),
             new Module("Pages", "file-code", "HTML templates checked by the build, with htmx"),
             new Module("Scheduler", "clock-outline", "Repeated and one-off jobs, also across several servers"),
@@ -48,9 +49,9 @@ public class SummerController {
     public HomePage home() {
         HomePage page = new HomePage();
         page.setDescription(DESCRIPTION);
-        page.setExample(example);
+        page.setExample(example.now());
         page.setModules(MODULES);
-        page.setVersion(projects.getVersion());
+        page.setVersion(projects.version());
         return page;
     }
 

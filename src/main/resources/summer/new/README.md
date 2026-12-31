@@ -5,10 +5,17 @@ A web application in Java 25, made with [Summer](https://summer.williamsolari.co
 ## Before the first start
 
 You need JDK 25 and Maven 3.9 or later.
+~if compose
 ~if dbserver
 
 Start the database. This needs Docker; with a database of your own, change `db.url` and `db.user` in
 `src/main/resources/application.properties` and the password in `config/application.properties`.
+~end
+~if redis
+
+Redis has to run, for the tests too. `compose.yaml` has one for Docker; with one of your own (8.4 or newer), change `redis.url` in
+`src/main/resources/application.properties`.
+~end
 
 ```sh
 docker compose up -d
@@ -75,6 +82,9 @@ An environment variable wins over the files: `SERVER_PORT=9000` is `server.port=
 jar.
 ~if dbserver
 Set `DB_URL`, `DB_USER` and `DB_PASSWORD` there.
+~end
+~if redis
+Set `REDIS_URL` there, and `REDIS_PASSWORD` if it has one.
 ~end
 ~if login
 ~if !pages

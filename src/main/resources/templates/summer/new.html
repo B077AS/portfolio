@@ -8,7 +8,7 @@
 
     <div class="docs-top" sm-slot="top"><sm-menu/></div>
     <main id="main">
-        <form id="choices" class="new" action="/new/project.zip" hx-get="/new" hx-trigger="input delay:200ms, change" hx-target="#result" hx-replace-url="true">
+        <form id="choices" class="new" action="/new/project.zip" hx-get="/new" hx-trigger="input delay:200ms, change" hx-sync="this:replace" hx-target="#result" hx-replace-url="true">
             <div class="half">
                 <h1 class="pixel">New project</h1>
 

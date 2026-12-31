@@ -1,5 +1,6 @@
 package com.williamsolari.summer.project;
 
+import com.williamsolari.github.GitHub;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestFactory;
@@ -38,10 +39,18 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** What somebody downloads from "New project" compiles, and its own test passes. */
 class ProjectMakerTest {
-    private static final List<Part> CODE = List.of(Part.PAGES, Part.DATA, Part.LOGIN, Part.JOBS, Part.MAIL, Part.OPENAPI, Part.CLIENT, Part.EXAMPLES);
+    private static final List<Part> CODE = List.of(Part.PAGES, Part.DATA, Part.REDIS, Part.LOGIN, Part.JOBS, Part.MAIL, Part.OPENAPI, Part.CLIENT, Part.EXAMPLES);
+    /** A server for the tests of the projects with Redis. They close its connections, so it should be one for tests only. */
+    private static final String REDIS = System.getProperty("summer.test.redis");
 
     private static ProjectMaker maker() throws IOException {
-        return new ProjectMaker("0.1.0");
+        return maker(Path.of("target/no-versions"));
+    }
+
+    /** @param versions the copy of what GitHub said */
+    private static ProjectMaker maker(Path versions) throws IOException {
+        String nobody = "http://127.0.0.1:1";
+        return new ProjectMaker(new GitHub(nobody, nobody, nobody, List.of("summer"), versions.toString(), ""));
     }
 
     private static NewProject project(String artifact, String database, String... parts) {
@@ -65,6 +74,7 @@ class ProjectMakerTest {
     }
 
     /**
+     * Projects with Redis are only compiled without {@code -Dsummer.test.redis=<url>}.
      * With {@code -Dprojects.all=true} every combination, which takes some minutes. Do so after changing a file in {@code summer/new}.
      * {@code -Dprojects.all=1/4} is the first quarter of them, to run four at once, each in a copy of this project.
      */
@@ -82,7 +92,8 @@ class ProjectMakerTest {
         }
         else {
             for (String line : List.of("", "examples", "pages data", "pages data examples", "pages login", "data login", "login openapi examples", "client mail jobs",
-                    "pages data login jobs mail openapi client examples docker", "data jobs examples", "pages login examples")) {
+                    "pages data login jobs mail openapi client examples docker", "data jobs examples", "pages login examples",
+                    "redis", "redis examples", "redis login openapi client examples", "pages data redis login jobs mail openapi client examples docker")) {
                 choices.add(line.isEmpty() ? new String[0] : line.split(" "));
             }
         }
@@ -104,18 +115,20 @@ class ProjectMakerTest {
             else if (file.path().endsWith(".java")) java.add(to);
         }
         // only the jars that are in its pom.xml
-        List<String> missing = Stream.of("data", "security", "openapi", "pages", "mail").filter(m -> !parts.contains(m.equals("security") ? "login" : m)).toList();
+        List<String> missing = Stream.of("data", "redis", "security", "openapi", "pages", "mail").filter(m -> !parts.contains(m.equals("security") ? "login" : m)).toList();
         String all = System.getProperty("java.class.path");
         String libraries = Stream.of(all.split(File.pathSeparator)).filter(jar -> !jar.contains("classes") && missing.stream().noneMatch(m -> jar.contains("summer-" + m)))
                 .collect(Collectors.joining(File.pathSeparator));
         compile(java, out, libraries, "lombok.launch.AnnotationProcessorHider$AnnotationProcessor,io.github.b077as.summer.processor.SummerProcessor,"
                 + "io.github.b077as.summer.processor.ClaimProcessor");
         compile(tests, out, out + File.pathSeparator + all, null);
+        if (parts.contains("redis") && REDIS == null) return;
 
         Thread thread = Thread.currentThread();
         ClassLoader before = thread.getContextClassLoader();
         try (var loader = new URLClassLoader(new URL[] {out.toUri().toURL()}, new WithoutThisWebsite(before))) {
             thread.setContextClassLoader(loader);
+            if (parts.contains("redis")) System.setProperty("redis.url", REDIS);        // wins over the project's own
             var summary = new SummaryGeneratingListener();
             LauncherFactory.create().execute(LauncherDiscoveryRequestBuilder.request()
                     .selectors(DiscoverySelectors.selectClass(loader, "com.example.myapp.MyAppTest")).build(), summary);
@@ -124,6 +137,7 @@ class ProjectMakerTest {
             assertEquals("", said.toString());
             assertTrue(summary.getSummary().getTestsSucceededCount() > 0);
         } finally {
+            System.clearProperty("redis.url");
             thread.setContextClassLoader(before);
         }
     }
@@ -232,10 +246,31 @@ class ProjectMakerTest {
     }
 
     @Test
-    void newProjectsUseTheSummerOfThisWebsite() throws IOException {
+    void newProjectsUseTheLatestSummer(@TempDir Path folder) throws IOException {
+        Path versions = Files.writeString(folder.resolve("versions.properties"), "summer=12.3.4\n");
+        assertEquals("12.3.4", maker(versions).version());
+        Path old = Files.writeString(folder.resolve("old.properties"), "summer=0.1.0\n");
+        assertEquals(maker().version(), maker(old).version(), "the files of a new project are written for the Summer of this website");
+        assertTrue(text(maker(versions).files(project("my-app", "h2")), "pom.xml").contains("<artifactId>summer-app</artifactId>\n        <version>12.3.4</version>"));
+
         String pom = Files.readString(Path.of("pom.xml"));
-        String settings = Files.readString(Path.of("src/main/resources/application.properties"));
-        String version = pom.substring(pom.indexOf("<version>") + 9, pom.indexOf("</version>"));
-        assertTrue(settings.contains("projects.summer=" + version + "\n") || settings.contains("projects.summer=" + version + "\r\n"), version);
+        assertEquals(pom.substring(pom.indexOf("<version>") + 9, pom.indexOf("</version>")), maker().version(), "GitHub has not answered yet");
+    }
+
+    @Test
+    void redisHasItsAddressAndItsServer() throws IOException {
+        ProjectMaker maker = maker();
+        List<ProjectFile> files = maker.files(project("my-app", "h2", "redis", "examples"));
+        assertTrue(text(files, "pom.xml").contains("<artifactId>summer-redis</artifactId>"));
+        String properties = text(files, "src/main/resources/application.properties");
+        assertTrue(properties.contains("\nredis.url=redis://localhost:6379\n") && properties.contains("\ncache.store=redis\n"), properties);
+        assertFalse(properties.contains("security.store"), properties);
+        assertTrue(text(maker.files(project("my-app", "h2", "redis", "login")), "src/main/resources/application.properties").contains("\nsecurity.store=redis\n"));
+        assertTrue(text(files, "src/main/java/com/example/myapp/config/Modules.java").contains("        Redis.class,\n"));
+        assertTrue(text(files, "src/main/java/com/example/myapp/service/Views.java").contains("redis.counters("));
+        String compose = text(files, "compose.yaml");
+        assertTrue(compose.contains("127.0.0.1:6379") && !compose.contains("database"), compose);
+        compose = text(maker.files(project("my-app", "mysql", "redis", "data")), "compose.yaml");
+        assertTrue(compose.contains("127.0.0.1:6379") && compose.contains("127.0.0.1:3306") && compose.endsWith("\nvolumes:\n  database:\n"), compose);
     }
 }

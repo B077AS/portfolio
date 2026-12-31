@@ -134,6 +134,18 @@ class JoltTest {
     }
 
     @Test
+    void theSearchAnswersWithAPageOrOnlyTheList() {
+        String page = page("/docs/search?q=structured");
+        assertTrue(page.contains("</html>") && page.contains("value=\"structured\"") && page.contains("href=\"/docs/messaging#json\"") && page.contains("content=\"noindex\""), page);
+        String list = jolt.get("/docs/search?q=structured").header("Accept", "text/html").header("HX-Request", "true").header("HX-Target", "div#results").send().expect(200).text();
+        assertTrue(list.strip().startsWith("<div id=\"results\"") && !list.contains("</html>") && list.contains("href=\"/docs/messaging#json\""), list);
+        String nothing = page("/docs/search?q=%3Cscript%3E");
+        assertTrue(nothing.contains("Nothing found for \"&lt;script&gt;\""), nothing);
+        assertFalse(page("/docs/search").contains("Nothing found"));
+        assertTrue(page("/docs/messaging").contains("<a class=\"find\" href=\"/docs/search\">"));
+    }
+
+    @Test
     void theOtherSiteHasNoneOfIt() {
         TestClient.to(app).get("/docs/tray").header("Accept", "text/html").send().expect(303);
         assertTrue(TestClient.to(app).get("/").send().expect(200).text().contains("https://williamsolari.com/images/og-image.png"));
@@ -161,7 +173,7 @@ class JoltTest {
 
     @Test
     void aRestartAsksForNoVersions() {
-        for (String project : List.of("jolt", "jpack", "parsel", "query-exe", "endpoint-studio", "smartjp")) release(project, "v1.2.3");
+        for (String project : List.of("summer", "jolt", "jpack", "parsel", "query-exe", "endpoint-studio", "smartjp")) release(project, "v1.2.3");
         hourLater();
         assertTrue(page("/").contains("v1.2.3"));
         app.close();
@@ -173,6 +185,19 @@ class JoltTest {
         assertEquals(before, questions.get());
         hourLater();
         assertTrue(page("/").contains("v1.2.4"));
+    }
+
+    @Test
+    void newProjectsFollowTheReleasesOfSummer() {
+        TestClient summer = TestClient.to(app, "summer");
+        release("summer", "12.0.0");
+        hourLater();
+        assertTrue(summer.get("/").send().text().contains("-DarchetypeVersion=12.0.0 "));
+
+        release("summer", "12.1.0");
+        hourLater();
+        String home = summer.get("/").send().text();
+        assertEquals(3, home.split("12\\.1\\.0", -1).length - 1, "the command, the pom.xml below it and the one in the editor");
     }
 
     @Test

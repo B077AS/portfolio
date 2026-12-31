@@ -2,6 +2,7 @@ package com.williamsolari.summer;
 
 import com.williamsolari.Crawl;
 import com.williamsolari.WilliamSolariApplication;
+import com.williamsolari.summer.project.ProjectEditor;
 import com.williamsolari.summer.project.ProjectMaker;
 import com.williamsolari.summer.service.ExampleProject;
 import com.williamsolari.docs.Highlight;
@@ -37,7 +38,7 @@ class SummerSiteTest {
     void theHomePageShowsEveryModule(Container app) {
         String html = home(app);
         String icons = TestClient.to(app, "summer").get("/icons.svg").send().text();
-        for (String m : "starter data security pages scheduler openapi monitor mail client test http".split(" ")) {
+        for (String m : "starter data redis security pages scheduler openapi monitor mail client test http".split(" ")) {
             assertTrue(html.contains("https://github.com/B077AS/summer/tree/master/summer-" + m + "\""), m);
         }
         var used = java.util.regex.Pattern.compile("/icons\\.svg#([\\w-]+)").matcher(html).results().map(m -> m.group(1)).toList();
@@ -48,7 +49,7 @@ class SummerSiteTest {
     @Test
     void theHomePageSaysHowToGetSummer(Container app) {
         String html = home(app);
-        String version = app.get(ProjectMaker.class).getVersion();
+        String version = app.get(ProjectMaker.class).version();
         assertTrue(html.contains("-DarchetypeVersion=" + version + " ") && html.contains("&lt;version&gt;" + version + "&lt;/version&gt;"), html);
     }
 
@@ -56,17 +57,17 @@ class SummerSiteTest {
     @Test
     void theEditorHasTheFilesOfItsDownload(Container app) throws Exception {
         String html = home(app);
-        ExampleProject example = app.get(ExampleProject.class);
-        var shown = example.getSources().stream().collect(java.util.stream.Collectors.toMap(ExampleProject.Source::path, s -> s));
+        ProjectEditor example = app.get(ExampleProject.class).now();
+        var shown = example.getSources().stream().collect(java.util.stream.Collectors.toMap(ProjectEditor.Source::path, s -> s));
         assertEquals(shown.size(), example.getTree().stream().filter(r -> !r.isFolder()).count());
-        assertEquals(java.util.Set.of(-1, 0, 1, 2), shown.values().stream().map(ExampleProject.Source::tab).collect(java.util.stream.Collectors.toSet()));
+        assertEquals(java.util.Set.of(-1, 0, 1, 2), shown.values().stream().map(ProjectEditor.Source::tab).collect(java.util.stream.Collectors.toSet()));
 
         String link = html.substring(html.indexOf("/new/project.zip?"), html.indexOf("\">Download this project")).replace("&amp;", "&");
         try (var in = new java.util.zip.ZipInputStream(new java.io.ByteArrayInputStream(TestClient.to(app, "summer").get(link).send().expect(200).body()))) {
             for (var entry = in.getNextEntry(); entry != null; entry = in.getNextEntry()) {
                 var source = shown.remove(entry.getName().substring("beach-notes/".length()));
                 assertNotNull(source, entry.getName());
-                String code = source.pieces().stream().map(ExampleProject.Piece::code).collect(java.util.stream.Collectors.joining("\n"));
+                String code = source.pieces().stream().map(ProjectEditor.Piece::code).collect(java.util.stream.Collectors.joining("\n"));
                 assertTrue(html.contains("id=\"" + source.id() + "\"") && source.pieces().stream().allMatch(p -> html.contains(p.code())), source.path());
                 String text = code.replaceAll("<[^>]*>", "").replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"").replace("&amp;", "&");
                 assertEquals(new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).stripTrailing(), text, source.path());
@@ -129,7 +130,7 @@ class SummerSiteTest {
         TestClient site = TestClient.to(app, "summer");
         String page = site.get("/docs/search?q=pool").header("Accept", "text/html").send().expect(200).text();
         assertTrue(page.contains("</html>") && page.contains("value=\"pool\"") && page.contains("/docs/settings#dbpoolsize"), page);
-        String list = site.get("/docs/search?q=pool").header("Accept", "text/html").header("HX-Request", "true").header("HX-Target", "results").send().expect(200).text();
+        String list = site.get("/docs/search?q=pool").header("Accept", "text/html").header("HX-Request", "true").header("HX-Target", "div#results").send().expect(200).text();
         assertTrue(list.strip().startsWith("<div id=\"results\"") && !list.contains("</html>") && list.contains("/docs/settings#dbpoolsize"), list);
         String nothing = site.get("/docs/search?q=%3Cscript%3E").header("Accept", "text/html").send().expect(200).text();
         assertTrue(nothing.contains("Nothing found for \"&lt;script&gt;\""), nothing);
@@ -141,11 +142,13 @@ class SummerSiteTest {
         String page = site.get("/new").header("Accept", "text/html").send().expect(200).text();
         assertTrue(page.contains("my-app.zip, 11 files") && page.contains("placeholder=\"com.example.myapp\""), page);
         assertTrue(page.contains("<link rel=\"canonical\" href=\"https://summer.williamsolari.com/new\">"), page);
+        String redis = site.get("/new?artifact=my-app&with=redis").header("Accept", "text/html").send().expect(200).text();
+        assertTrue(page.contains("value=\"redis\"") && redis.contains("with=redis"), redis);
         String first = site.get("/new/files").header("Accept", "text/html").send().expect(200).text();
         assertTrue(first.contains("HelloController.java") && !first.contains("NotesController.java"), first);
 
         String choice = "artifact=beach-shop&group=org.beach&title=&packageName=&port=9000&with=login&with=data&database=postgresql";
-        String files = site.get("/new?" + choice).header("Accept", "text/html").header("HX-Request", "true").header("HX-Target", "result").send().expect(200).text();
+        String files = site.get("/new?" + choice).header("Accept", "text/html").header("HX-Request", "true").header("HX-Target", "div#result").send().expect(200).text();
         assertTrue(files.strip().startsWith("<div class=\"result\" id=\"result\"") && !files.contains("</html>") && files.contains("beach-shop.zip"), files);
         String link = files.substring(files.indexOf("/new/files?")).split("\"", 2)[0].replace("&amp;", "&");
         String inside = site.get(link).header("Accept", "text/html").header("Summer-Modal", "1").send().expect(200).text();

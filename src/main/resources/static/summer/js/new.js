@@ -76,7 +76,7 @@
         setTimeout(function () { share.textContent = 'Share'; }, 1500);
     });
 
-    document.body.addEventListener('htmx:afterSwap', function () {
+    document.body.addEventListener('htmx:after:swap', function () {
         var result = document.getElementById('result');
         if (result.querySelector('.wrong')) return;
         form.elements.title.placeholder = result.dataset.title;

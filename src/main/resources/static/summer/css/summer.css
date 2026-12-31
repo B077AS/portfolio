@@ -514,13 +514,6 @@ html:not(.js) .picker { display: block; position: static; width: auto; margin: 1
     .docs-page .brand > span { display: none; }
 }
 
-/* from page to page: a short, soft fade. The header and the list of the docs stand still */
-@media (prefers-reduced-motion: no-preference) {
-    @view-transition { navigation: auto; }
-    .docs-top { view-transition-name: header; }
-    .docs-side nav { view-transition-name: docs-list; }
-    ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: .15s; }
-}
 @media (prefers-reduced-motion: reduce) {
     .side, .side::backdrop { transition: none; }
 }

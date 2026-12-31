@@ -44,7 +44,7 @@ public class ProjectEditor {
      * @param open   the names of the files with a tab at the beginning. The first one is shown
      * @param closed how the folders end that are closed at the beginning
      */
-    protected ProjectEditor(ProjectMaker maker, NewProject project, List<String> open, List<String> closed) {
+    public ProjectEditor(ProjectMaker maker, NewProject project, List<String> open, List<String> closed) {
         this.project = project;
         Map<String, ProjectFile> files = maker.files(project).stream()
                 .collect(Collectors.toMap(ProjectFile::path, Function.identity(), (a, b) -> a, TreeMap::new));

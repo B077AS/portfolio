@@ -6,7 +6,7 @@
     <parent>
         <groupId>io.github.b077as.summer</groupId>
         <artifactId>summer-app</artifactId>
-        <version>0.1.0</version>
+        <version>0.2.0</version>
         <relativePath/>
     </parent>
 
@@ -14,36 +14,111 @@
     <artifactId>portfolio</artifactId>
     <version>0.0.1</version>
 
+    <properties>
+        <commonmark.version>0.33.0</commonmark.version>
+    </properties>
+
     <dependencies>
-        <dependency><groupId>io.github.b077as.summer</groupId><artifactId>summer-starter</artifactId></dependency>
-        <dependency><groupId>io.github.b077as.summer</groupId><artifactId>summer-security</artifactId></dependency>
-        <dependency><groupId>io.github.b077as.summer</groupId><artifactId>summer-pages</artifactId></dependency>
-        <dependency><groupId>io.github.b077as.summer</groupId><artifactId>summer-mail</artifactId></dependency>
-        <dependency><groupId>io.github.b077as.summer</groupId><artifactId>summer-scheduler</artifactId></dependency>
-        <dependency><groupId>io.github.b077as.summer</groupId><artifactId>summer-client</artifactId></dependency>
-        <dependency><groupId>org.commonmark</groupId><artifactId>commonmark</artifactId><version>0.30.0</version></dependency>
-        <dependency><groupId>org.commonmark</groupId><artifactId>commonmark-ext-gfm-tables</artifactId><version>0.30.0</version></dependency>
-        <dependency><groupId>org.projectlombok</groupId><artifactId>lombok</artifactId></dependency>
-        <dependency><groupId>io.github.b077as.summer</groupId><artifactId>summer-test</artifactId><scope>test</scope></dependency>
-        <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId></dependency>
-        <!-- what the projects of "New project" use: the tests build and run some of them -->
-        <dependency><groupId>io.github.b077as.summer</groupId><artifactId>summer-data</artifactId><scope>test</scope></dependency>
-        <dependency><groupId>io.github.b077as.summer</groupId><artifactId>summer-openapi</artifactId><scope>test</scope></dependency>
-        <dependency><groupId>io.github.b077as.summer</groupId><artifactId>summer-processor</artifactId><version>${summer.version}</version><scope>test</scope></dependency>
-        <dependency><groupId>org.junit.platform</groupId><artifactId>junit-platform-launcher</artifactId><version>${junit.version}</version><scope>test</scope></dependency>
-        <dependency><groupId>com.h2database</groupId><artifactId>h2</artifactId><version>2.3.232</version><scope>test</scope></dependency>
+        <dependency>
+            <groupId>io.github.b077as.summer</groupId>
+            <artifactId>summer-starter</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.github.b077as.summer</groupId>
+            <artifactId>summer-security</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.github.b077as.summer</groupId>
+            <artifactId>summer-pages</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.github.b077as.summer</groupId>
+            <artifactId>summer-mail</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.github.b077as.summer</groupId>
+            <artifactId>summer-scheduler</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.github.b077as.summer</groupId>
+            <artifactId>summer-client</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.commonmark</groupId>
+            <artifactId>commonmark</artifactId>
+            <version>${commonmark.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.commonmark</groupId>
+            <artifactId>commonmark-ext-gfm-tables</artifactId>
+            <version>${commonmark.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>io.github.b077as.summer</groupId>
+            <artifactId>summer-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+        </dependency>
+
+        <!-- Only for the tests: what the projects of "New project" use. The tests build and run some of them. -->
+        <dependency>
+            <groupId>io.github.b077as.summer</groupId>
+            <artifactId>summer-data</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.github.b077as.summer</groupId>
+            <artifactId>summer-openapi</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.github.b077as.summer</groupId>
+            <artifactId>summer-redis</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.github.b077as.summer</groupId>
+            <artifactId>summer-processor</artifactId>
+            <version>${summer.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.platform</groupId>
+            <artifactId>junit-platform-launcher</artifactId>
+            <version>${junit.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <version>2.6.260</version>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
         <resources>
-            <resource><directory>src/main/resources</directory></resource>
-            <resource><directory>target/web</directory></resource>    <!-- fonts and icons, made by scripts/web-assets.js -->
+            <resource>
+                <directory>src/main/resources</directory>
+            </resource>
+            <!-- fonts and icons, made by scripts/web-assets.js -->
+            <resource>
+                <directory>target/web</directory>
+            </resource>
         </resources>
         <plugins>
             <plugin>
                 <groupId>com.github.eirslett</groupId>
                 <artifactId>frontend-maven-plugin</artifactId>
-                <version>2.0.0</version>
+                <version>2.0.2</version>
                 <configuration>
                     <nodeVersion>v20.11.1</nodeVersion>
                     <npmVersion>10.2.4</npmVersion>
@@ -51,17 +126,27 @@
                 <executions>
                     <execution>
                         <id>node</id>
-                        <goals><goal>install-node-and-npm</goal></goals>
+                        <goals>
+                            <goal>install-node-and-npm</goal>
+                        </goals>
                     </execution>
                     <execution>
                         <id>npm install</id>
-                        <goals><goal>npm</goal></goals>
-                        <configuration><arguments>install</arguments></configuration>
+                        <goals>
+                            <goal>npm</goal>
+                        </goals>
+                        <configuration>
+                            <arguments>install</arguments>
+                        </configuration>
                     </execution>
                     <execution>
                         <id>fonts and icons</id>
-                        <goals><goal>npm</goal></goals>
-                        <configuration><arguments>run web-assets</arguments></configuration>
+                        <goals>
+                            <goal>npm</goal>
+                        </goals>
+                        <configuration>
+                            <arguments>run web-assets</arguments>
+                        </configuration>
                     </execution>
                 </executions>
             </plugin>

@@ -30,11 +30,11 @@ public final class Highlight {
     /** @param language as after the three backticks of a Markdown file. An unknown one gets no colours */
     public static String html(String code, String language) {
         return switch (language) {
-            case "java", "js", "json" -> html(code, JAVA);
+            case "java", "js", "ts", "json" -> html(code, JAVA);
             case "html", "xml" -> html(code, MARKUP);
             case "properties" -> html(code, PROPERTIES);
             case "sql" -> html(code, SQL);
-            case "sh" -> html(code, SHELL);
+            case "sh", "shell" -> html(code, SHELL);
             default -> escape(code);
         };
     }

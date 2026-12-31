@@ -26,12 +26,16 @@
     </script>
 
     <div class="wrap docs">
-        <aside class="side" aria-label="Documentation">
-            <block sm-each="g : groups">
-                <h4>{g.name}</h4>
-                <a sm-each="p : g.pages" href="{p.path}" sm-class.on="p.slug == doc.slug" aria-current="{p.slug == doc.slug}">{p.title}</a>
-            </block>
-        </aside>
+        <div class="side-col">
+            <!-- a link to the search page, which jolt.js turns into a window over this one -->
+            <a class="find" href="/docs/search"><i class="mdi mdi-magnify" aria-hidden="true"></i><span>Search the docs</span><kbd aria-hidden="true">Ctrl K</kbd></a>
+            <sm-doc-side groups="{groups}" current="{doc.slug}"/>
+            <dialog class="finder" aria-label="Search the docs">
+                <sm-search-form><button type="button" aria-label="Close the search"><i class="mdi mdi-close" aria-hidden="true"></i></button></sm-search-form>
+                <div class="hits"></div>
+                <p class="sr-only" role="status"></p>
+            </dialog>
+        </div>
 
         <article class="doc">
             <div class="kicker">{doc.group}</div>
