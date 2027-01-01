@@ -3,6 +3,7 @@ package com.williamsolari.jolt;
 import com.williamsolari.Crawl;
 import com.williamsolari.WilliamSolariApplication;
 import com.williamsolari.jolt.service.JoltDocs;
+import com.williamsolari.jolt.service.JpackDocs;
 import io.github.b077as.json.Json77;
 import io.github.b077as.json.JsonObject;
 import io.github.b077as.summer.core.Container;
@@ -63,7 +64,8 @@ class JoltTest {
         String address = "http://127.0.0.1:" + githubServer.port();
         app = Summer.builder(WilliamSolariApplication.class).property("server.enabled", "false").property("mail.capture", "true")
                 .property("scheduler.manual", "true").property("github.api", address).property("github.files", address).property("github.token", "secret").property("github.copy", data.resolve("versions.properties").toString())
-                .property("github.zips", address).property("docs.summer.folder", "src/test/docs").property("docs.jolt.folder", "src/test/jolt-docs").start();
+                .property("github.zips", address).property("docs.summer.folder", "src/test/docs").property("docs.jolt.folder", "src/test/jolt-docs")
+                .property("docs.jpack.folder", "src/test/jpack-docs").start();
         jolt = TestClient.to(app, "jolt");
     }
 
@@ -90,6 +92,7 @@ class JoltTest {
     void everyLinkLeadsSomewhere() {
         Map<String, String> pages = Crawl.of(jolt);
         for (var d : app.get(JoltDocs.class).now().all()) assertTrue(pages.containsKey(d.path()), d.path());
+        for (var d : app.get(JpackDocs.class).now().all()) assertTrue(pages.containsKey(d.path()), d.path());
     }
 
     @Test
@@ -98,7 +101,7 @@ class JoltTest {
         assertTrue(jolt.get("/robots.txt").send().expect(200).text().contains("Sitemap: https://jolt.williamsolari.com/sitemap.xml"));
         var addresses = Pattern.compile("<loc>https://jolt\\.williamsolari\\.com(/[^<]*)</loc><lastmod>\\d{4}-\\d\\d-\\d\\d</lastmod>").matcher(sitemap)
                 .results().map(m -> m.group(1)).toList();
-        assertEquals(app.get(JoltDocs.class).now().all().size() + 5, addresses.size());
+        assertEquals(app.get(JoltDocs.class).now().all().size() + app.get(JpackDocs.class).now().all().size() + 5, addresses.size());
         Set<String> titles = new HashSet<>();
         for (String path : addresses) {
             String html = page(path);
@@ -111,13 +114,13 @@ class JoltTest {
 
     @Test
     void pagesThatMovedSayWhereTo() {
-        Map.of("/docs", "/docs/getting-started", "/parsel", "/projects#parsel", "/docs/tray/", "/docs/tray").forEach((from, to) ->
+        Map.of("/docs", "/docs/getting-started", "/jpack/docs", "/jpack/docs/getting-started", "/parsel", "/projects#parsel", "/docs/tray/", "/docs/tray").forEach((from, to) ->
                 assertEquals(to, jolt.get(from).header("Accept", "text/html").send().expect(308).header("Location"), from));
     }
 
     @Test
     void anUnknownPageIsA404ThatIsNotIndexed() {
-        for (String path : new String[] {"/nothing", "/docs/nothing", "//evil.example/", "/jolt/docs/tray.html", "/docs/%2e%2e"}) {
+        for (String path : new String[] {"/nothing", "/docs/nothing", "/jpack/docs/nothing", "/jpack/docs/messaging", "//evil.example/", "/jolt/docs/tray.html", "/docs/%2e%2e"}) {
             var answer = jolt.get(path).header("Accept", "text/html").send();
             assertTrue(answer.status() == 404 || answer.status() == 400, path + " " + answer.status());
             assertNull(answer.header("Location"), path);
@@ -131,6 +134,19 @@ class JoltTest {
         assertTrue(html.contains("<h2 id=\"json\">2. Structured data</h2>") && html.contains("<div class=\"callout\">\n<p>Press <kbd>F5</kbd>.</p>"), html);
         assertTrue(html.contains("<code>a</code><br><code>b</code>") && html.contains("\"dateModified\":\"2026-12-08\""), html);
         assertTrue(page("/docs/getting-started").contains("data-lang=\"java\" data-file=\"build.gradle.kts\"") && page("/docs/getting-started").contains("href=\"/docs/messaging#json\""));
+    }
+
+    @Test
+    void jpackHasDocsOfItsOwn() {
+        String html = page("/jpack/docs/getting-started");
+        assertTrue(html.contains("<title>Getting started - jpack documentation</title>") && html.contains("href=\"/jpack/docs/launcher#hand-over\""), html);
+        assertTrue(html.contains("<a class=\"find\" href=\"/jpack/docs/search\">") && html.contains("action=\"/jpack/docs/search\""), html);
+        assertTrue(html.contains("href=\"https://github.com/B077AS/jpack\"") && !html.contains("href=\"/docs/launcher"), html);
+        String found = jolt.get("/jpack/docs/search?q=startAfterExit").header("Accept", "text/html").send().expect(200).text();
+        assertTrue(found.contains("href=\"/jpack/docs/launcher#hand-over\""), found);
+        assertTrue(page("/docs/search?q=startAfterExit").contains("Nothing found"), "the docs of Jolt are searched alone");
+        String landing = page("/jpack");
+        assertTrue(landing.contains("<a href=\"/jpack/docs/silent-updates\">Silent updates</a>"), landing);
     }
 
     @Test
@@ -163,7 +179,8 @@ class JoltTest {
         hourLater();
         assertTrue(page("/").contains("<span class=\"chip\">v1.2.3</span>") && page("/").contains("\"softwareVersion\":\"1.2.3\""), page("/"));
         assertTrue(page("/docs/getting-started").contains("jolt-core:1.2.3"));
-        assertTrue(page("/jpack").contains("&lt;version&gt;<span>0.9.0</span>"));
+        assertTrue(page("/jpack").contains("<span class=\"chip\">jpack v0.9.0</span>") && !page("/jpack").contains("v1.2.3</span>"));
+        assertTrue(page("/jpack/docs/getting-started").contains("&lt;version&gt;0.9.0&lt;/version&gt;"));
         assertFalse(page("/projects").contains("<small>v&lt;") || page("/projects").contains("<b>1</b>"));
 
         github.clear();                                    // GitHub is away: what was known stays

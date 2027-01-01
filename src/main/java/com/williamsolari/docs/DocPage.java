@@ -12,8 +12,9 @@ import java.util.Optional;
  * @param updated  the day of the last change, if the page says it
  * @param html     the text
  * @param sections the parts of the text, each under its heading. The first has none
+ * @param base     the address in front of the slug, such as {@code /docs/}
  */
-public record DocPage(String slug, String title, String group, String description, int position, Optional<LocalDate> updated, String html, List<Section> sections) {
+public record DocPage(String slug, String title, String group, String description, int position, Optional<LocalDate> updated, String html, List<Section> sections, String base) {
     /**
      * @param level 2 for a heading, 3 for one below it, 0 for the text before the first
      * @param text  without any markup, for the search
@@ -22,7 +23,7 @@ public record DocPage(String slug, String title, String group, String descriptio
     }
 
     public String path() {
-        return "/docs/" + slug;
+        return base + slug;
     }
 
     /** What "On this page" lists. */

@@ -37,75 +37,104 @@
     }
     </script>
 
-    <div class="wrap phero">
-        <div class="kicker">Companion project</div>
-        <h1>jpack, updates for Java desktop apps, <em>made to fit Jolt.</em></h1>
-        <p class="lead">An app ships once and then needs fixing again and again. jpack puts a small native program next to your app. It downloads each new release in the background, checks it, swaps the files in while nothing is running, and starts the new version. The jars, the bundled Java runtime and every other file.</p>
-        <div class="facts">
-            <div><b>The whole app</b><span>jars, Java runtime, assets, even the updater itself</span></div>
-            <div><b>Only what changed</b><span>a part that did not change is never downloaded again</span></div>
-            <div><b>No admin rights</b><span>per-user installs, no store, no Java on the machine</span></div>
-            <div><b>Plain files</b><span>a GitHub release is enough to host your updates</span></div>
-        </div>
-        <div class="hero-links" style="margin-top:26px">
-            <a class="textlink" style="margin-top:0" href="{links.jpack}" rel="noopener">jpack on GitHub <i class="mdi mdi-arrow-right" aria-hidden="true"></i></a>
-            <a class="textlink" style="margin-top:0" href="{links.jpackCentral}" rel="noopener">Maven Central<span sm-if="jolt.jpackVersion"> (v{jolt.jpackVersion})</span> <i class="mdi mdi-arrow-right" aria-hidden="true"></i></a>
+    <div class="jpage">
+    <div class="jhero">
+        <!-- the name updates itself, one letter at a time: jolt.js -->
+        <svg class="jmark" viewBox="0 0 691 166" role="img" aria-label="jpack">
+            <clipPath id="jm0"><rect x="-2" width="134" height="166"/></clipPath>
+            <g class="letter" clip-path="url(#jm0)">
+                <rect x="-2" width="134" height="166" fill="transparent"/>
+                <path class="in" fill-rule="evenodd" d="M45.1 0L136.6 0L136.6 63.4L109.3 88.9L109.3 111.4L109.1 115.6L108.6 119.9L107.8 124.1L106.6 128.2L105.1 132.3L103.3 136.2L101.2 139.9L98.9 143.5L96.2 146.8L93.3 150L90.1 152.9L86.8 155.6L83.2 157.9L79.5 160L75.6 161.8L71.5 163.3L67.4 164.5L63.2 165.3L58.9 165.8L54.6 166L50.4 165.8L46.1 165.3L41.9 164.5L37.8 163.3L33.7 161.8L29.8 160L26.1 157.9L22.5 155.6L19.2 152.9L16 150L13.1 146.8L10.4 143.5L8.1 139.9L6 136.2L4.2 132.3L2.7 128.2L1.5 124.1L0.7 119.9L0.2 115.6L0 111.4L35 111.4L35.1 112.9L35.2 114.4L35.5 115.9L36 117.4L36.5 118.9L37.1 120.3L37.9 121.6L38.8 122.9L39.7 124.1L40.8 125.2L41.9 126.3L43.1 127.2L44.4 128.1L45.7 128.9L47.1 129.5L48.6 130L50.1 130.5L51.6 130.8L53.1 130.9L54.6 131L56.2 130.9L57.7 130.8L59.2 130.5L60.7 130L62.2 129.5L63.6 128.9L64.9 128.1L66.2 127.2L67.4 126.3L68.5 125.2L69.6 124.1L70.5 122.9L71.4 121.6L72.2 120.3L72.8 118.9L73.3 117.4L73.8 115.9L74.1 114.4L74.2 112.9L74.3 111.4L74.3 74.9L101.6 49.4L101.6 35L45.1 35Z"/>
+                <path class="out" fill-rule="evenodd" d="M45.1 0L136.6 0L136.6 63.4L109.3 88.9L109.3 111.4L109.1 115.6L108.6 119.9L107.8 124.1L106.6 128.2L105.1 132.3L103.3 136.2L101.2 139.9L98.9 143.5L96.2 146.8L93.3 150L90.1 152.9L86.8 155.6L83.2 157.9L79.5 160L75.6 161.8L71.5 163.3L67.4 164.5L63.2 165.3L58.9 165.8L54.6 166L50.4 165.8L46.1 165.3L41.9 164.5L37.8 163.3L33.7 161.8L29.8 160L26.1 157.9L22.5 155.6L19.2 152.9L16 150L13.1 146.8L10.4 143.5L8.1 139.9L6 136.2L4.2 132.3L2.7 128.2L1.5 124.1L0.7 119.9L0.2 115.6L0 111.4L35 111.4L35.1 112.9L35.2 114.4L35.5 115.9L36 117.4L36.5 118.9L37.1 120.3L37.9 121.6L38.8 122.9L39.7 124.1L40.8 125.2L41.9 126.3L43.1 127.2L44.4 128.1L45.7 128.9L47.1 129.5L48.6 130L50.1 130.5L51.6 130.8L53.1 130.9L54.6 131L56.2 130.9L57.7 130.8L59.2 130.5L60.7 130L62.2 129.5L63.6 128.9L64.9 128.1L66.2 127.2L67.4 126.3L68.5 125.2L69.6 124.1L70.5 122.9L71.4 121.6L72.2 120.3L72.8 118.9L73.3 117.4L73.8 115.9L74.1 114.4L74.2 112.9L74.3 111.4L74.3 74.9L101.6 49.4L101.6 35L45.1 35Z"/>
+            </g>
+            <clipPath id="jm1"><rect x="149.6" width="124" height="166"/></clipPath>
+            <g class="letter" clip-path="url(#jm1)">
+                <rect x="149.6" width="124" height="166" fill="transparent"/>
+                <path class="in" fill-rule="evenodd" d="M151.6 0L236.6 0L271.6 35L271.6 78L236.6 113L186.6 113L186.6 166L151.6 166ZM186.6 35L222.6 35L236.6 49L236.6 64L222.6 78L186.6 78Z"/>
+                <path class="out" fill-rule="evenodd" d="M151.6 0L236.6 0L271.6 35L271.6 78L236.6 113L186.6 113L186.6 166L151.6 166ZM186.6 35L222.6 35L236.6 49L236.6 64L222.6 78L186.6 78Z"/>
+            </g>
+            <clipPath id="jm2"><rect x="284" width="132" height="166"/></clipPath>
+            <g class="letter" clip-path="url(#jm2)">
+                <rect x="284" width="132" height="166" fill="transparent"/>
+                <path class="in" fill-rule="evenodd" d="M286 166L286 35L321 0L379 0L414 35L414 166L379 166L379 121L321 121L321 166ZM321 49L335 35L365 35L379 49L379 86L321 86Z"/>
+                <path class="out" fill-rule="evenodd" d="M286 166L286 35L321 0L379 0L414 35L414 166L379 166L379 121L321 121L321 166ZM321 49L335 35L365 35L379 49L379 86L321 86Z"/>
+            </g>
+            <clipPath id="jm3"><rect x="427" width="124" height="166"/></clipPath>
+            <g class="letter" clip-path="url(#jm3)">
+                <rect x="427" width="124" height="166" fill="transparent"/>
+                <path class="in" fill-rule="evenodd" d="M464 0L549 0L549 35L479 35L464 50L464 116L479 131L549 131L549 166L464 166L429 131L429 35Z"/>
+                <path class="out" fill-rule="evenodd" d="M464 0L549 0L549 35L479 35L464 50L464 116L479 131L549 131L549 166L464 166L429 131L429 35Z"/>
+            </g>
+            <clipPath id="jm4"><rect x="562" width="123" height="166"/></clipPath>
+            <g class="letter" clip-path="url(#jm4)">
+                <rect x="562" width="123" height="166" fill="transparent"/>
+                <path class="in" fill-rule="evenodd" d="M564 0L599 0L599 63L615 63L648 30L648 0L683 0L683 44L644 83L683 122L683 166L648 166L648 136L615 103L599 103L599 166L564 166Z"/>
+                <path class="out" fill-rule="evenodd" d="M564 0L599 0L599 63L615 63L648 30L648 0L683 0L683 44L644 83L683 122L683 166L648 166L648 136L615 103L599 103L599 166L564 166Z"/>
+            </g>
+        </svg>
+        <h1>Updates for Java desktop apps. <em>Only what changed gets replaced.</em></h1>
+        <div class="jgo">
+            <a class="btn primary" href="/jpack/docs/getting-started">Get started</a>
+            <a class="textlink" href="{links.jpack}" rel="noopener">GitHub <i class="mdi mdi-arrow-right" aria-hidden="true"></i></a>
         </div>
     </div>
 
-    <section class="rule pad-top" aria-labelledby="why-title">
-        <div class="wrap">
-            <div class="kicker">Why it matters</div>
-            <h2 class="t" id="why-title">A Java app is easy to build and awkward to update.</h2>
-            <div class="feat">
-                <div><i class="mdi mdi-hammer-wrench ic" aria-hidden="true"></i><h3>It cannot replace itself</h3><p>A running Java program holds its jars open, and on Windows a file in use cannot be swapped. An app that tries to update itself in place ends up needing a second program to do it. jpack is that program, done once and done carefully.</p></div>
-                <div><i class="mdi mdi-package-variant-closed ic" aria-hidden="true"></i><h3>Shipping a runtime has a cost</h3><p>Bundling Java is the best thing for your users: nothing to install, and the version you tested. But a one-line fix should not mean a new 30 MB installer for everyone, and that is what a plain installer gives you.</p></div>
-                <div><i class="mdi mdi-cloud-download-outline ic" aria-hidden="true"></i><h3>The JDK stops at the first install</h3><p><code>jpackage</code> builds the install folder and the installer. Nothing in the JDK gets the <em>second</em> release onto the machine. jpack starts exactly where it stops.</p></div>
-            </div>
-        </div>
-    </section>
-
-    <section class="rule pad-top" aria-labelledby="good-title">
-        <div class="wrap">
-            <div class="kicker">What you get</div>
-            <h2 class="t" id="good-title">Updates that users do not have to think about.</h2>
-            <div class="feat">
-                <div><i class="mdi mdi-update ic" aria-hidden="true"></i><h3>Updates everything</h3><p>Your jars, the Java runtime, native libraries, assets, plugins, the launcher and the stub itself. A new Java version is just another part of a release.</p></div>
-                <div><i class="mdi mdi-puzzle-outline ic" aria-hidden="true"></i><h3>Downloads only what changed</h3><p>A release is a set of parts, each with its own hash. A new jar costs the jar and nothing else, so a bugfix can be a few megabytes instead of the whole app.</p></div>
-                <div><i class="mdi mdi-swap-horizontal ic" aria-hidden="true"></i><h3>Atomic swaps</h3><p>New files are unpacked next to the old ones, then switched in with folder renames that take milliseconds. A power cut halfway is finished on the next start. The app never runs half old and half new.</p></div>
-                <div><i class="mdi mdi-backup-restore ic" aria-hidden="true"></i><h3>Rolls itself back</h3><p>The previous version is kept until the new one has started. A release that cannot start is taken out again automatically and is not offered a second time.</p></div>
-                <div><i class="mdi mdi-shield-check-outline ic" aria-hidden="true"></i><h3>Verified and resumable</h3><p>https only, and every part is checked against its SHA-256 before it is used. A cut-off download continues with an HTTP range request instead of starting over.</p></div>
-                <div><i class="mdi mdi-palette-outline ic" aria-hidden="true"></i><h3>You draw the interface</h3><p>jpack only reports numbers: checking, 42%, ready. Show them in a launcher window, in the app, or nowhere. With the background policy there is no update code at all.</p></div>
-            </div>
-        </div>
-    </section>
-
-    <section class="rule pad-top" aria-labelledby="how-title">
+    <section class="rule" aria-labelledby="how-title">
         <div class="wrap">
             <div class="kicker">How an update happens</div>
             <h2 class="t" id="how-title">Only one program ever starts your app, and it is not Java.</h2>
-            <p class="lead">That is the whole trick. The stub, a native program of about 1 MB on Windows and 2 MB on Linux, starts your app on its own runtime and waits. While no Java process is running, nothing is ever replaced under a live JVM: not the jars, not the runtime, not the launcher.</p>
-            <div class="arch">
-                <div class="box"><h3>Your release</h3><ul><li>A manifest, <code>jpack-windows-x64.json</code></li><li>One zip per part</li><li>Plain files on any HTTPS host</li></ul></div>
-                <div class="arr"><div><b>&#8646;</b><br>GET and Range</div></div>
-                <div class="box mid"><h3>The stub</h3><ul><li>Checks and downloads</li><li>Verifies every part</li><li>Swaps files, starts programs</li></ul></div>
-                <div class="arr"><div><b>&#8646;</b><br>local, with a token</div></div>
-                <div class="box"><h3>Your program</h3><ul><li>The app, or a launcher</li><li>Asks and shows progress</li><li>Or no code at all</li></ul></div>
-            </div>
-            <ol class="note" style="margin-top:28px;padding-left:20px;line-height:1.7">
-                <li><strong>Start.</strong> The stub finishes any swap an earlier run left half done, then swaps in a release that is waiting.</li>
-                <li><strong>Run.</strong> It starts your app (or your launcher) on the installed runtime and waits. With the <code>background</code> policy it also looks for updates a few seconds after the start, and then every few hours.</li>
-                <li><strong>Download.</strong> The new release is fetched and unpacked next to the running files. Your program, or the stub itself, does this while the user works.</li>
-                <li><strong>Swap.</strong> When the program exits, the stub switches the files in and starts the new version.</li>
-                <li><strong>Trial.</strong> A release that was just swapped in is on trial. If its first start fails before it says hello, the old files are put back.</li>
+            <ol class="steps">
+                <li><span>01</span><h3>Start</h3><p>The stub swaps in a release that is waiting, then starts your app on its own runtime.</p></li>
+                <li><span>02</span><h3>Check</h3><p>It, or your app, looks at the manifest on your host.</p></li>
+                <li><span>03</span><h3>Download</h3><p>Only the changed parts, checked against their SHA-256, while the user works.</p></li>
+                <li><span>04</span><h3>Swap</h3><p>Once nothing is running: folder renames that take milliseconds.</p></li>
+                <li><span>05</span><h3>Trial</h3><p>A release that cannot start is rolled back and not offered again.</p></li>
             </ol>
+            <a class="textlink" href="/jpack/docs/how-it-works">How it works <i class="mdi mdi-arrow-right" aria-hidden="true"></i></a>
         </div>
     </section>
 
-    <section class="rule pad-top" aria-labelledby="jolt-title">
+    <section class="rule" aria-labelledby="ways-title">
+        <div class="wrap">
+            <div class="kicker">Your choice</div>
+            <h2 class="t" id="ways-title">Three ways it can feel to your user.</h2>
+            <div class="ways">
+                <div class="way">
+                    <div class="stage" aria-hidden="true">nothing on screen</div>
+                    <div class="text">
+                        <h3>Silent</h3>
+                        <p>The stub downloads in the background and the next start is the new version. No update code.</p>
+                        <a class="textlink" href="/jpack/docs/silent-updates">Silent updates <i class="mdi mdi-arrow-right" aria-hidden="true"></i></a>
+                    </div>
+                </div>
+                <div class="way">
+                    <div class="stage" aria-hidden="true">
+                        <div class="win"><img src="/img/jpack.svg" alt="" width="30" height="30">Downloading 1.2.0 · 42%<div class="bar"><i></i></div></div>
+                    </div>
+                    <div class="text">
+                        <h3>With a launcher</h3>
+                        <p>Your own window checks, shows progress and hands over to the app in the same launch.</p>
+                        <a class="textlink" href="/jpack/docs/launcher">With a launcher <i class="mdi mdi-arrow-right" aria-hidden="true"></i></a>
+                    </div>
+                </div>
+                <div class="way">
+                    <div class="stage" aria-hidden="true">
+                        <div class="win">Version 1.2.0 is ready.<span class="fake">Restart to update</span></div>
+                    </div>
+                    <div class="text">
+                        <h3>Inside the app</h3>
+                        <p>The app downloads while the user works, then offers a restart.</p>
+                        <a class="textlink" href="/jpack/docs/in-app">Inside the app <i class="mdi mdi-arrow-right" aria-hidden="true"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="rule" aria-labelledby="jolt-title">
         <div class="wrap">
             <div class="kicker">With Jolt</div>
-            <h2 class="t" id="jolt-title">Five places where jpack and Jolt meet.</h2>
+            <h2 class="t" id="jolt-title">Made to fit Jolt.</h2>
             <p class="lead">jpack works with JavaFX, Swing or anything that runs on the JVM. These parts fit a Jolt app especially well, because Jolt already knows how to stay small, talk to a page and call into the system from any thread.</p>
 
             <div class="explorer" data-explorer>
@@ -185,76 +214,28 @@ if (exe != null) \{
         </div>
     </section>
 
-    <section class="rule pad-top" aria-labelledby="fit-title">
+    <section class="rule" aria-labelledby="docs-title" sm-if="groups.size() > 0">
         <div class="wrap">
-            <div class="kicker">Why they suit each other</div>
-            <h2 class="t" id="fit-title">Jolt keeps the app small. jpack keeps it current.</h2>
-            <div class="feat">
-                <div><i class="mdi mdi-feather ic" aria-hidden="true"></i><h3>Small stays small</h3><p>A Jolt app has no bundled browser, so with its own Java runtime it is about 32 MB. jpack builds that runtime for you with <code>jlink</code>, picks the modules with <code>jdeps</code>, and from then on an update moves only the part that changed.</p></div>
-                <div><i class="mdi mdi-rocket-launch-outline ic" aria-hidden="true"></i><h3>Java can move on</h3><p>Jolt follows current Java. When you move to a newer JDK, build with it and publish: installed apps download the new runtime as just another part and swap it in with the app, even from a launcher that is still running on the old one.</p></div>
-                <div><i class="mdi mdi-application-outline ic" aria-hidden="true"></i><h3>Looks like your app</h3><p>On Windows the stub and a renamed copy of <code>javaw.exe</code> carry your icon and name, so the task manager, taskbar and Explorer say "Notes" and not "Java Platform SE binary". On Linux an AppImage updates by replacing its own file and fetching only the blocks that changed.</p></div>
+            <div class="kicker">Documentation</div>
+            <h2 class="t" id="docs-title">Every setting, method and variable, written down.</h2>
+            <div class="jindex">
+                <div sm-each="g : groups">
+                    <h3>{g.name}</h3>
+                    <a sm-each="p : g.pages" href="{p.path}">{p.title}</a>
+                </div>
             </div>
         </div>
     </section>
 
-    <section class="rule pad-top" aria-labelledby="start-title">
+    <section class="rule" aria-label="About jpack">
         <div class="wrap">
-            <div class="kicker">Try it</div>
-            <h2 class="t" id="start-title">Add the plugin, build, upload.</h2>
-            <p class="lead">The plugin carries the stubs for Windows x64 and Linux x64 inside its jar, so you do not need Rust. Your app's jar must be runnable with its dependencies (a shaded jar), or set <code>includeDependencies</code> to copy them next to it.</p>
-            <div class="pair">
-                <div class="code" data-lang="xml" data-file="pom.xml"><pre><code>&lt;plugin&gt;
-  &lt;groupId&gt;io.github.b077as&lt;/groupId&gt;
-  &lt;artifactId&gt;jpack-maven-plugin&lt;/artifactId&gt;
-  &lt;version&gt;<span>{jolt.jpackVersion or 'latest'}</span>&lt;/version&gt;
-  &lt;executions&gt;
-    &lt;execution&gt;
-      &lt;goals&gt;&lt;goal&gt;package&lt;/goal&gt;&lt;/goals&gt;
-    &lt;/execution&gt;
-  &lt;/executions&gt;
-  &lt;configuration&gt;
-    &lt;mainClass&gt;my.app.Main&lt;/mainClass&gt;
-    &lt;updateUrl&gt;https://github.com/owner/repo/releases/latest/download&lt;/updateUrl&gt;
-  &lt;/configuration&gt;
-&lt;/plugin&gt;</code></pre></div>
-                <div class="code" data-lang="text" data-file="mvn package"><pre><code>target/jpack/
-  image/windows-x64/   the install folder: MyApp.exe, jpack.json, runtime/, app/
-  dist/                MyApp-1.0.0-windows-x64.zip   (or .tar.gz, or an AppImage on Linux)
-  release/             jpack-windows-x64.json + one file per part   &lt;- upload all of these</code></pre></div>
-            </div>
-            <p class="note">Wrap <code>image/</code> in an installer (Inno Setup, WiX, a <code>.deb</code>) or hand out the archive. Publishing an update means attaching every file of <code>release/</code> to a GitHub release. Installed copies pick it up on their next check. The optional <code>jpack-api</code> library, with no dependencies and Java 17 or newer, is what the code above uses. <a class="textlink" style="margin:0 0 0 6px" href="/docs/packaging">Packaging in the docs <i class="mdi mdi-arrow-right" aria-hidden="true"></i></a></p>
-        </div>
-    </section>
-
-    <section class="rule pad-top" aria-labelledby="safe-title">
-        <div class="wrap">
-            <div class="kicker">Safety</div>
-            <h2 class="t" id="safe-title">What jpack refuses to do.</h2>
-            <table>
-                <thead><tr><th scope="col">Rule</th><th scope="col">What it means</th></tr></thead>
-                <tbody>
-                <tr><th scope="row">https only</th><td>The update address and every file address must be <code>https://</code>. Plain <code>http://</code> is accepted only for <code>localhost</code>, to test locally.</td></tr>
-                <tr><th scope="row">Every part is verified</th><td>Checked against the SHA-256 in the manifest before it is unpacked. A mismatch discards the download.</td></tr>
-                <tr><th scope="row">Paths stay inside</th><td>A part name or a path that would land outside the install folder makes the part unusable.</td></tr>
-                <tr><th scope="row">The channel is local</th><td>The stub listens on <code>127.0.0.1</code>. Each program it starts gets its own one-time token, and nothing else can ask it to download or restart.</td></tr>
-                <tr><th scope="row">A swap never half-happens</th><td>Nothing installed is touched until a release is complete and verified. A swap that cannot finish is undone and retried later.</td></tr>
-                <tr><th scope="row">Bad releases roll back</th><td>A release that crashes on its first start is rolled back and not offered again. Publishing an earlier release again rolls everyone back to it.</td></tr>
-                </tbody>
-            </table>
-        </div>
-    </section>
-
-    <section class="rule pad-top" aria-labelledby="get-title">
-        <div class="wrap">
-            <div class="kicker">Get it</div>
-            <h2 class="t" id="get-title">Open source, Apache 2.0.</h2>
-            <p class="lead">Windows x64 and Linux x64. jpack is early software (version 0.x): file formats and settings can still change between versions, and its changelog says when they do.</p>
-            <div class="dl">
-                <a href="{links.jpackCentral}" rel="noopener"><b><i class="mdi mdi-package-variant-closed" aria-hidden="true"></i>Maven plugin</b><span>io.github.b077as:jpack-maven-plugin</span></a>
-                <a href="{links.jpack}" rel="noopener"><b><i class="mdi mdi-github" aria-hidden="true"></i>Source and README</b><span>github.com/B077AS/jpack</span></a>
-                <a href="{links.jpack}/blob/master/CHANGELOG.md" rel="noopener"><b><i class="mdi mdi-download-outline" aria-hidden="true"></i>jpack changelog</b><span>every release, newest first</span></a>
-                <a href="/docs/packaging"><b><i class="mdi mdi-application-outline" aria-hidden="true"></i>Packaging a Jolt app</b><span>from jars to a double-clickable app</span></a>
+            <p class="note">Apache 2.0. Windows x64 and Linux x64. jpack is early software (version 0.x): file formats and settings can still change between versions, and the changelog says when they do.</p>
+            <div class="hero-links">
+                <a class="textlink" href="{links.jpack}" rel="noopener">GitHub <i class="mdi mdi-arrow-right" aria-hidden="true"></i></a>
+                <a class="textlink" href="{links.jpackCentral}" rel="noopener">Maven Central <i class="mdi mdi-arrow-right" aria-hidden="true"></i></a>
+                <a class="textlink" href="{links.jpack}/blob/master/CHANGELOG.md" rel="noopener">Changelog <i class="mdi mdi-arrow-right" aria-hidden="true"></i></a>
             </div>
         </div>
     </section>
+    </div>
 </sm-layout>

@@ -13,10 +13,16 @@ import io.github.b077as.summer.scheduler.Retry;
 @Component
 public class JoltDocs {
     private final DocsSource source;
+    private final DocBook book;
 
     public JoltDocs(GitHub github, @Config("docs.jolt.version") String version, @Config("docs.jolt.folder") @Default("") String folder,
-                    @Config("docs.copies") String copies) {
+                    @Config("docs.copies") String copies, @Config("links.jolt") String repository) {
+        book = new DocBook("Jolt", "docs", "/", "/docs", repository);
         source = new DocsSource(github, "jolt", version, folder, copies, new JoltLook());
+    }
+
+    public DocBook book() {
+        return book;
     }
 
     public Docs now() {

@@ -1,4 +1,4 @@
-<sm-layout title="Jolt - The Java framework for desktop apps with web UIs" description="{description}">
+<sm-layout title="Jolt - The Java framework for desktop apps with web UIs" description="{description}" nav="jolt">
     <script type="application/ld+json" sm-slot="head">
     {
       "@context": "https://schema.org",
@@ -37,10 +37,20 @@
     </script>
 
     <div class="hero-group">
+        <!-- the first screen is a window: what Jolt puts your page in. The bar is a drawing: its keys only light up -->
+        <div class="win-bar" aria-hidden="true">
+            <img src="/favicon.svg" alt="" width="16" height="16">
+            <span>Jolt</span>
+            <div class="win-keys">
+                <i><svg viewBox="0 0 10 10"><path d="M0 5.5H10"/></svg></i>
+                <i><svg viewBox="0 0 10 10"><path d="M0.5 0.5H9.5V9.5H0.5Z"/></svg></i>
+                <i><svg viewBox="0 0 10 10"><path d="M0.5 0.5L9.5 9.5M9.5 0.5L0.5 9.5"/></svg></i>
+            </div>
+        </div>
         <section class="hero" aria-labelledby="hero-title">
             <canvas class="hero-dots" aria-hidden="true"></canvas>
             <div class="hero-head">
-                <svg class="hero-name" viewBox="0 0 540 166" aria-hidden="true"><path fill-rule="evenodd" d="M45.1 0L136.6 0L136.6 63.4L109.3 88.9L109.3 111.4L109.1 115.6L108.6 119.9L107.8 124.1L106.6 128.2L105.1 132.3L103.3 136.2L101.2 139.9L98.9 143.5L96.2 146.8L93.3 150L90.1 152.9L86.8 155.6L83.2 157.9L79.5 160L75.6 161.8L71.5 163.3L67.4 164.5L63.2 165.3L58.9 165.8L54.6 166L50.4 165.8L46.1 165.3L41.9 164.5L37.8 163.3L33.7 161.8L29.8 160L26.1 157.9L22.5 155.6L19.2 152.9L16 150L13.1 146.8L10.4 143.5L8.1 139.9L6 136.2L4.2 132.3L2.7 128.2L1.5 124.1L0.7 119.9L0.2 115.6L0 111.4L35 111.4L35.1 112.9L35.2 114.4L35.5 115.9L36 117.4L36.5 118.9L37.1 120.3L37.9 121.6L38.8 122.9L39.7 124.1L40.8 125.2L41.9 126.3L43.1 127.2L44.4 128.1L45.7 128.9L47.1 129.5L48.6 130L50.1 130.5L51.6 130.8L53.1 130.9L54.6 131L56.2 130.9L57.7 130.8L59.2 130.5L60.7 130L62.2 129.5L63.6 128.9L64.9 128.1L66.2 127.2L67.4 126.3L68.5 125.2L69.6 124.1L70.5 122.9L71.4 121.6L72.2 120.3L72.8 118.9L73.3 117.4L73.8 115.9L74.1 114.4L74.2 112.9L74.3 111.4L74.3 74.9L101.6 49.4L101.6 35L45.1 35ZM186.9 0L247 0L282.3 35.3L282.3 130.7L247 166L186.9 166L151.6 130.7L151.6 35.3ZM204.4 35L229.5 35L247.3 52.8L247.3 113.2L229.5 131L204.4 131L186.6 113.2L186.6 52.8ZM297.3 0L332.3 0L332.3 131L400.3 131L400.3 166L297.3 166ZM415.3 0L540 0L540 35L507.6 35L507.6 73.4L482.7 96.6L482.7 166L447.7 166L447.7 82.6L472.6 59.4L472.6 35L415.3 35Z"/></svg>
+                <svg class="hero-name" viewBox="0 0 514 166" aria-hidden="true"><path fill-rule="evenodd" d="M45.1 0L136.6 0L136.6 63.4L109.3 88.9L109.3 111.4L109.1 115.6L108.6 119.9L107.8 124.1L106.6 128.2L105.1 132.3L103.3 136.2L101.2 139.9L98.9 143.5L96.2 146.8L93.3 150L90.1 152.9L86.8 155.6L83.2 157.9L79.5 160L75.6 161.8L71.5 163.3L67.4 164.5L63.2 165.3L58.9 165.8L54.6 166L50.4 165.8L46.1 165.3L41.9 164.5L37.8 163.3L33.7 161.8L29.8 160L26.1 157.9L22.5 155.6L19.2 152.9L16 150L13.1 146.8L10.4 143.5L8.1 139.9L6 136.2L4.2 132.3L2.7 128.2L1.5 124.1L0.7 119.9L0.2 115.6L0 111.4L35 111.4L35.1 112.9L35.2 114.4L35.5 115.9L36 117.4L36.5 118.9L37.1 120.3L37.9 121.6L38.8 122.9L39.7 124.1L40.8 125.2L41.9 126.3L43.1 127.2L44.4 128.1L45.7 128.9L47.1 129.5L48.6 130L50.1 130.5L51.6 130.8L53.1 130.9L54.6 131L56.2 130.9L57.7 130.8L59.2 130.5L60.7 130L62.2 129.5L63.6 128.9L64.9 128.1L66.2 127.2L67.4 126.3L68.5 125.2L69.6 124.1L70.5 122.9L71.4 121.6L72.2 120.3L72.8 118.9L73.3 117.4L73.8 115.9L74.1 114.4L74.2 112.9L74.3 111.4L74.3 74.9L101.6 49.4L101.6 35L45.1 35ZM186.9 0L247 0L282.3 35.3L282.3 130.7L247 166L186.9 166L151.6 130.7L151.6 35.3ZM204.4 35L229.5 35L247.3 52.8L247.3 113.2L229.5 131L204.4 131L186.6 113.2L186.6 52.8ZM297.3 0L332.3 0L332.3 131L400.3 131L400.3 166L297.3 166ZM389.3 0L514 0L514 35L481.6 35L481.6 73.4L456.7 96.6L456.7 166L421.7 166L421.7 82.6L446.6 59.4L446.6 35L389.3 35Z"/></svg>
                 <h1 id="hero-title"><span class="sr-only">Jolt, </span>The Java framework for desktop apps with web UIs</h1>
                 <div class="hero-go">
                     <a class="btn primary" href="/docs/getting-started">Get started</a>
@@ -54,23 +64,23 @@
                     <path class="wire" d="M495 92.3H278"/><path class="pulse p4" pathLength="100" d="M495 92.3H278"/><text class="wl" x="386.5" y="114.3" text-anchor="middle">jolt.onMessage</text>
                     <path class="wire" d="M747 70.3H964"/><path class="pulse p2" pathLength="100" d="M747 70.3H964"/><text class="wl" x="855.5" y="59.3" text-anchor="middle">onMessage</text>
                     <path class="wire" d="M964 92.3H747"/><path class="pulse p3" pathLength="100" d="M964 92.3H747"/><text class="wl" x="855.5" y="114.3" text-anchor="middle">window.postMessage</text>
-                    <g class="plate" data-i="0" tabindex="0" role="button" aria-label="Your page"><polygon class="sl" points="1,76.5 152,152 152,164 1,88.5"/><polygon class="sr" points="152,152 303,76.5 303,88.5 152,164"/><polygon class="top" points="152,1 303,76.5 152,152 1,76.5"/><g transform="translate(152,76.5) matrix(.894 .447 -.894 .447 0 0)"><text class="tag" x="-64" y="-8">YOUR PAGE</text><text class="ttl" x="-64" y="16">HTML, CSS, JS</text></g></g>
-                    <g class="plate on" data-i="1" tabindex="0" role="button" aria-label="Jolt, the framework"><polygon class="sl" points="470,76.5 621,152 621,164 470,88.5"/><polygon class="sr" points="621,152 772,76.5 772,88.5 621,164"/><polygon class="top" points="621,1 772,76.5 621,152 470,76.5"/><g transform="translate(621,76.5) matrix(.894 .447 -.894 .447 0 0)"><text class="tag" x="-64" y="-8">JOLT</text><text class="ttl" x="-64" y="16">The framework</text></g></g>
-                    <g class="plate" data-i="2" tabindex="0" role="button" aria-label="Your Java"><polygon class="sl" points="939,76.5 1090,152 1090,164 939,88.5"/><polygon class="sr" points="1090,152 1241,76.5 1241,88.5 1090,164"/><polygon class="top" points="1090,1 1241,76.5 1090,152 939,76.5"/><g transform="translate(1090,76.5) matrix(.894 .447 -.894 .447 0 0)"><text class="tag" x="-64" y="-8">YOUR JAVA</text><text class="ttl" x="-64" y="16">Files, DBs, libs</text></g></g>
+                    <g class="plate"><polygon class="sl" points="1,76.5 152,152 152,164 1,88.5"/><polygon class="sr" points="152,152 303,76.5 303,88.5 152,164"/><polygon class="top" points="152,1 303,76.5 152,152 1,76.5"/><g transform="translate(152,76.5) matrix(.894 .447 -.894 .447 0 0)"><text class="tag" x="-64" y="-8">YOUR PAGE</text><text class="ttl" x="-64" y="16">HTML, CSS, JS</text></g></g>
+                    <g class="plate on"><polygon class="sl" points="470,76.5 621,152 621,164 470,88.5"/><polygon class="sr" points="621,152 772,76.5 772,88.5 621,164"/><polygon class="top" points="621,1 772,76.5 621,152 470,76.5"/><g transform="translate(621,76.5) matrix(.894 .447 -.894 .447 0 0)"><text class="tag" x="-64" y="-8">JOLT</text><text class="ttl" x="-64" y="16">The framework</text></g></g>
+                    <g class="plate"><polygon class="sl" points="939,76.5 1090,152 1090,164 939,88.5"/><polygon class="sr" points="1090,152 1241,76.5 1241,88.5 1090,164"/><polygon class="top" points="1090,1 1241,76.5 1090,152 939,76.5"/><g transform="translate(1090,76.5) matrix(.894 .447 -.894 .447 0 0)"><text class="tag" x="-64" y="-8">YOUR JAVA</text><text class="ttl" x="-64" y="16">Files, DBs, libs</text></g></g>
                 </svg>
                 <svg class="blocks small" viewBox="0 0 348 88" role="group" aria-label="The three layers of a Jolt app: your page, the Jolt framework, and your Java code">
                     <path class="wire" d="M86 24.1H138"/><path class="pulse p1" pathLength="100" d="M86 24.1H138"/>
                     <path class="wire" d="M138 34.1H86"/><path class="pulse p4" pathLength="100" d="M138 34.1H86"/>
                     <path class="wire" d="M210 24.1H262"/><path class="pulse p2" pathLength="100" d="M210 24.1H262"/>
                     <path class="wire" d="M262 34.1H210"/><path class="pulse p3" pathLength="100" d="M262 34.1H210"/>
-                    <g class="plate" data-i="0" tabindex="0" role="button" aria-label="Your page"><polygon class="sl" points="1,25.5 50,50 50,59 1,34.5"/><polygon class="sr" points="50,50 99,25.5 99,34.5 50,59"/><polygon class="top" points="50,1 99,25.5 50,50 1,25.5"/><text class="name" x="50" y="81" text-anchor="middle">Your page</text></g>
-                    <g class="plate on" data-i="1" tabindex="0" role="button" aria-label="Jolt, the framework"><polygon class="sl" points="125,25.5 174,50 174,59 125,34.5"/><polygon class="sr" points="174,50 223,25.5 223,34.5 174,59"/><polygon class="top" points="174,1 223,25.5 174,50 125,25.5"/><text class="name" x="174" y="81" text-anchor="middle">Jolt</text></g>
-                    <g class="plate" data-i="2" tabindex="0" role="button" aria-label="Your Java"><polygon class="sl" points="249,25.5 298,50 298,59 249,34.5"/><polygon class="sr" points="298,50 347,25.5 347,34.5 298,59"/><polygon class="top" points="298,1 347,25.5 298,50 249,25.5"/><text class="name" x="298" y="81" text-anchor="middle">Your Java</text></g>
+                    <g class="plate"><polygon class="sl" points="1,25.5 50,50 50,59 1,34.5"/><polygon class="sr" points="50,50 99,25.5 99,34.5 50,59"/><polygon class="top" points="50,1 99,25.5 50,50 1,25.5"/><text class="name" x="50" y="81" text-anchor="middle">Your page</text></g>
+                    <g class="plate on"><polygon class="sl" points="125,25.5 174,50 174,59 125,34.5"/><polygon class="sr" points="174,50 223,25.5 223,34.5 174,59"/><polygon class="top" points="174,1 223,25.5 174,50 125,25.5"/><text class="name" x="174" y="81" text-anchor="middle">Jolt</text></g>
+                    <g class="plate"><polygon class="sl" points="249,25.5 298,50 298,59 249,34.5"/><polygon class="sr" points="298,50 347,25.5 347,34.5 298,59"/><polygon class="top" points="298,1 347,25.5 298,50 249,25.5"/><text class="name" x="298" y="81" text-anchor="middle">Your Java</text></g>
                 </svg>
                 <div class="layers">
-                    <p data-i="0">Draws the interface. Plain HTML, or React, Vue, Svelte and htmx.</p>
-                    <p data-i="1" class="on">Opens the window and connects your page to your Java.</p>
-                    <p data-i="2">Does what a page may not: files, databases, long-running work.</p>
+                    <p><b>Your page</b>Draws the interface. Plain HTML, or React, Vue, Svelte and htmx.</p>
+                    <p class="on"><b>Jolt</b>Opens the window and connects your page to your Java.</p>
+                    <p><b>Your Java</b>Does what a page may not: files, databases, long-running work.</p>
                 </div>
             </div>
         </section>

@@ -2,6 +2,7 @@ package com.williamsolari.jolt.view;
 
 import com.williamsolari.docs.DocPage;
 import com.williamsolari.docs.Docs;
+import com.williamsolari.jolt.service.DocBook;
 import io.github.b077as.summer.pages.View;
 import lombok.Getter;
 import lombok.Setter;
@@ -13,6 +14,7 @@ import java.util.Optional;
 @Getter
 @Setter
 public class DocsPage {
+    private DocBook book;
     private DocPage doc;
     /** The text of the page as HTML, with the released version. */
     private String body;

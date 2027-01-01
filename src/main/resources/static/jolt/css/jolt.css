@@ -238,8 +238,9 @@ nav .links {
   gap: 2px;
 }
 nav .links a {
-  font: 500 12.5px var(--mono);
-  letter-spacing: 0.02em;
+  font: 500 12px var(--mono);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
   color: var(--faint);
   padding: 9px 13px;
   transition: color 0.15s;
@@ -387,20 +388,68 @@ h2.t {
 /* hero: section fills the first fold (viewport minus navbar): the name, the three blocks in a row with a line under each,
    and a grid of dots behind that jolt.js draws. Without scripts the dots are the image of .hero::before. */
 .hero-group {
+  --around: clamp(10px, 2vw, 24px); /* what shows of the "desktop" around the window */
   display: flex;
   flex-direction: column;
-  min-height: calc(100vh - 60px);
-  min-height: calc(100dvh - 60px);
+  margin: var(--around);
+  min-height: calc(100vh - 61px - 2 * var(--around));
+  min-height: calc(100dvh - 61px - 2 * var(--around));
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  overflow: hidden;
+  box-shadow: 0 10px 34px rgb(0 0 0 / 0.38);
+}
+html[data-theme="light"] .hero-group {
+  box-shadow: 0 10px 34px rgb(60 45 30 / 0.13);
+}
+/* its title bar */
+.win-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  padding-left: 12px;
+  background: color-mix(in srgb, var(--text) 7%, var(--bg));
+  border-bottom: 1px solid var(--border-strong);
+  font-size: 12.5px;
+  color: var(--text);
+  user-select: none;
+}
+.win-keys {
+  display: flex;
+  align-self: stretch;
+  margin-left: auto;
+}
+.win-keys i {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  transition: background-color 0.12s, color 0.12s;
+}
+.win-keys i:hover {
+  background: color-mix(in srgb, var(--text) 11%, transparent);
+}
+/* closing stands out, in the colour of the site rather than the red of Windows */
+.win-keys i:last-child:hover {
+  background: var(--b);
+  color: var(--bg);
+}
+.win-keys svg {
+  width: 10px;
+  height: 10px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
 }
 .hero {
   flex: 1;
   display: flex;
   flex-direction: column;
-  padding: clamp(56px, 12vh, 132px) 28px 32px;
+  padding: clamp(24px, 7vh, 96px) 28px 22px;
   text-align: center;
   position: relative;
   overflow: hidden;
-  border-bottom: 1px solid var(--soft);
 }
 .hero::before {
   content: "";
@@ -439,7 +488,7 @@ html[data-theme="light"] .hero::before {
 .hero-name {
   display: block;
   width: auto;
-  height: 104px;
+  height: clamp(72px, 12vh, 104px);
   margin: 0 auto;
   fill: var(--b);
 }
@@ -489,7 +538,7 @@ html[data-theme="light"] .hero::before {
   width: 100%;
   max-width: 1242px;
   margin: auto;
-  padding-top: 40px;
+  padding-top: clamp(16px, 4vh, 40px);
 }
 .blocks {
   display: block;
@@ -500,15 +549,10 @@ html[data-theme="light"] .hero::before {
 .blocks.small {
   display: none;
 }
-.blocks .plate {
-  cursor: pointer;
-  outline: none;
-}
 .blocks polygon {
   stroke: var(--border-strong);
   stroke-width: 1.5;
   stroke-linejoin: round;
-  transition: fill 0.2s, stroke 0.2s;
 }
 .blocks .top {
   fill: var(--plate-top);
@@ -524,9 +568,6 @@ html[data-theme="light"] .hero::before {
 }
 .blocks .on polygon {
   stroke: var(--b);
-}
-.blocks .plate:focus-visible polygon {
-  stroke-width: 3;
 }
 .blocks .tag {
   font: 500 11px var(--mono);
@@ -583,7 +624,7 @@ html[data-theme="light"] .hero::before {
 .layers {
   display: grid;
   grid-template-columns: 302fr 167fr 302fr 167fr 302fr;
-  margin-top: 32px;
+  margin-top: clamp(14px, 3vh, 32px);
 }
 .layers p {
   grid-column: 1;
@@ -592,7 +633,9 @@ html[data-theme="light"] .hero::before {
   font-size: 16px;
   color: var(--dim);
   text-wrap: balance;
-  transition: color 0.2s;
+}
+.layers b {
+  display: none; /* on a wide screen each text stands below its block, which is named */
 }
 .layers p + p {
   grid-column: 3;
@@ -630,21 +673,26 @@ html[data-theme="light"] .hero::before {
     max-width: 440px;
     margin: 0 auto;
   }
-  /* no room for three texts side by side: the one of the chosen block */
+  /* no room for three texts side by side: one below the other, each with the name of its block */
   .layers {
     grid-template-columns: minmax(0, 1fr);
-    margin-top: 16px;
+    gap: 14px;
+    margin-top: 20px;
   }
   .layers p,
   .layers p + p,
   .layers p + p + p {
-    grid-area: 1 / 1;
+    grid-column: 1;
     max-width: 320px;
-    visibility: hidden;
-    transition: none;
+    font-size: 14.5px;
   }
-  .layers .on.on {
-    visibility: visible;
+  .layers b {
+    display: block;
+    font-size: 14px;
+    color: var(--text);
+  }
+  .layers .on b {
+    color: var(--b);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1453,6 +1501,7 @@ nav .links a[aria-current="page"] {
   }
   nav .links .drawer-only small {
     margin-left: auto;
+    text-transform: none;
     font: 500 12px var(--mono);
     color: var(--faint);
   }
@@ -1867,6 +1916,7 @@ tbody th {
 }
 .side-col .side {
   position: static;
+  align-self: stretch; /* or it is only as wide as its longest title */
   min-height: 0;
   max-height: none;
 }
@@ -2037,5 +2087,326 @@ tbody th {
   }
   .finder {
     --top: 16px;
+  }
+}
+
+/* the switch between the docs of Jolt and of jpack, above the search: the outline of the logo, sliced along its slant */
+.books {
+  --cut: 14px;
+  --slant: 20px;
+  display: flex;
+  flex-shrink: 0;
+  height: 60px;
+}
+.books a {
+  display: flex;
+  flex: 0 0 72px;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  background: var(--panel);
+  color: var(--dim);
+  transition: flex-grow 0.35s ease, flex-basis 0.35s ease, background-color 0.35s;
+}
+.books a:first-child {
+  padding-left: 18px;
+  clip-path: polygon(var(--cut) 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%, 0 var(--cut));
+}
+.books a:last-child {
+  margin-left: calc(4px - var(--slant)); /* a 4px slit along the slant */
+  padding-left: 28px;
+  clip-path: polygon(var(--slant) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%);
+}
+.books img {
+  flex-shrink: 0;
+  filter: grayscale(1);
+  opacity: 0.6;
+  transition: filter 0.2s, opacity 0.2s, transform 0.3s ease;
+}
+.books span {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.books b {
+  font: 700 16px var(--sans);
+}
+.books small {
+  font: 500 10.5px var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.books a.sel {
+  flex: 1 1 0;
+  background: color-mix(in srgb, var(--b) 15%, var(--panel));
+  color: var(--text);
+  box-shadow: inset 0 -3px 0 var(--b);
+}
+.books a.sel small {
+  color: var(--b);
+}
+.books a.sel img,
+.books a.sel span {
+  filter: none;
+  opacity: 1;
+}
+.books a:not(.sel):hover,
+.books a:not(.sel):focus-visible {
+  flex-basis: 128px;
+  background: color-mix(in srgb, var(--b) 8%, var(--panel));
+  color: var(--text);
+  outline: none; /* the shape would cut an outline off: the opening is the focus mark */
+}
+.books a:not(.sel):hover img,
+.books a:not(.sel):focus-visible img {
+  filter: none;
+  opacity: 1;
+  transform: rotate(-8deg) scale(1.08);
+}
+.books a:not(.sel):hover span,
+.books a:not(.sel):focus-visible span {
+  opacity: 1;
+}
+/* without a side column there is room for both names, and no pointer to open them with */
+@media (max-width: 900px) {
+  .books a:not(.sel) {
+    flex-basis: 140px;
+  }
+  .books a:not(.sel) span {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .books a,
+  .books img,
+  .books span {
+    transition: none;
+  }
+}
+
+/* ---------- the jpack page ---------- */
+/* a short band, so that the page below it shows at once */
+.jhero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 360px;
+  padding: 48px 24px;
+  text-align: center;
+  background-image: radial-gradient(var(--line) 1.2px, transparent 1.3px);
+  background-position: center;
+  background-size: 24px 24px;
+}
+.jmark {
+  display: block;
+  width: min(430px, 100%);
+  height: auto;
+  fill: var(--b);
+}
+/* a new letter pushes the old one out */
+.jmark .out {
+  fill: var(--border-strong);
+  opacity: 0;
+  pointer-events: none;
+}
+.jmark .swap .out {
+  animation: letter-out 0.7s cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+.jmark .swap .in {
+  animation: letter-in 1.5s cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+@keyframes letter-out {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(-176px);
+  }
+}
+@keyframes letter-in {
+  0% {
+    fill: var(--text);
+    transform: translateY(176px);
+  }
+  47% {
+    fill: var(--text);
+    transform: translateY(0);
+  }
+  100% {
+    fill: var(--b);
+    transform: translateY(0);
+  }
+}
+.jhero h1 {
+  margin-top: 26px;
+  font-size: 18px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.5;
+  color: var(--dim);
+  text-wrap: balance;
+}
+.jhero h1 em {
+  font-style: normal;
+  color: var(--text);
+}
+.jgo {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 14px 26px;
+  margin-top: 28px;
+}
+.jgo .textlink {
+  margin: 0;
+}
+.jpage h2.t {
+  margin-bottom: 30px;
+  text-wrap: balance;
+}
+.jpage h2.t + .lead {
+  margin-top: -18px;
+}
+.steps {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.steps li {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 18px;
+}
+.steps span {
+  font: 500 13px var(--mono);
+  color: var(--b);
+}
+.steps h3 {
+  font-size: 16px;
+  margin: 6px 0;
+}
+.steps p {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--dim);
+}
+.ways {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.way {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+}
+.way .stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 160px;
+  background: var(--code);
+  border-bottom: 1px solid var(--line);
+  font: 400 12.5px var(--mono);
+  color: var(--faint);
+}
+.way .win {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 250px;
+  padding: 14px;
+  background: var(--panel);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  font: 400 13px var(--sans);
+  color: var(--text);
+}
+.way .bar {
+  width: 100%;
+  height: 6px;
+  background: var(--line);
+}
+.way .bar i {
+  display: block;
+  width: 42%;
+  height: 100%;
+  background: var(--b);
+}
+.way .fake {
+  padding: 6px 14px;
+  background: var(--a);
+  color: var(--on-accent);
+  font-weight: 600;
+  font-size: 12.5px;
+}
+.way .text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 20px;
+}
+.way h3 {
+  font-size: 18px;
+}
+.way p {
+  flex: 1;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--dim);
+}
+.way .textlink {
+  margin: 0;
+}
+.jindex {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 20px;
+}
+.jindex h3 {
+  font: 500 11.5px var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--faint);
+  margin-bottom: 10px;
+}
+.jindex a {
+  display: block;
+  padding: 4px 12px;
+  border-left: 1px solid var(--line);
+  font-size: 14.5px;
+}
+.jindex a:hover {
+  border-color: var(--b);
+  color: var(--b);
+}
+@media (max-width: 1100px) {
+  .steps,
+  .jindex {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .ways {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 620px) {
+  .steps,
+  .jindex {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
