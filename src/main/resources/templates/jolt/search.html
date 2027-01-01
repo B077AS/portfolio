@@ -1,12 +1,15 @@
-<sm-layout title="Search - Jolt documentation" description="Search the documentation of Jolt." nav="docs">
+<sm-layout title="Search - {book.name} documentation" description="Search the documentation of {book.name}." nav="{book.nav}">
     <meta name="robots" content="noindex" sm-slot="head">
 
     <div class="wrap docs two">
-        <sm-doc-side groups="{groups}"/>
+        <div class="side-col">
+            <sm-books current="{book.nav}"/>
+            <sm-doc-side groups="{groups}"/>
+        </div>
 
         <article class="doc">
             <h1>Search</h1>
-            <sm-search-form words="{words}"/>
+            <sm-search-form words="{words}" action="{book.search}" label="{book.searchLabel}"/>
             <div id="results" class="hits" sm-fragment>
                 <ul sm-if="hits.size() > 0">
                     <li sm-each="h : hits"><a href="{h.path}"><b>{raw(h.title)}</b><small sm-if="h.page != ''">{h.page}</small><span>{raw(h.text)}</span></a></li>

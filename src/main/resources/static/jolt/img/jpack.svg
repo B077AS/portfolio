@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>jpack logo</title>
+  <!-- the parcel: its outline in the side's colour, then the top and the front over it -->
+  <path d="M68 8 L248 8 L248 188 L188 248 L8 248 L8 68 Z" fill="#BF360C"/>
+  <path d="M8 68 L68 8 L248 8 L188 68 Z" fill="#FF8A50"/>
+  <path d="M8 68 L188 68 L188 248 L8 248 Z" fill="#F4511E"/>
+  <!-- Jolt's J: top bar, stem and hook -->
+  <path d="M107 62 H199 M180 62 L180 100 L152 126 L152 156 A38 38 0 0 1 76 156" fill="none" stroke="#fff" stroke-width="38" stroke-linejoin="miter" transform="matrix(0.80 0 0 0.80 -4.4 55.6)"/>
+</svg>

@@ -28,10 +28,11 @@ All use `config` (modules, links, what every page shows) and `github` (released 
 request decides which site answers.
 
 - The projects of the portfolio are in `portfolio/projects.json`.
-- The documentation of Summer and of Jolt is written in their own repositories, as Markdown in `summer-docs/pages/` and
-  `jolt-docs/pages/`. The website reads both from GitHub every 15 minutes and keeps a copy in `data/docs/`. While writing, name
-  the folders in `application-local.properties` (`docs.summer.folder`, `docs.jolt.folder`): a saved page is there on the next
-  reload. `docs` does the work, `SummerLook` and `JoltLook` give it the HTML of each site.
+- The documentation of Summer, Jolt and jpack is written in their own repositories, as Markdown in `summer-docs/pages/`,
+  `jolt-docs/pages/` and `jpack-docs/pages/`. The website reads them from GitHub every 15 minutes and keeps a copy in
+  `data/docs/`. The pages of jpack are on the Jolt site, under `/jpack/docs`. While writing, name the folders in
+  `application-local.properties` (`docs.summer.folder`, `docs.jolt.folder`, `docs.jpack.folder`): a saved page is there on the
+  next reload. `docs` does the work, `SummerLook` and `JoltLook` give it the HTML of each site.
 - "New project" on the Summer site makes its zip from the files in `summer/new/`: `ProjectMaker` says which project gets which file. The tests
   build a few of them; after a change there, run all with `mvn test -Dtest=ProjectMakerTest -Dprojects.all=true`.
   Projects with Redis are only compiled, unless `-Dsummer.test.redis=redis://localhost:6379` names a server that their tests may use. Their `pom.xml` has

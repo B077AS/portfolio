@@ -75,6 +75,24 @@
     hero.addEventListener('pointerleave', function () { mouse = null; redraw(); });
   }
 
+  /* ---------- jpack page: the name updates itself, only one letter of it at a time ---------- */
+  function swapping(mark) {
+    var letters = $$('.letter', mark), order = [1, 3, 0, 4, 2], turn = 0, last = 0;
+    var still = matchMedia('(prefers-reduced-motion: reduce)');
+    function swap(letter) {
+      if (still.matches || Date.now() - last < 900) return;
+      last = Date.now();
+      letter.classList.remove('swap');
+      letter.getBoundingClientRect(); // so that the same letter can start over
+      letter.classList.add('swap');
+    }
+    letters.forEach(function (letter) { letter.addEventListener('pointerenter', function () { swap(letter); }); });
+    var timer = setInterval(function () {
+      if (!mark.isConnected) clearInterval(timer); // another page took its place
+      else if (!document.hidden) swap(letters[order[turn++ % order.length]]);
+    }, 2800);
+  }
+
   /* ---------- tiny syntax highlighter (java, js, html, bash) ---------- */
   var KW = /^(abstract|assert|async|await|boolean|break|byte|case|catch|char|class|const|continue|default|do|double|else|enum|extends|final|finally|float|for|function|if|implements|import|instanceof|int|interface|let|long|new|null|of|package|private|protected|public|record|return|short|static|super|switch|this|throw|throws|try|typeof|var|void|while|yield|true|false)$/;
   function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
@@ -159,6 +177,7 @@
   /* ---------- docs search: the field opens a window that lists what fits while you type ---------- */
   function finder(box) {
     var input = $('input', box), list = $('.hits', box), status = $('[role="status"]', box);
+    var address = $('form', box).getAttribute('action'); // each of the two docs has its own
     var asked = '', timer = 0, asking = null, options = [], at = -1, pressed = null;
 
     function pick(i) {
@@ -189,7 +208,7 @@
       if (!words) { show([], ''); return; }
       var mine = asking = new AbortController();
       // these headers ask for the list alone, without the page around it
-      fetch('/docs/search?q=' + encodeURIComponent(words), { headers: { 'HX-Request': 'true', 'HX-Target': 'div#results' }, signal: mine.signal })
+      fetch(address + '?q=' + encodeURIComponent(words), { headers: { 'HX-Request': 'true', 'HX-Target': 'div#results' }, signal: mine.signal })
         .then(function (res) { if (!res.ok) throw new Error('no answer'); return res.text(); })
         .then(function (html) {
           if (mine !== asking) return; // typed on
@@ -310,26 +329,11 @@
       });
     }
 
-    /* ---------- hero: the three layers ---------- */
     var hero = $('.hero');
-    if (hero) {
-      var layers = $$('[data-i]', hero);
-      var pick = function (i) {
-        layers.forEach(function (n) {
-          var on = n.getAttribute('data-i') === i;
-          n.classList.toggle('on', on);
-          if (n.classList.contains('plate')) n.setAttribute('aria-pressed', on ? 'true' : 'false');
-        });
-      };
-      layers.forEach(function (n) {
-        var choose = function () { pick(n.getAttribute('data-i')); };
-        n.addEventListener('mouseenter', choose);
-        n.addEventListener('focus', choose);
-        n.addEventListener('click', choose);
-      });
-      pick('1');
-      dots(hero);
-    }
+    if (hero) dots(hero);
+
+    var mark = $('.jmark');
+    if (mark) swapping(mark);
 
     /* ---------- projects page: show only the projects that use a feature ---------- */
     var filters = $$('.proj-filter button');
@@ -415,7 +419,13 @@
     $$('script[type="application/ld+json"]', document.head).forEach(function (n) { n.remove(); });
     $$('script[type="application/ld+json"]', doc.head).forEach(function (n) { document.head.appendChild(document.importNode(n, true)); });
 
-    // navbar: keep the element (and its listeners), only move the "current page" mark
+    // navbar: keep the element (and its listeners), only move the "current page" mark. The version and the link to GitHub
+    // belong to Jolt or to jpack, so those come from the new page
+    var right = $('nav .right'), gh = $('.gh', right), chip = $('.chip', right), newChip = $('nav .chip', doc);
+    if (chip) chip.remove();
+    if (newChip) right.insertBefore(document.importNode(newChip, true), gh);
+    gh.replaceWith(document.importNode($('nav .gh', doc), true));
+    $('nav .links .drawer-only').replaceWith(document.importNode($('nav .links .drawer-only', doc), true));
     var fresh = $$('nav .links a', doc);
     $$('nav .links a').forEach(function (a) {
       var match = fresh.filter(function (b) { return b.getAttribute('href') === a.getAttribute('href'); })[0];
@@ -425,7 +435,8 @@
 
     // the docs sidebar is part of the swapped content, so carry its scroll position over to the new one
     var side = $('.side', scroller), sideTop = side ? side.scrollTop : 0;
-    scroller.innerHTML = $('#scroller', doc).innerHTML;
+    var next = $('#scroller', doc);
+    if (!swapAround(scroller, next)) scroller.innerHTML = next.innerHTML;
     side = $('.side', scroller);
     if (side) side.scrollTop = sideTop;
     if (push) history.pushState(null, '', url);
@@ -434,6 +445,30 @@
     if (target) target.scrollIntoView(); else scroller.scrollTop = 0;
     resetRoot();
     initPage();
+  }
+
+  // From one docs page to another the switch between the two docs stays where it is, and the new page is put around it.
+  // It can slide to its other state that way: a new element would jump there, and one that is taken out and put back
+  // forgets the pointer over it. False if one of the two pages has no switch
+  function swapAround(here, there) {
+    var kept = $('.books', here), twin = $('.books', there), levels = [];
+    if (!kept || !twin) return false;
+    for (var a = kept, b = twin; a !== here && b !== there; a = a.parentNode, b = b.parentNode) levels.unshift([a, b]);
+    if (a !== here || b !== there) return false; // not built the same way
+    levels.forEach(function (level) {
+      var stays = level[0], parent = stays.parentNode;
+      var nodes = Array.prototype.slice.call(level[1].parentNode.childNodes), at = nodes.indexOf(level[1]);
+      Array.prototype.slice.call(parent.childNodes).forEach(function (n) { if (n !== stays) n.remove(); });
+      nodes.slice(0, at).forEach(function (n) { parent.insertBefore(n, stays); });
+      nodes.slice(at + 1).forEach(function (n) { parent.appendChild(n); });
+      if (stays !== kept) stays.className = level[1].className; // the search page has one column less
+    });
+    var now = $$('a', twin);
+    $$('a', kept).forEach(function (link, i) {
+      link.className = now[i].className;
+      link.setAttribute('aria-current', now[i].getAttribute('aria-current'));
+    });
+    return true;
   }
 
   function go(url, push) {

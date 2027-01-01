@@ -1,4 +1,4 @@
-<sm-layout title="{doc.title} - Jolt documentation" description="{doc.description}" nav="docs" type="article">
+<sm-layout title="{doc.title} - {book.name} documentation" description="{doc.description}" nav="{book.nav}" type="article">
     <script type="application/ld+json" sm-slot="head">
     {
       "@context": "https://schema.org",
@@ -11,13 +11,13 @@
           "dateModified": "{doc.updated}",
           "inLanguage": "en",
           "author": { "@type": "Person", "name": "William Solari", "url": "{links.portfolio}" },
-          "about": { "@type": "SoftwareSourceCode", "name": "Jolt", "codeRepository": "{links.jolt}" }
+          "about": { "@type": "SoftwareSourceCode", "name": "{book.name}", "codeRepository": "{book.repository}" }
         },
         {
           "@type": "BreadcrumbList",
           "itemListElement": [
-            { "@type": "ListItem", "position": 1, "name": "Jolt", "item": "{url('/')}" },
-            { "@type": "ListItem", "position": 2, "name": "Documentation", "item": "{url('/docs/getting-started')}" },
+            { "@type": "ListItem", "position": 1, "name": "{book.name}", "item": "{url(book.home)}" },
+            { "@type": "ListItem", "position": 2, "name": "Documentation", "item": "{url(book.start)}" },
             { "@type": "ListItem", "position": 3, "name": "{doc.title}", "item": "{url(doc.path)}" }
           ]
         }
@@ -27,11 +27,12 @@
 
     <div class="wrap docs">
         <div class="side-col">
+            <sm-books current="{book.nav}"/>
             <!-- a link to the search page, which jolt.js turns into a window over this one -->
-            <a class="find" href="/docs/search"><i class="mdi mdi-magnify" aria-hidden="true"></i><span>Search the docs</span><kbd aria-hidden="true">Ctrl K</kbd></a>
+            <a class="find" href="{book.search}"><i class="mdi mdi-magnify" aria-hidden="true"></i><span>{book.searchLabel}</span><kbd aria-hidden="true">Ctrl K</kbd></a>
             <sm-doc-side groups="{groups}" current="{doc.slug}"/>
-            <dialog class="finder" aria-label="Search the docs">
-                <sm-search-form><button type="button" aria-label="Close the search"><i class="mdi mdi-close" aria-hidden="true"></i></button></sm-search-form>
+            <dialog class="finder" aria-label="{book.searchLabel}">
+                <sm-search-form action="{book.search}" label="{book.searchLabel}"><button type="button" aria-label="Close the search"><i class="mdi mdi-close" aria-hidden="true"></i></button></sm-search-form>
                 <div class="hits"></div>
                 <p class="sr-only" role="status"></p>
             </dialog>

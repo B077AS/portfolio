@@ -6,21 +6,31 @@
             <span>Jolt</span>
         </a>
         <div class="links" id="navlinks">
-            <a href="/docs/getting-started" sm-class.on="nav == 'docs'">Docs</a>
-            <a href="/projects" sm-class.on="nav == 'projects'">Projects</a>
+            <a href="/" sm-class.on="nav == 'jolt'">Jolt</a>
             <a href="/jpack" sm-class.on="nav == 'jpack'">jpack</a>
+            <a href="/projects" sm-class.on="nav == 'projects'">Projects</a>
+            <a href="/docs/getting-started" sm-class.on="nav == 'docs'">Docs</a>
             <a href="/changelog" sm-class.on="nav == 'changelog'">Changelog</a>
-            <a class="drawer-only" href="{links.jolt}" target="_blank" rel="noopener">
+            <!-- the pages of jpack show its version and its repository: jolt.js swaps these three between the pages -->
+            <a class="drawer-only" href="{links.jolt}" target="_blank" rel="noopener" sm-if="nav != 'jpack'">
                 <i class="mdi mdi-github" aria-hidden="true"></i>GitHub
                 <small sm-if="jolt.version">v{jolt.version}</small>
+            </a>
+            <a class="drawer-only" href="{links.jpack}" target="_blank" rel="noopener" sm-else>
+                <i class="mdi mdi-github" aria-hidden="true"></i>jpack on GitHub
+                <small sm-if="jolt.jpackVersion">v{jolt.jpackVersion}</small>
             </a>
         </div>
         <div class="right">
             <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch color theme">
                 <i class="mdi mdi-white-balance-sunny" aria-hidden="true"></i><i class="mdi mdi-weather-night" aria-hidden="true"></i>
             </button>
-            <span class="chip" sm-if="jolt.version">v{jolt.version}</span>
-            <a class="gh" href="{links.jolt}" target="_blank" rel="noopener" aria-label="Jolt on GitHub">
+            <span class="chip" sm-if="nav != 'jpack' and jolt.version">v{jolt.version}</span>
+            <span class="chip" sm-if="nav == 'jpack' and jolt.jpackVersion">jpack v{jolt.jpackVersion}</span>
+            <a class="gh" href="{links.jolt}" target="_blank" rel="noopener" aria-label="Jolt on GitHub" sm-if="nav != 'jpack'">
+                <i class="mdi mdi-github" aria-hidden="true"></i>
+            </a>
+            <a class="gh" href="{links.jpack}" target="_blank" rel="noopener" aria-label="jpack on GitHub" sm-else>
                 <i class="mdi mdi-github" aria-hidden="true"></i>
             </a>
         </div>

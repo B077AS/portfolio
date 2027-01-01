@@ -5,6 +5,21 @@ import com.williamsolari.docs.Look;
 
 /** The docs on the Jolt site: {@code jolt.js} colors the code and adds the name of the file and the button to copy it. */
 public final class JoltLook implements Look {
+    private final String base;
+
+    public JoltLook() {
+        this("/docs/");
+    }
+
+    /** @param base where the pages of this documentation are, such as {@code /jpack/docs/} */
+    public JoltLook(String base) {
+        this.base = base;
+    }
+
+    @Override
+    public String base() {
+        return base;
+    }
 
     @Override
     public String heading(String tag, String id) {

@@ -63,7 +63,7 @@ final class Markdown {
         HtmlRenderer renderer = HtmlRenderer.builder().nodeRendererFactory(context -> new Blocks(context, ids, look))      // before the extension: the first one wins
                 .extensions(List.of(TablesExtension.create())).escapeHtml(true).sanitizeUrls(true).build();
         return new DocPage(slug, needed(head, "title", slug), needed(head, "group", slug), needed(head, "description", slug),
-                Integer.parseInt(needed(head, "position", slug)), Optional.ofNullable(head.get("updated")).map(LocalDate::parse), renderer.render(document), sections);
+                Integer.parseInt(needed(head, "position", slug)), Optional.ofNullable(head.get("updated")).map(LocalDate::parse), renderer.render(document), sections, look.base());
     }
 
     private static String needed(Map<String, String> head, String key, String slug) {
@@ -186,7 +186,7 @@ final class Markdown {
                 case BlockQuote quote -> quote(quote);
                 case Link link -> {
                     var page = OTHER_PAGE.matcher(link.getDestination());
-                    String to = page.matches() ? "/docs/" + page.group(1) + (page.group(2) == null ? "" : page.group(2)) : link.getDestination();
+                    String to = page.matches() ? look.base() + page.group(1) + (page.group(2) == null ? "" : page.group(2)) : link.getDestination();
                     if (!to.matches("(?:https?://|mailto:|/|#).*")) to = "";
                     out.raw("<a href=\"" + Highlight.escape(to) + "\"" + (to.matches("(?:https?:)?//.*") ? look.outside() : "") + ">");
                     children(link);
